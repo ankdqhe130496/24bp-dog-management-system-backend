@@ -16,7 +16,6 @@
         <module>auth-service</module>
         <module>unit-service</module>
         <module>dog-service</module>
-        <module>common</module>
     </modules>
 
     <properties>
