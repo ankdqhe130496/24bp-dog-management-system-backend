@@ -38,7 +38,7 @@ public class AuthController {
         );
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        String token = jwtService.generateToken(userDetails);
+        String token = jwtService.generateToken(userDetails.getUsername());
 
         return new AuthResponse(token);
     }
