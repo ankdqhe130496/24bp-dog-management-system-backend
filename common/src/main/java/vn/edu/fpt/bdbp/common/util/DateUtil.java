@@ -1,4 +1,4 @@
-package util;
+package vn.edu.fpt.bdbp.common.util;
 
 import java.time.Instant;
 import java.time.LocalDate;
