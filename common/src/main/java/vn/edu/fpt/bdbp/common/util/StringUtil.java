@@ -1,4 +1,4 @@
-package util;
+package vn.edu.fpt.bdbp.common.util;
 
 import java.util.Collection;
 import java.util.UUID;
