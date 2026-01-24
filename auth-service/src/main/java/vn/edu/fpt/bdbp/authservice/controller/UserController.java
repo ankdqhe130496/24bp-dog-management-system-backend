@@ -1,5 +1,8 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
+import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,10 +18,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @GetMapping
-    public ApiResponse<List<UserEntity>> getAllUsers() {
-        return ApiResponse.success(userRepository.findAll());
+    @PreAuthorize("hasAuthority('LIVESTOCK_VIEW')")
+    public ApiResponse<List<UserDTO>> getAllUsers() {
+        return ApiResponse.success(userService.getAllUsers());
     }
 }
