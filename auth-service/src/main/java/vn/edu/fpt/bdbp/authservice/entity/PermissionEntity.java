@@ -3,6 +3,9 @@ package vn.edu.fpt.bdbp.authservice.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "24bp_dms_permissions")
 @Getter
@@ -18,4 +21,22 @@ public class PermissionEntity {
 
     @Column(unique = true, nullable = false)
     private String name; // USER_CREATE, USER_DELETE
+
+    /**
+     * Ví dụ: LIVESTOCK, TRAINING, VET
+     */
+    @Column(nullable = false, length = 50)
+    private String category;
+
+    /**
+     * Ví dụ: VIEW, CREATE, UPDATE, DELETE
+     */
+    @Column(nullable = false, length = 20)
+    private String action;
+
+    @Column(length = 255)
+    private String description;
+
+    @ManyToMany(mappedBy = "permissions")
+    private Set<RoleEntity> roles = new HashSet<>();
 }
