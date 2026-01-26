@@ -8,16 +8,17 @@ import vn.edu.fpt.bdbp.authservice.util.UserMapper;
 
 import java.util.List;
 
-@Service
-@RequiredArgsConstructor
-public class UserService {
+public interface UserService {
 
-    private final UserRepository userRepository;
+    List<UserDTO> getAllUsers();
 
-    public List<UserDTO> getAllUsers() {
-        return userRepository.findAll()
-                .stream()
-                .map(UserMapper::toDTO)
-                .toList();
-    }
+    UserDTO updateUser(Long id, UserDTO dto);
+
+    void changePassword(Long userId, String newPassword);
+
+    void changeMyPassword(String oldPassword, String newPassword);
+
+    void assignRoles(Long userId, List<String> roles, List<String> permissions);
+
+    void changeStatus(Long userId, boolean enabled);
 }
