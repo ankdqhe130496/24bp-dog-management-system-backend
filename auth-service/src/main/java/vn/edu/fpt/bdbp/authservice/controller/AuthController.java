@@ -10,17 +10,16 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.AuthResponse;
+import vn.edu.fpt.bdbp.authservice.dto.CommonDTO;
 import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
 import vn.edu.fpt.bdbp.authservice.entity.RevokedToken;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RevokedTokenRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
+import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.service.JwtService;
 import vn.edu.fpt.bdbp.common.service.RedisTokenService;
@@ -39,6 +38,7 @@ public class AuthController {
     private final RevokedTokenRepository revokedTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final RedisTokenService redisTokenService;
+    private final UserService userService;
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody LoginRequest request) {
@@ -87,4 +87,18 @@ public class AuthController {
 
         return ResponseEntity.ok(ApiResponse.success("Logout successfully"));
     }
+
+    @PutMapping("/password")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<Void>> changeMyPassword(
+            @RequestBody CommonDTO.SelfChangePasswordDTO dto
+    ) {
+        userService.changeMyPassword(dto.oldPassword(), dto.newPassword());
+        return ResponseEntity.ok(ApiResponse.success("Password changed", null));
+    }
+
+    public record SelfChangePasswordDTO(
+            String oldPassword,
+            String newPassword
+    ) {}
 }
