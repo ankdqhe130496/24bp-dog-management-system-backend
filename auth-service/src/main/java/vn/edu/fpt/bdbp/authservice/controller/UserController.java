@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
@@ -21,8 +22,8 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    @PreAuthorize("hasAuthority('LIVESTOCK_VIEW')")
-    public ApiResponse<List<UserDTO>> getAllUsers() {
-        return ApiResponse.success(userService.getAllUsers());
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USER_VIEW')")
+    public ResponseEntity<ApiResponse<List<UserDTO>>> getAllUsers() {
+        return ResponseEntity.ok(ApiResponse.success(userService.getAllUsers()));
     }
 }

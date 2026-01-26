@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
+import java.util.UUID;
 
 
 public class JwtService {
@@ -30,6 +31,7 @@ public class JwtService {
 
     public String generateToken(String username) {
         return Jwts.builder()
+                .setId(UUID.randomUUID().toString())
                 .setSubject(username)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
@@ -63,5 +65,11 @@ public class JwtService {
         } catch (Exception e) {
             return false;
         }
+    }
+    public Date extractExpiration(String token) {
+        return extractAllClaims(token).getExpiration();
+    }
+    public String extractJti(String token) {
+        return extractAllClaims(token).getId();
     }
 }
