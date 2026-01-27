@@ -7,8 +7,6 @@ import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
-import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
-import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 
 import java.util.List;
 

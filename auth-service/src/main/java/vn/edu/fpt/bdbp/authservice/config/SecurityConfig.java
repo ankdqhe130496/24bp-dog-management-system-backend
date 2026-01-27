@@ -26,7 +26,7 @@ public class SecurityConfig {
     private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
-
+//tedt
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
