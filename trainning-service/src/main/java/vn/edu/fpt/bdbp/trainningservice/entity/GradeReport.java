@@ -3,8 +3,8 @@ package vn.edu.fpt.bdbp.trainningservice.entity;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "BangDiem")
-public class BangDiem {
+@Table(name = "24bp_dms_grade_report")
+public class GradeReport {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -12,9 +12,9 @@ public class BangDiem {
     @Column(name = "so_hieu")
     private String soHieu;
 
-    @Column(name = "id_monhoc_ky")
-    private Integer idMonHocKy;
+    @Column(name = "term_subject_id")
+    private Integer termSubjectId;
 
-    @Column(name = "diem")
-    private Float diem;
+    @Column(name = "final_score")
+    private Float finalScore;
 }
