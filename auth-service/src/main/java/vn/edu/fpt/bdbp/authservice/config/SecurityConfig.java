@@ -14,15 +14,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import vn.edu.fpt.bdbp.common.security.JwtAccessDeniedHandler;
 import vn.edu.fpt.bdbp.common.security.JwtAuthEntryPoint;
 import vn.edu.fpt.bdbp.common.security.JwtAuthenticationFilter;
-import vn.edu.fpt.bdbp.authservice.service.CustomUserDetailsService;
-import vn.edu.fpt.bdbp.common.service.JwtService;
+import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
 
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final CustomUserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
     private final JwtAuthenticationFilter jwtAuthFilter;
     private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;

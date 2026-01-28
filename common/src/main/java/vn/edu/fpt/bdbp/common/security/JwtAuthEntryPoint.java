@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.authservice.security;
+package vn.edu.fpt.bdbp.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;

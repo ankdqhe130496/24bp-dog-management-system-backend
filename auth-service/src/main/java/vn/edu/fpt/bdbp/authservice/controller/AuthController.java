@@ -20,8 +20,8 @@ import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.authservice.service.JwtService;
-import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
+import vn.edu.fpt.bdbp.common.service.JwtService;
+import vn.edu.fpt.bdbp.common.service.RedisTokenService;
 
 @RestController
 @RequestMapping("/api/auth")
