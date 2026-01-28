@@ -22,10 +22,6 @@ public class UserEntity {
     @Column(nullable = false, unique = true)
     private String username;
 
-    @Column(name = "full_name")
-    private String fullName;
-
-    private String phone;
     @Column(nullable = false)
     private String password;
 
