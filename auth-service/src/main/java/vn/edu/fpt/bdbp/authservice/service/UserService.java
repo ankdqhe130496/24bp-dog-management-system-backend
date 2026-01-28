@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.authservice.util.UserMapper;
 
 import java.util.List;
 
+@Service
 public interface UserService {
 
     List<UserDTO> getAllUsers();

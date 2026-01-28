@@ -26,6 +26,7 @@ public class UserEntity {
     private String fullName;
 
     private String phone;
+
     @Column(nullable = false)
     private String password;
 

@@ -16,7 +16,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
@@ -59,7 +58,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void assignRoles(Long userId, List<String> roles, List<String> permissions) {
-        
+
     }
 
 
