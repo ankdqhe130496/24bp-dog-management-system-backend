@@ -15,17 +15,12 @@ import vn.edu.fpt.bdbp.authservice.dto.AuthResponse;
 import vn.edu.fpt.bdbp.authservice.dto.CommonDTO;
 import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
-import vn.edu.fpt.bdbp.authservice.entity.RevokedToken;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
-import vn.edu.fpt.bdbp.authservice.repository.RevokedTokenRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.common.service.JwtService;
-import vn.edu.fpt.bdbp.common.service.RedisTokenService;
-
-import java.time.LocalDateTime;
-import java.util.Date;
+import vn.edu.fpt.bdbp.authservice.service.JwtService;
+import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -35,7 +30,6 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
-    private final RevokedTokenRepository revokedTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final RedisTokenService redisTokenService;
     private final UserService userService;
