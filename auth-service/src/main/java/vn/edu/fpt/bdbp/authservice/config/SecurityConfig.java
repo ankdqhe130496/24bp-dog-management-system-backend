@@ -11,9 +11,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import vn.edu.fpt.bdbp.common.security.JwtAccessDeniedHandler;
-import vn.edu.fpt.bdbp.common.security.JwtAuthEntryPoint;
-import vn.edu.fpt.bdbp.common.security.JwtAuthenticationFilter;
+import vn.edu.fpt.bdbp.authservice.security.JwtAccessDeniedHandler;
+import vn.edu.fpt.bdbp.authservice.security.JwtAuthEntryPoint;
+import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationFilter;
 import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
 
 @Configuration
@@ -26,7 +26,6 @@ public class SecurityConfig {
     private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
-//tedt
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
