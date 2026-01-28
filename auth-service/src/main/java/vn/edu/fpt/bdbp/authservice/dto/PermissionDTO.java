@@ -15,4 +15,5 @@ public class PermissionDTO {
     private String category;
     private String action;
     private String description;
+
 }
