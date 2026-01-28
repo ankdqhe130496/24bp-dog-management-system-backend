@@ -10,7 +10,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class UserService {
+public interface UserService {
 
     private final UserRepository userRepository;
 

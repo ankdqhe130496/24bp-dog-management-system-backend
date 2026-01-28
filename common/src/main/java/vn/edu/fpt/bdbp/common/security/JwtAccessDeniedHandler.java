@@ -1,7 +1,8 @@
 package vn.edu.fpt.bdbp.common.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 
 @Component
+@RequiredArgsConstructor
 public class JwtAccessDeniedHandler implements AccessDeniedHandler {
 
     @Override

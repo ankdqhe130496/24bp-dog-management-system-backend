@@ -10,8 +10,7 @@ import vn.edu.fpt.bdbp.common.service.JwtService;
 import vn.edu.fpt.bdbp.common.service.RedisTokenService;
 
 @Configuration
-public class SecurityBeanConfig {
-
+public class SecurityBean {
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter(
             JwtService jwtService,

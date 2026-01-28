@@ -1,5 +1,4 @@
-package vn.edu.fpt.bdbp.authservice.bean;
-
+package vn.edu.fpt.bdbp.unitservice.bean;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +11,7 @@ import vn.edu.fpt.bdbp.common.service.JwtService;
         value = "classpath:common.properties",
         ignoreResourceNotFound = true
 )
-public class JwtBeanConfig {
+public class JwtBean {
 
     @Value("${jwt.secret}")
     private String secret;

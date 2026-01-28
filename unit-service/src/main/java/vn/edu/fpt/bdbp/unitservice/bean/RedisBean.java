@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.authservice.bean;
+package vn.edu.fpt.bdbp.unitservice.bean;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +12,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
         value = "classpath:common.properties",
         ignoreResourceNotFound = true
 )
-public class RedisBeanConfig {
+public class RedisBean{
 
     @Bean
     public LettuceConnectionFactory redisConnectionFactory(

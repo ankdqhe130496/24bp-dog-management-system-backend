@@ -22,12 +22,17 @@ public class UserEntity {
     @Column(nullable = false, unique = true)
     private String username;
 
+    @Column(name = "full_name")
+    private String fullName;
+
+    private String phone;
+
     @Column(nullable = false)
     private String password;
 
     private boolean enabled = true;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "role_id")
+    @JoinColumn(name = "role_id" ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private RoleEntity role;
 }
