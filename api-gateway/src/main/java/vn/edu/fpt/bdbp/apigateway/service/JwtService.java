@@ -1,12 +1,10 @@
-package vn.edu.fpt.bdbp.common.service;
+package vn.edu.fpt.bdbp.apigateway.service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -21,10 +19,7 @@ public class JwtService {
     private String secret;
     @Value("${jwt.expiration}")
     private long expiration;
-    public JwtService (String secret, long expiration){
-        this.secret = secret;
-        this.expiration = expiration;
-    }
+
     private Key getSignKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
@@ -48,7 +43,7 @@ public class JwtService {
                 .getSubject();
     }
 
-    private Claims extractAllClaims(String token) {
+    public Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSignKey())
                 .build()
@@ -58,14 +53,10 @@ public class JwtService {
     private boolean isTokenExpired(String token) {
         return extractAllClaims(token).getExpiration().before(new Date());
     }
-    public boolean isTokenValid(String token, UserDetails userDetails) {
-        try {
-            final String username = extractUsername(token);
-            return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
-        } catch (Exception e) {
-            return false;
-        }
+    public boolean isInvalid(String token) {
+        return this.isTokenExpired(token);
     }
+
     public Date extractExpiration(String token) {
         return extractAllClaims(token).getExpiration();
     }

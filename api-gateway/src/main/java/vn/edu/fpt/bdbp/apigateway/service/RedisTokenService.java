@@ -1,9 +1,8 @@
-package vn.edu.fpt.bdbp.common.service;
+package vn.edu.fpt.bdbp.apigateway.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-import vn.edu.fpt.bdbp.common.service.JwtService;
 
 import java.util.concurrent.TimeUnit;
 
