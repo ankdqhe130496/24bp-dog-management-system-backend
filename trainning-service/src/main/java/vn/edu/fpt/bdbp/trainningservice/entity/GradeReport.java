@@ -9,8 +9,8 @@ public class GradeReport {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "so_hieu")
-    private String soHieu;
+    @Column(name = "dog_code")
+    private String dogCode;
 
     @Column(name = "term_subject_id")
     private Integer termSubjectId;
