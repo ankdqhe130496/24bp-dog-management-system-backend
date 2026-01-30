@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "roles")
+@Table(name = "24bp_dms_roles")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,9 +24,15 @@ public class RoleEntity {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-            name = "role_permission",
-            joinColumns = @JoinColumn(name = "role_id"),
-            inverseJoinColumns = @JoinColumn(name = "permission_id")
+            name = "24bp_dms_role_permission",
+            joinColumns = @JoinColumn(
+                    name = "role_id",
+                    foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT)
+            ),
+            inverseJoinColumns = @JoinColumn(
+                    name = "permission_id",
+                    foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT)
+            )
     )
     private Set<PermissionEntity> permissions = new HashSet<>();
 }

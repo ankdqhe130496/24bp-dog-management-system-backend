@@ -1,4 +1,4 @@
-package util;
+package vn.edu.fpt.bdbp.common.util;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

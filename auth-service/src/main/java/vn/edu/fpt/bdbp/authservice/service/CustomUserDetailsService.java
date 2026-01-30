@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 
@@ -28,12 +29,20 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         Set<GrantedAuthority> authorities = new HashSet<>();
 
-        user.getRoles().forEach(role -> {
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName()));
-            role.getPermissions().forEach(p ->
-                    authorities.add(new SimpleGrantedAuthority(p.getName()))
+        RoleEntity role = user.getRole();
+        if (role != null) {
+            // ROLE_
+            authorities.add(
+                    new SimpleGrantedAuthority("ROLE_" + role.getName())
             );
-        });
+
+            // permissions
+            role.getPermissions().forEach(p ->
+                    authorities.add(
+                            new SimpleGrantedAuthority(p.getName())
+                    )
+            );
+        }
 
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),

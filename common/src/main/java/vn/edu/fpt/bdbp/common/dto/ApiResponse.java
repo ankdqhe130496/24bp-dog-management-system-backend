@@ -1,4 +1,4 @@
-package dto;
+package vn.edu.fpt.bdbp.common.dto;
 
 public record ApiResponse<T>(
         boolean success,
