@@ -23,4 +23,13 @@ public class SubjectController {
     public ResponseEntity<SubjectDTO> create(@RequestBody SubjectDTO subjectDTO) {
         return ResponseEntity.ok(subjectService.createSubject(subjectDTO));
     }
+    @PutMapping("/{id}")
+    public ResponseEntity<SubjectDTO> update(@PathVariable Integer id, @RequestBody SubjectDTO subjectDTO) {
+        return ResponseEntity.ok(subjectService.updateSubject(id, subjectDTO));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        subjectService.deleteSubject(id);
+        return ResponseEntity.noContent().build();
+    }
 }
