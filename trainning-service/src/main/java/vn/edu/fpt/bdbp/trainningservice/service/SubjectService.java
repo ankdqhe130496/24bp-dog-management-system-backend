@@ -7,4 +7,6 @@ import java.util.List;
 public interface SubjectService {
     List<SubjectDTO> getAllSubjects();
     SubjectDTO createSubject(SubjectDTO subjectDTO);
+    SubjectDTO updateSubject(Integer id, SubjectDTO subjectDTO);
+    void deleteSubject(Integer id);
 }
