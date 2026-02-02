@@ -32,4 +32,23 @@ public class SubjectServiceImpl implements SubjectService {
         dto.setId(saved.getId());
         return dto;
     }
+
+    @Override
+    public SubjectDTO updateSubject(Integer id, SubjectDTO dto) {
+        Subject subjectEntity = subjectRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Khong tim thay mon hoc"));
+
+        subjectEntity.setSubjectCode(dto.getSubjectCode());
+        subjectEntity.setSubjectName(dto.getSubjectName());
+        subjectEntity.setIsRequired(dto.getIsRequired());
+        subjectEntity.setMajorCode(dto.getMajorCode());
+
+        subjectRepository.save(subjectEntity);
+        dto.setId(id);
+        return dto;
+    }
+    @Override
+    public void deleteSubject(Integer id) {
+        subjectRepository.deleteById(id);
+    }
 }
