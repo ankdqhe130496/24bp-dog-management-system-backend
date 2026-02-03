@@ -10,4 +10,7 @@ public class SubjectDTO {
     private String subjectName;
     private Boolean isRequired;
     private String majorCode;
+    private String description;
+    private Boolean isActive;
+    private String majorName;
 }
