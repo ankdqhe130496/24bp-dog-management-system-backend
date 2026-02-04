@@ -31,7 +31,14 @@ public class GatewayConfig {
                 .route("user-service", r -> r.path("/api/users/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
+
+                .route("vet-service", r -> r.path("/api/vet/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
+
+
                 .build();
+
     }
     @PostConstruct
     public void init() {
