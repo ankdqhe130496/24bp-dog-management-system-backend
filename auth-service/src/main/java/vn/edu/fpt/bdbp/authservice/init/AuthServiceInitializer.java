@@ -17,6 +17,12 @@ import vn.edu.fpt.bdbp.authservice.util.PermissionConstants;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @Component
 @RequiredArgsConstructor
 @Transactional
@@ -27,6 +33,9 @@ public class AuthServiceInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * @param args
+     */
     @Override
     public void run(String... args) {
 

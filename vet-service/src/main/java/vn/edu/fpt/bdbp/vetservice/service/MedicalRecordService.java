@@ -4,7 +4,12 @@ import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
 
 import java.time.LocalDate;
 import java.util.List;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 public interface MedicalRecordService {
 
     MedicalRecord create(MedicalRecord medicalRecord);

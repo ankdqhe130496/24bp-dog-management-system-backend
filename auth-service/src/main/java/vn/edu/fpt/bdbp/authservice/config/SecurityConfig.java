@@ -17,6 +17,13 @@ import vn.edu.fpt.bdbp.authservice.security.JwtAuthEntryPoint;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationFilter;
 import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
 
+
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
@@ -28,10 +35,15 @@ public class SecurityConfig {
     private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
-
+    /**
+     *
+     * @param http
+     * @return
+     * @throws Exception
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        log.info("SecurityFilterChain" + http.toString());
+        log.info("SecurityFilterChain START");
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
@@ -44,16 +56,35 @@ public class SecurityConfig {
                 .userDetailsService(userDetailsService)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 ;
-
+        log.info("SecurityFilterChain END");
         return http.build();
     }
 
+    /**
+     * CREATE BY: AnKDQ
+     * CREATE DATE: 25/01/2026
+     * UPDATE BY: ANKDQ
+     * UPDATE DATE: 06/02/2026
+     *
+     *
+     * @return
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-
+    /**
+     * CREATE BY: AnKDQ
+     * CREATE DATE: 25/01/2026
+     * UPDATE BY: ANKDQ
+     * UPDATE DATE: 06/02/2026
+     *
+     *
+     * @param config
+     * @return
+     * @throws Exception
+     */
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration config

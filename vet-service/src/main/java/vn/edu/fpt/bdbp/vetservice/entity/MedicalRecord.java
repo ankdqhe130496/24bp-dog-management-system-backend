@@ -4,9 +4,14 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @Entity
-@Table(name = "medical_record")
+@Table(name = "24bp_dms_medical_record")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -18,8 +23,8 @@ public class MedicalRecord {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "medical_record_code", nullable = false, unique = true, length = 50)
-    private String medicalRecordCode;
+    @Column(name = "code", nullable = false, unique = true, length = 50)
+    private String code;
 
     @Column(name = "date", nullable = false)
     private LocalDate date;

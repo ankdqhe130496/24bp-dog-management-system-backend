@@ -20,6 +20,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ *
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ *
+ *
+ * GatewayFilter
+ *  *
+ */
 @RefreshScope
 @Component
 @Slf4j
@@ -30,12 +41,22 @@ public class GateWayFilter implements GatewayFilter {
     private final JwtService jwtService;
     private final RedisTokenService redisTokenService;
 
+    /**
+     * Filter
+
+     * kiểm tra token
+     *
+     * @param exchange
+     * @param chain
+     * @return
+     *
+     */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        log.info("AuthenticationFilter filter" );
+        log.info("GateWayFilter START" );
         ServerHttpRequest request = exchange.getRequest();
-        log.info("request :" + request.getPath() );
-        log.info(routerValidator.isSecured.test(request) ? "openapi":"filter");
+        log.info("request :" + request.getPath());
+        log.info(routerValidator.isSecured.test(request) ? "open api":"secure api");
         if (routerValidator.isSecured.test(request)) {
 
             if (this.isAuthMissing(request)){
@@ -51,33 +72,64 @@ public class GateWayFilter implements GatewayFilter {
                 return this.onError(exchange, "Authorization header is invalid", HttpStatus.UNAUTHORIZED);
             }
             if (redisTokenService.isTokenRevoked(token)) {
-
+                log.info("Token in Redis is invalid");
                 return this.onError(exchange, "Authorization header is invalid", HttpStatus.UNAUTHORIZED);
             }
 
             exchange = populateRequestWithHeaders(exchange, token);
             log.info(exchange.getRequest().getHeaders().toString());
         }
+        log.info("GateWayFilter END" );
         return chain.filter(exchange);
     }
 
 
     /*PRIVATE*/
 
+    /**
+     * OnError
+
+     * Xử lý lỗi
+     *
+     * @param exchange
+     * @param err
+     * @param httpStatus
+     * @return
+     *
+     */
     private Mono<Void> onError(ServerWebExchange exchange, String err, HttpStatus httpStatus) {
             ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(httpStatus);
         return response.setComplete();
     }
 
+    /**
+     *
+     * @param request
+     * @return
+     */
     private String getAuthHeader(ServerHttpRequest request) {
         return request.getHeaders().getOrEmpty("Authorization").get(0);
     }
 
+    /**
+     *
+     * @param request
+     * @return
+     */
     private boolean isAuthMissing(ServerHttpRequest request) {
         return !request.getHeaders().containsKey("Authorization");
     }
 
+    /**
+     * ServerWebExchange
+
+     * Xử lý lại header gửi cho service
+     *
+     * @param exchange
+     * @param token
+     * @return
+     */
     private ServerWebExchange populateRequestWithHeaders(ServerWebExchange exchange, String token) {
         log.info("populateRequestWithHeaders");
 

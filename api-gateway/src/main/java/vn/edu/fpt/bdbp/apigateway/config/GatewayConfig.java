@@ -9,6 +9,15 @@ import org.springframework.cloud.netflix.hystrix.EnableHystrix;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Config gateway
+ *  *
+ *  *
+ *  * CREATE BY: AnKDQ
+ *  * CREATE DATE: 25/01/2026
+ *  * UPDATE BY: ANKDQ
+ *  * UPDATE DATE: 06/02/2026
+ */
 @Configuration
 @EnableHystrix
 @Slf4j
@@ -16,6 +25,13 @@ public class GatewayConfig {
     @Autowired
     private GateWayFilter filter;
 
+    /**
+     * Config router
+     *
+     * @param builder
+     * @return
+     *
+     */
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
         log.info("RouteLocator");

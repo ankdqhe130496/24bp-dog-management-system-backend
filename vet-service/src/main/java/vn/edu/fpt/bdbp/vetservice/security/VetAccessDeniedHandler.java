@@ -9,10 +9,21 @@ import org.springframework.stereotype.Component;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 import java.io.IOException;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @Component
 public class VetAccessDeniedHandler implements AccessDeniedHandler {
-
+    /**
+     *
+     * @param request
+     * @param response
+     * @param accessDeniedException
+     * @throws IOException
+     */
     @Override
     public void handle(
             HttpServletRequest request,

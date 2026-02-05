@@ -10,27 +10,41 @@ import vn.edu.fpt.bdbp.vetservice.service.MedicalRecordService;
 
 import java.time.LocalDate;
 import java.util.List;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @Service
 @RequiredArgsConstructor
 public class MedicalRecordServiceImpl implements MedicalRecordService {
 
     private final MedicalRecordRepository medicalRecordRepository;
 
-    // ===== CREATE =====
+    /**
+     *
+     * @param medicalRecord
+     * @return
+     */
     @Override
     @CacheEvict(value = "medical-record", allEntries = true)
     public MedicalRecord create(MedicalRecord medicalRecord) {
         return medicalRecordRepository.save(medicalRecord);
     }
 
-    // ===== UPDATE =====
+    /**
+     *
+     * @param id
+     * @param medicalRecord
+     * @return
+     */
     @Override
     @CacheEvict(value = "medical-record", allEntries = true)
     public MedicalRecord update(Integer id, MedicalRecord medicalRecord) {
         MedicalRecord existing = getById(id);
 
-        existing.setMedicalRecordCode(medicalRecord.getMedicalRecordCode());
+        existing.setCode(medicalRecord.getCode());
         existing.setDate(medicalRecord.getDate());
         existing.setDogCode(medicalRecord.getDogCode());
         existing.setVeterinarian(medicalRecord.getVeterinarian());
@@ -38,14 +52,21 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
         return medicalRecordRepository.save(existing);
     }
 
-    // ===== DELETE =====
+    /**
+     *
+     * @param id
+     */
     @Override
     @CacheEvict(value = "medical-record", allEntries = true)
     public void delete(Integer id) {
         medicalRecordRepository.deleteById(id);
     }
 
-    // ===== GET BY ID =====
+    /**
+     *
+     * @param id
+     * @return
+     */
     @Override
     @Cacheable(value = "medical-record", key = "#id")
     public MedicalRecord getById(Integer id) {
@@ -54,23 +75,36 @@ public class MedicalRecordServiceImpl implements MedicalRecordService {
                         "MedicalRecord not found with id: " + id));
     }
 
-    // ===== GET BY CODE =====
+    /**
+     *
+     * @param medicalRecordCode
+     * @return
+     */
     @Override
     @Cacheable(value = "medical-record", key = "#medicalRecordCode")
     public MedicalRecord getByCode(String medicalRecordCode) {
-        return medicalRecordRepository.findByMedicalRecordCode(medicalRecordCode)
+        return medicalRecordRepository.findByCode(medicalRecordCode)
                 .orElseThrow(() -> new RuntimeException(
                         "MedicalRecord not found with code: " + medicalRecordCode));
     }
 
-    // ===== GET ALL =====
+    /**
+     *
+     * @return
+     */
     @Override
     @Cacheable(value = "medical-record", key = "'all'")
     public List<MedicalRecord> getAll() {
         return medicalRecordRepository.findAll();
     }
 
-    // ===== SEARCH =====
+    /**
+     *
+     * @param code
+     * @param date
+     * @param veterinarian
+     * @return
+     */
     @Override
     @Cacheable(
             value = "medical-record",

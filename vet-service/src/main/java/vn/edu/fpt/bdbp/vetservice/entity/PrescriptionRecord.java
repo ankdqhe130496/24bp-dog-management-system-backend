@@ -2,7 +2,12 @@ package vn.edu.fpt.bdbp.vetservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @Entity
 @Table(name = "prescription_record")
 @Getter

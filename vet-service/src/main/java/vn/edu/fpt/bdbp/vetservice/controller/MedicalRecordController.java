@@ -1,16 +1,19 @@
 package vn.edu.fpt.bdbp.vetservice.controller;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
 import vn.edu.fpt.bdbp.vetservice.service.MedicalRecordService;
 
-import java.time.LocalDate;
 import java.util.List;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @RestController
 @RequestMapping("/api/medical-records")
 @RequiredArgsConstructor
@@ -18,66 +21,57 @@ public class MedicalRecordController {
 
     private final MedicalRecordService medicalRecordService;
 
-    // Create medical record
+    /**
+     *
+     * @param medicalRecord
+     * @return
+     */
     @PostMapping
-    public ResponseEntity<MedicalRecord> create(@RequestBody MedicalRecord medicalRecord) {
-        return new ResponseEntity<>(
-                medicalRecordService.create(medicalRecord),
-                HttpStatus.CREATED
-        );
+    public ResponseEntity<ApiResponse<MedicalRecord>> create(@RequestBody MedicalRecord medicalRecord) {
+        return ResponseEntity.ok(ApiResponse.success(medicalRecordService.create(medicalRecord)));
     }
 
-    // Update medical record
+    /**
+     *
+     * @param id
+     * @param medicalRecord
+     * @return
+     */
     @PutMapping("/{id}")
-    public ResponseEntity<MedicalRecord> update(
+    public ResponseEntity<ApiResponse<MedicalRecord>> update(
             @PathVariable Integer id,
             @RequestBody MedicalRecord medicalRecord) {
-        return ResponseEntity.ok(
-                medicalRecordService.update(id, medicalRecord)
-        );
+        return ResponseEntity.ok(ApiResponse.success(medicalRecordService.update(id, medicalRecord)));
     }
 
-    // Delete medical record
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        medicalRecordService.delete(id);
-        return ResponseEntity.noContent().build();
-    }
-
-    // Get by id
+    /**
+     *
+     * @param id
+     * @return
+     */
     @GetMapping("/{id}")
-    public ResponseEntity<MedicalRecord> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok(
-                medicalRecordService.getById(id)
-
-        );
+    public ResponseEntity<ApiResponse<MedicalRecord>> getById(@PathVariable Integer id) {
+        return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getById(id)));
     }
 
-    // Get by code
+    /**
+     *
+     * @param code
+     * @return
+     */
+
     @GetMapping("/code/{code}")
-    public ResponseEntity<MedicalRecord> getByCode(@PathVariable String code) {
-        return ResponseEntity.ok(
-                medicalRecordService.getByCode(code)
-        );
+    public ResponseEntity<ApiResponse<MedicalRecord>> getByCode(@PathVariable String code) {
+        return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getByCode(code)));
     }
 
-    // Get all
+    /**
+     *
+     * @return
+     */
     @GetMapping
-    public ResponseEntity<List<MedicalRecord>> getAll() {
-        return ResponseEntity.ok(
-                medicalRecordService.getAll()
-        );
+    public ResponseEntity<ApiResponse<List<MedicalRecord>>> getAll() {
+        return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getAll()));
     }
-    @GetMapping("/search")
-    public List<MedicalRecord> search(
-            @RequestParam(required = false) String code,
 
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-            LocalDate date,
-
-            @RequestParam(required = false) String veterinarian
-    ) {
-        return medicalRecordService.search(code, date, veterinarian);
-    }
 }

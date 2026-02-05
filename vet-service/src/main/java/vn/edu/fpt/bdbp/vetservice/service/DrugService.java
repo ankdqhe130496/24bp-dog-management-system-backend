@@ -6,50 +6,78 @@ import vn.edu.fpt.bdbp.vetservice.entity.Drug;
 import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository;
 
 import java.util.List;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @Service
 @RequiredArgsConstructor
 public class DrugService {
 
     private final DrugRepository repository;
 
-    // CREATE
+    /**
+     *
+     * @param drug
+     * @return
+     */
     public Drug create(Drug drug) {
-        if (repository.existsByDrugCode(drug.getDrugCode())) {
+        if (repository.existsByCode(drug.getCode())) {
             throw new RuntimeException("Drug code already exists");
         }
         return repository.save(drug);
     }
 
-    // READ ALL
+    /**
+     *
+     * @return
+     */
     public List<Drug> getAll() {
         return repository.findAll();
     }
 
-    // READ BY ID
+    /**
+     *
+     * @param id
+     * @return
+     */
     public Drug getById(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Drug not found"));
     }
 
-    // READ BY CODE
+    /**
+     *
+     * @param code
+     * @return
+     */
     public Drug getByCode(String code) {
-        return repository.findByDrugCode(code)
+        return repository.findByCode(code)
                 .orElseThrow(() -> new RuntimeException("Drug not found"));
     }
 
-    // UPDATE
+    /**
+     *
+     * @param id
+     * @param updated
+     * @return
+     */
     public Drug update(Integer id, Drug updated) {
         Drug drug = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Drug not found"));
 
-        drug.setDrugName(updated.getDrugName());
+        drug.setName(updated.getName());
         drug.setQuantity(updated.getQuantity());
 
         return repository.save(drug);
     }
 
-    // DELETE
+    /**
+     *
+     * @param id
+     */
     public void delete(Integer id) {
         if (!repository.existsById(id)) {
             throw new RuntimeException("Drug not found");
@@ -59,8 +87,8 @@ public class DrugService {
     public List<Drug> search(String keyword) {
         return repository.findAll().stream()
                 .filter(d ->
-                        d.getDrugCode().toLowerCase().contains(keyword.toLowerCase()) ||
-                                d.getDrugName().toLowerCase().contains(keyword.toLowerCase())
+                        d.getCode().toLowerCase().contains(keyword.toLowerCase()) ||
+                                d.getName().toLowerCase().contains(keyword.toLowerCase())
                 )
                 .toList();
     }

@@ -14,6 +14,14 @@ import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 
 import java.util.List;
 
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ *
+ *
+ */
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -21,6 +29,10 @@ public class UserController {
 
     private final UserService userService;
 
+    /**
+     *
+     * @return
+     */
     @GetMapping
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('USER_VIEW')")
     public ResponseEntity<ApiResponse<List<UserDTO>>> getAllUsers() {

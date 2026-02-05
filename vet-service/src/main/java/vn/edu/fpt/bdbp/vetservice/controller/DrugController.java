@@ -9,47 +9,66 @@
     import vn.edu.fpt.bdbp.vetservice.service.DrugService;
 
     import java.util.List;
-
+    /**
+     * CREATE BY:
+     * CREATE DATE:
+     * UPDATE BY:
+     * UPDATE DATE:
+     */
     @RestController
     @RequestMapping("/api/drugs")
     @RequiredArgsConstructor
     public class DrugController {
 
-        private final DrugService service;
+        private final DrugService drugService;
 
+        /**
+         *
+         * @param drug
+         * @return
+         */
         @PostMapping
         @PreAuthorize("hasAuthority('DRUG_CREATE')")
         public ResponseEntity<ApiResponse<Drug>> create(@RequestBody Drug drug) {
-            return ResponseEntity.ok(ApiResponse.success(service.create(drug)));
+            return ResponseEntity.ok(ApiResponse.success(drugService.create(drug)));
         }
 
+        /**
+         *
+         * @return
+         */
         @GetMapping
         @PreAuthorize("hasAuthority('DRUG_VIEW')")
         public ResponseEntity<ApiResponse<List<Drug>>> getAll() {
-
-            return ResponseEntity.ok(ApiResponse.success(service.getAll()));
+            return ResponseEntity.ok(ApiResponse.success(drugService.getAll()));
         }
 
+        /**
+         *
+         * @param id
+         * @return
+         */
         @GetMapping("/{id}")
         @PreAuthorize("hasAuthority('DRUG_VIEW')")
-        public Drug getById(@PathVariable Integer id) {
-            return service.getById(id);
+        public ResponseEntity<ApiResponse<Drug>> getById(@PathVariable Integer id) {
+            return ResponseEntity.ok(ApiResponse.success(drugService.getById(id)));
         }
 
+        /**
+         *
+         * @param id
+         * @param drug
+         * @return
+         */
         @PutMapping("/{id}")
         @PreAuthorize("hasAuthority('DRUG_UPDATE')")
-        public Drug update(
+        public ResponseEntity<ApiResponse<Drug>> update(
                 @PathVariable Integer id,
                 @RequestBody Drug drug
         ) {
-            return service.update(id, drug);
+            return ResponseEntity.ok(ApiResponse.success(drugService.update(id, drug)));
         }
 
-        @DeleteMapping("/{id}")
-        @PreAuthorize("hasAuthority('DRUG_DELETE')")
-        public void delete(@PathVariable Integer id) {
-            service.delete(id);
-        }
     }
 
 

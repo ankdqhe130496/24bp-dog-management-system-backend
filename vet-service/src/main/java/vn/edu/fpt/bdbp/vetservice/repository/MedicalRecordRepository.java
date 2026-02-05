@@ -8,14 +8,19 @@ import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 public interface MedicalRecordRepository extends JpaRepository<MedicalRecord, Integer> {
 
-    Optional<MedicalRecord> findByMedicalRecordCode(String medicalRecordCode);
+    Optional<MedicalRecord> findByCode(String code);
 
     @Query("""
         SELECT m FROM MedicalRecord m
-        WHERE (:code IS NULL OR m.medicalRecordCode LIKE %:code%)
+        WHERE (:code IS NULL OR m.code LIKE %:code%)
           AND (:date IS NULL OR m.date = :date)
           AND (:vet IS NULL OR m.veterinarian LIKE %:vet%)
     """)
