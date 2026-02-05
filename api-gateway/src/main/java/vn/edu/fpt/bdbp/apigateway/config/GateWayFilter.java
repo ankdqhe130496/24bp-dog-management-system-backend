@@ -16,6 +16,10 @@ import reactor.core.publisher.Mono;
 import vn.edu.fpt.bdbp.apigateway.service.JwtService;
 import vn.edu.fpt.bdbp.apigateway.service.RedisTokenService;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @RefreshScope
 @Component
 @Slf4j
@@ -51,7 +55,8 @@ public class GateWayFilter implements GatewayFilter {
                 return this.onError(exchange, "Authorization header is invalid", HttpStatus.UNAUTHORIZED);
             }
 
-            this.populateRequestWithHeaders(exchange, token);
+            exchange = populateRequestWithHeaders(exchange, token);
+            log.info(exchange.getRequest().getHeaders().toString());
         }
         return chain.filter(exchange);
     }
@@ -73,17 +78,24 @@ public class GateWayFilter implements GatewayFilter {
         return !request.getHeaders().containsKey("Authorization");
     }
 
-    private void populateRequestWithHeaders(ServerWebExchange exchange, String token) {
+    private ServerWebExchange populateRequestWithHeaders(ServerWebExchange exchange, String token) {
         log.info("populateRequestWithHeaders");
-        try {
-            Claims claims = jwtService.extractAllClaims(token);
-            exchange.getRequest().mutate()
-                    .header("id", String.valueOf(claims.get("id")))
-                    .header("role", String.valueOf(claims.get("role")))
-                    .build();
-        } catch (ExpiredJwtException e) {
-            onError(exchange,"JWT has expired",HttpStatus.UNAUTHORIZED);
-        }
 
+        Claims claims = jwtService.extractAllClaims(token);
+        List<String> authorities = claims.get("authorities", List.class);
+
+        String authorityHeader = String.join(",", authorities);
+
+
+        ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
+                .header("X-Username", claims.get("username", String.class))
+                .header("X-Authorities", authorityHeader)
+                .build();
+
+        return exchange.mutate()
+                .request(mutatedRequest)
+                .build();
     }
+
+
 }

@@ -11,7 +11,7 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import java.io.IOException;
 
 @Component
-public class JwtAccessDeniedHandler implements AccessDeniedHandler {
+public class UnitAccessDeniedHandler implements AccessDeniedHandler {
 
     @Override
     public void handle(
