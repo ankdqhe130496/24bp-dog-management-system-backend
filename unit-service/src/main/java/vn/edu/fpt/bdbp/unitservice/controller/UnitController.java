@@ -15,8 +15,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UnitController {
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USER_VIEW')")
+    @PreAuthorize("hasAuthority('UNIT_VIEW')")
     public ResponseEntity<ApiResponse<String>> getAllUsers() {
-        return ResponseEntity.ok(ApiResponse.success("test"));
+
+        return ResponseEntity.ok(ApiResponse.success("test")
+        );
     }
 }

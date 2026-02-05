@@ -1,0 +1,40 @@
+package vn.edu.fpt.bdbp.apigateway.config;
+
+import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.gateway.route.RouteLocator;
+import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
+import org.springframework.cloud.netflix.hystrix.EnableHystrix;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@EnableHystrix
+@Slf4j
+public class GatewayConfig {
+    @Autowired
+    private GateWayFilter filter;
+
+    @Bean
+    public RouteLocator routes(RouteLocatorBuilder builder) {
+        log.info("RouteLocator");
+        return builder.routes()
+                .route("unit-service", r -> r.path("/api/units/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://unit-service"))
+
+                .route("auth-service", r -> r.path("/api/auth/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
+
+                .route("user-service", r -> r.path("/api/users/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
+                .build();
+    }
+    @PostConstruct
+    public void init() {
+        log.info("AuthenticationFilter bean loaded: {}", this);
+    }
+}

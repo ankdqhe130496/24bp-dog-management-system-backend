@@ -33,6 +33,6 @@ public class UserEntity {
     private boolean enabled = true;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "role_id" ,foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    @JoinColumn(name = "role_id")
     private RoleEntity role;
 }

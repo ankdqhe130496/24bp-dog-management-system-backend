@@ -1,6 +1,7 @@
-package vn.edu.fpt.bdbp.authservice.service;
+package vn.edu.fpt.bdbp.authservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,17 +17,21 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
-public class CustomUserDetailsService implements UserDetailsService {
+@Slf4j
+public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
-
+        log.info("loadUserByUsername start " + username);
         UserEntity user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-
+                .orElseThrow(() -> {
+            log.warn("[AUTH] User not found: {}", username);
+            return new UsernameNotFoundException("User not found");
+        });
+        log.info(user.getUsername());
         Set<GrantedAuthority> authorities = new HashSet<>();
 
         RoleEntity role = user.getRole();
@@ -35,7 +40,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             authorities.add(
                     new SimpleGrantedAuthority("ROLE_" + role.getName())
             );
-
+            log.info(role.getName());
             // permissions
             role.getPermissions().forEach(p ->
                     authorities.add(
