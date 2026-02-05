@@ -8,7 +8,7 @@
     <file url="file://$PROJECT_DIR$/common/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/discovery-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/dog-service/src/main/java" charset="UTF-8" />
-    <file url="file://$PROJECT_DIR$/trainning-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/training-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/unit-service/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/vet-service/src/main/java" charset="UTF-8" />
   </component>

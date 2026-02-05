@@ -8,10 +8,19 @@ services:
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app_db
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    networks:
+      - backend-net
+
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
     networks:
       - backend-net
 
@@ -22,36 +31,30 @@ services:
       - "8081:8080"
     depends_on:
       - mysql
+      - discovery-service
     networks:
       - backend-net
 
-  dog-service:
-    build: ./dog-service
-    container_name: dog-service
+  unit-service:
+    build: ./unit-service
+    container_name: unit-service
     ports:
       - "8082:8080"
     depends_on:
       - mysql
+      - discovery-service
     networks:
       - backend-net
 
-  training-service:
-    build: ./training-service
-    container_name: training-service
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
     ports:
-      - "8083:8080"
+      - "8080:8080"
     depends_on:
-      - mysql
-    networks:
-      - backend-net
-
-  vet-service:
-    build: ./vet-service
-    container_name: vet-service
-    ports:
-      - "8084:8080"
-    depends_on:
-      - mysql
+      - discovery-service
+      - auth-service
+      - unit-service
     networks:
       - backend-net
 
