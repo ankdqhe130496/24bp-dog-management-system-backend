@@ -5,10 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 @EnableDiscoveryClient
-@SpringBootApplication(scanBasePackages = {
-        "vn.edu.fpt.bdbp.unitservice",
-        "vn.edu.fpt.bdbp.common"
-})
+@SpringBootApplication
 public class UnitServiceApplication {
 
     public static void main(String[] args) {

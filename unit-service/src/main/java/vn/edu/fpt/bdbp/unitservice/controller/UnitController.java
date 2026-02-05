@@ -1,6 +1,9 @@
 package vn.edu.fpt.bdbp.unitservice.controller;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,11 +16,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/units")
 @RequiredArgsConstructor
+@Slf4j
 public class UnitController {
-    @GetMapping
-    @PreAuthorize("hasAuthority('UNIT_VIEW')")
-    public ResponseEntity<ApiResponse<String>> getAllUsers() {
 
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('USER_VIEW')")
+    public ResponseEntity<ApiResponse<String>> getAllUsers() {
+    log.info("done");
         return ResponseEntity.ok(ApiResponse.success("test")
         );
     }
