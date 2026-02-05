@@ -1,8 +1,10 @@
     package vn.edu.fpt.bdbp.vetservice.controller;
 
     import lombok.RequiredArgsConstructor;
+    import org.springframework.http.ResponseEntity;
     import org.springframework.security.access.prepost.PreAuthorize;
     import org.springframework.web.bind.annotation.*;
+    import vn.edu.fpt.bdbp.common.dto.ApiResponse;
     import vn.edu.fpt.bdbp.vetservice.entity.Drug;
     import vn.edu.fpt.bdbp.vetservice.service.DrugService;
 
@@ -17,14 +19,15 @@
 
         @PostMapping
         @PreAuthorize("hasAuthority('DRUG_CREATE')")
-        public Drug create(@RequestBody Drug drug) {
-            return service.create(drug);
+        public ResponseEntity<ApiResponse<Drug>> create(@RequestBody Drug drug) {
+            return ResponseEntity.ok(ApiResponse.success(service.create(drug)));
         }
 
         @GetMapping
         @PreAuthorize("hasAuthority('DRUG_VIEW')")
-        public List<Drug> getAll() {
-            return service.getAll();
+        public ResponseEntity<ApiResponse<List<Drug>>> getAll() {
+
+            return ResponseEntity.ok(ApiResponse.success(service.getAll()));
         }
 
         @GetMapping("/{id}")

@@ -13,31 +13,45 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 @Slf4j
 @Component
 public class VetFilter extends OncePerRequestFilter {
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
+        log.info("doFilterInternal");
+        log.info(request.getHeader("X-Username"));
+        log.info(request.getHeader("X-Authorities"));
+        String authHeader = request.getHeader("X-Authorities");
+        if(authHeader != null){
+            List<SimpleGrantedAuthority> authorities =
+                    Arrays.stream(authHeader.split(","))
+                            .map(SimpleGrantedAuthority::new)
+                            .toList();
+            String username = request.getHeader("X-Username");
 
-        String role = request.getHeader("role");
-        String userId = request.getHeader("id");
+            if (!authorities.isEmpty() && username != null) {
+                log.info("check");
+                Authentication auth =
+                        new UsernamePasswordAuthenticationToken(
+                                username,
+                                null,
+                                authorities
+                        );
 
-        if (role != null && userId != null) {
-            Authentication auth =
-                    new UsernamePasswordAuthenticationToken(
-                            userId,
-                            null,
-                            List.of(new SimpleGrantedAuthority("ROLE_" + role))
-                    );
-
-            SecurityContextHolder.getContext().setAuthentication(auth);
+                SecurityContextHolder.getContext().setAuthentication(auth);
+                log.info("Authorities in filter = {}",
+                        SecurityContextHolder.getContext().getAuthentication().getAuthorities()
+                );
+                log.info(auth.toString());
+            }
         }
+
 
         filterChain.doFilter(request, response);
     }
