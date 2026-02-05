@@ -49,7 +49,7 @@ public class AuthController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         log.info("login :" + authentication.getName());
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        String token = jwtService.generateToken(userDetails.getUsername());
+        String token = jwtService.generateToken(userDetails);
 
         return ResponseEntity.ok(ApiResponse.success(new AuthResponse(token)));
     }

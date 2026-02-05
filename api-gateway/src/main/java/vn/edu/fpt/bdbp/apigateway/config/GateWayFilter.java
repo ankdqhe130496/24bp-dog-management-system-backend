@@ -77,6 +77,7 @@ public class GateWayFilter implements GatewayFilter {
         log.info("populateRequestWithHeaders");
         try {
             Claims claims = jwtService.extractAllClaims(token);
+            log.info( String.valueOf(claims.get("role")));
             exchange.getRequest().mutate()
                     .header("id", String.valueOf(claims.get("id")))
                     .header("role", String.valueOf(claims.get("role")))
