@@ -15,6 +15,7 @@
         <module>api-gateway</module>
         <module>auth-service</module>
         <module>unit-service</module>
+        <module>trainning-service</module>
         <module>dog-service</module>
     </modules>
 
