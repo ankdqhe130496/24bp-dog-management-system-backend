@@ -32,9 +32,13 @@ public class GatewayConfig {
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
 
-                .route("vet-service", r -> r.path("/api/vet/**")
+                .route("vet-service", r -> r.path("/api/drugs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
+                .route("vet-service", r -> r.path("/api/medical-records/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
+
 
 
                 .build();
