@@ -1,5 +1,12 @@
 package vn.edu.fpt.bdbp.common.util;
-
+/**
+ *
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ *  *
+ */
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 

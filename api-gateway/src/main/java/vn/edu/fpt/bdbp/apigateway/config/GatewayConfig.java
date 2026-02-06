@@ -54,6 +54,7 @@ public class GatewayConfig {
                 .route("vet-service", r -> r.path("/api/medical-records/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
+
                 .route("training-service", r -> r.path("/api/subjects/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))

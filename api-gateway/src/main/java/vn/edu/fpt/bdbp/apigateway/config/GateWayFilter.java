@@ -1,7 +1,6 @@
 package vn.edu.fpt.bdbp.apigateway.config;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
@@ -15,10 +14,9 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import vn.edu.fpt.bdbp.apigateway.service.JwtService;
 import vn.edu.fpt.bdbp.apigateway.service.RedisTokenService;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  *
@@ -134,14 +132,14 @@ public class GateWayFilter implements GatewayFilter {
         log.info("populateRequestWithHeaders");
 
         Claims claims = jwtService.extractAllClaims(token);
-        List<String> authorities = claims.get("authorities", List.class);
+        List<String> authorities = claims.get(CommonConstants.AUTHORITIES_KEY, List.class);
 
         String authorityHeader = String.join(",", authorities);
 
 
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
-                .header("X-Username", claims.get("username", String.class))
-                .header("X-Authorities", authorityHeader)
+                .header(CommonConstants.HEADER_X_USERNAME_KEY, claims.get(CommonConstants.USERNAME_KEY, String.class))
+                .header(CommonConstants.HEADER_X_AUTHORITIES_KEY, authorityHeader)
                 .build();
 
         return exchange.mutate()
