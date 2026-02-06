@@ -30,6 +30,11 @@ public final class PermissionConstants {
             //DRUG
             new PermissionDTO(++i, "DRUG_VIEW", "DRUG", "VIEW",   "Xem thuốc"),
             new PermissionDTO(++i, "DRUG_UPDATE", "DRUG", "UPDATE",   "Cập nhật Thuốc"),
-            new PermissionDTO(++i, "DRUG_CREATE", "DRUG", "CREATE",   "Thêm thuốc mới")
+            new PermissionDTO(++i, "DRUG_CREATE", "DRUG", "CREATE",   "Thêm thuốc mới"),
+
+            //TRAINING
+            new PermissionDTO(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
+            new PermissionDTO(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),
+            new PermissionDTO(++i, "SUBJECT_UPDATE", "SUBJECT", "UPDATE", "Cập nhật môn học")
     );
 }
