@@ -9,7 +9,7 @@ import lombok.*;
  * UPDATE DATE:
  */
 @Entity
-@Table(name = "prescription_record")
+@Table(name = "24bp_dms_prescription_record")
 @Getter
 @Setter
 @NoArgsConstructor
