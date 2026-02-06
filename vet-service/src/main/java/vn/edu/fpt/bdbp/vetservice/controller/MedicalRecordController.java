@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.vetservice.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
 import vn.edu.fpt.bdbp.vetservice.service.MedicalRecordService;
@@ -15,7 +16,7 @@ import java.util.List;
  * UPDATE DATE:
  */
 @RestController
-@RequestMapping("/api/medical-records")
+@RequestMapping(CommonConstants.API_PREFIX + "/medical-records")
 @RequiredArgsConstructor
 public class MedicalRecordController {
 

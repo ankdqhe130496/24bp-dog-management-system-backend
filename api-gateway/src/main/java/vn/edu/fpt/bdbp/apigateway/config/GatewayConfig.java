@@ -8,6 +8,7 @@ import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.cloud.netflix.hystrix.EnableHystrix;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
 /**
  * Config gateway
@@ -36,26 +37,26 @@ public class GatewayConfig {
     public RouteLocator routes(RouteLocatorBuilder builder) {
         log.info("RouteLocator");
         return builder.routes()
-                .route("unit-service", r -> r.path("/api/units/**")
+                .route("unit-service", r -> r.path(CommonConstants.API_PREFIX + "/units/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://unit-service"))
 
-                .route("auth-service", r -> r.path("/api/auth/**")
+                .route("auth-service", r -> r.path(CommonConstants.API_PREFIX + "/auth/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
 
-                .route("user-service", r -> r.path("/api/users/**")
+                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/users/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
 
-                .route("vet-service", r -> r.path("/api/drugs/**")
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
-                .route("vet-service", r -> r.path("/api/medical-records/**")
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/medical-records/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
 
-                .route("training-service", r -> r.path("/api/subjects/**")
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/subjects/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
                 .build();
