@@ -15,13 +15,10 @@ import java.util.List;
 
 @Service
 public class PhotoServiceImpl implements PhotoService {
-    private PhotoRepository photoRepository;
-    private DogRepository dogRepository;
+    private final PhotoRepository photoRepository;
+    private final DogRepository dogRepository;
 
-    public PhotoServiceImpl(
-            PhotoRepository photoRepository,
-            DogRepository dogRepository
-    ) {
+    public PhotoServiceImpl(PhotoRepository photoRepository, DogRepository dogRepository) {
         this.photoRepository = photoRepository;
         this.dogRepository = dogRepository;
     }

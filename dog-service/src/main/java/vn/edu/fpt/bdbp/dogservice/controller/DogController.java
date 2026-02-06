@@ -37,10 +37,7 @@ public class DogController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Dog> updateDog(
-            @PathVariable Long id,
-            @Valid @RequestBody DogUpdateDto dto
-    ) {
+    public ResponseEntity<Dog> updateDog(@PathVariable Long id, @Valid @RequestBody DogUpdateDto dto) {
         return ResponseEntity.ok(dogService.updateDog(id, dto));
     }
 
