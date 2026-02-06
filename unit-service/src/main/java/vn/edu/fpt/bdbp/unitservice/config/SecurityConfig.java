@@ -6,9 +6,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import vn.edu.fpt.bdbp.unitservice.security.JwtAccessDeniedHandler;
-import vn.edu.fpt.bdbp.unitservice.security.JwtAuthEntryPoint;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import vn.edu.fpt.bdbp.unitservice.security.UnitAccessDeniedHandler;
 import vn.edu.fpt.bdbp.unitservice.security.UnitFilter;
 
 
@@ -18,22 +17,20 @@ import vn.edu.fpt.bdbp.unitservice.security.UnitFilter;
 public class SecurityConfig {
 
     private final UnitFilter unitFilter;
-    private final JwtAuthEntryPoint jwtAuthEntryPoint;
-    private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
+    private final UnitAccessDeniedHandler unitAccessDeniedHandler;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(jwtAuthEntryPoint)
-                        .accessDeniedHandler(jwtAccessDeniedHandler))
+                        .accessDeniedHandler(unitAccessDeniedHandler))
                 .addFilterBefore(
                         unitFilter,
-                        UsernamePasswordAuthenticationFilter.class
+                        AuthorizationFilter.class
                 );
 
         return http.build();

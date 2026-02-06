@@ -6,6 +6,12 @@ import org.springframework.stereotype.Service;
 
 import java.util.concurrent.TimeUnit;
 
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @Service
 @RequiredArgsConstructor
 public class RedisTokenService {
@@ -16,7 +22,9 @@ public class RedisTokenService {
 
     private final JwtService jwtService;
 
-
+    /**
+     * @param token
+     */
     public void revokeToken(String token) {
         String jti = jwtService.extractJti(token);
         long ttlMillis = jwtService.extractExpiration(token).getTime()
@@ -28,6 +36,10 @@ public class RedisTokenService {
         }
     }
 
+    /**
+     * @param token
+     * @return
+     */
     public boolean isTokenRevoked(String token) {
         String jti = jwtService.extractJti(token);
         return redisTemplate.hasKey(PREFIX + jti);

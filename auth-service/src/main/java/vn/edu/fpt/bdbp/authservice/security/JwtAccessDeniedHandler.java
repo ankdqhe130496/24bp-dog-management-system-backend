@@ -10,10 +10,21 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @Component
 public class JwtAccessDeniedHandler implements AccessDeniedHandler {
-
+    /**
+     *
+     * @param request
+     * @param response
+     * @param accessDeniedException
+     * @throws IOException
+     */
     @Override
     public void handle(
             HttpServletRequest request,

@@ -7,9 +7,18 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 
 import java.util.stream.Collectors;
-
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 public class UserMapper {
-
+    /**
+     *
+     * @param user
+     * @return
+     */
     public static UserDTO toDTO(UserEntity user) {
         UserDTO dto = new UserDTO();
         dto.setId(user.getId());
