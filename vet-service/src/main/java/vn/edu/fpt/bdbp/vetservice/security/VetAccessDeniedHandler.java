@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.unitservice.security;
+package vn.edu.fpt.bdbp.vetservice.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,10 +9,21 @@ import org.springframework.stereotype.Component;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 import java.io.IOException;
-
+/**
+ * CREATE BY:
+ * CREATE DATE:
+ * UPDATE BY:
+ * UPDATE DATE:
+ */
 @Component
-public class JwtAccessDeniedHandler implements AccessDeniedHandler {
-
+public class VetAccessDeniedHandler implements AccessDeniedHandler {
+    /**
+     *
+     * @param request
+     * @param response
+     * @param accessDeniedException
+     * @throws IOException
+     */
     @Override
     public void handle(
             HttpServletRequest request,

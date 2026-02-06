@@ -9,10 +9,10 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>vn.edu.fpt.bdbp</groupId>
-    <artifactId>trainning-service</artifactId>
+    <artifactId>training-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>trainning-service</name>
-    <description>trainning-service</description>
+    <name>training-service</name>
+    <description>training-service</description>
     <url/>
     <licenses>
         <license/>

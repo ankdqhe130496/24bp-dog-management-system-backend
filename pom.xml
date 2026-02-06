@@ -17,6 +17,7 @@
         <module>unit-service</module>
         <module>trainning-service</module>
         <module>dog-service</module>
+        <module>vet-service</module>
     </modules>
 
     <properties>

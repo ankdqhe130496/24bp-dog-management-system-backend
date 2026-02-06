@@ -15,6 +15,13 @@ import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import java.util.HashSet;
 import java.util.Set;
 
+
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -22,13 +29,17 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
 
+    /**
+     *
+     * @param username
+     * @return
+     * @throws UsernameNotFoundException
+     */
     @Override
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
-        log.info("loadUserByUsername start " + username);
         UserEntity user = userRepository.findByUsername(username)
                 .orElseThrow(() -> {
-            log.warn("[AUTH] User not found: {}", username);
             return new UsernameNotFoundException("User not found");
         });
         log.info(user.getUsername());

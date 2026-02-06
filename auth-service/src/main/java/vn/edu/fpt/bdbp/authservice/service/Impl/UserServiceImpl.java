@@ -12,13 +12,22 @@ import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
 
 import java.util.List;
-
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     *
+     * @return
+     */
     @Override
     public List<UserDTO> getAllUsers() {
         return userRepository.findAll()
@@ -27,6 +36,12 @@ public class UserServiceImpl implements UserService {
                 .toList();
     }
 
+    /**
+     *
+     * @param id
+     * @param dto
+     * @return
+     */
     @Override
     public UserDTO updateUser(Long id, UserDTO dto) {
         UserEntity user = getUserOrThrow(id);
@@ -37,6 +52,11 @@ public class UserServiceImpl implements UserService {
         return UserMapper.toDTO(saved);
     }
 
+    /**
+     *
+     * @param userId
+     * @param newPassword
+     */
     @Override
     public void changePassword(Long userId, String newPassword) {
         UserEntity user = getUserOrThrow(userId);
@@ -44,6 +64,11 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    /**
+     *
+     * @param oldPassword
+     * @param newPassword
+     */
     @Override
     public void changeMyPassword(String oldPassword, String newPassword) {
         UserEntity user = getCurrentUser();
@@ -56,12 +81,22 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    /**
+     *
+     * @param userId
+     * @param roles
+     * @param permissions
+     */
     @Override
     public void assignRoles(Long userId, List<String> roles, List<String> permissions) {
 
     }
 
-
+    /**
+     *
+     * @param userId
+     * @param enabled
+     */
     @Override
     public void changeStatus(Long userId, boolean enabled) {
         UserEntity user = getUserOrThrow(userId);
@@ -71,11 +106,20 @@ public class UserServiceImpl implements UserService {
 
     /* ================= HELPER ================= */
 
+    /**
+     *
+     * @param id
+     * @return
+     */
     private UserEntity getUserOrThrow(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
+    /**
+     *
+     * @return
+     */
     private UserEntity getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();

@@ -25,6 +25,13 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.authservice.service.JwtService;
 import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
 
+
+/**
+ * CREATE BY: AnKDQ
+ * CREATE DATE: 25/01/2026
+ * UPDATE BY: ANKDQ
+ * UPDATE DATE: 06/02/2026
+ */
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -37,6 +44,12 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final RedisTokenService redisTokenService;
 
+    /**
+     *
+     *
+     * @param request
+     * @return
+     */
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody LoginRequest request) {
         log.info("login : start" );
@@ -49,11 +62,17 @@ public class AuthController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
         log.info("login :" + authentication.getName());
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        String token = jwtService.generateToken(userDetails.getUsername());
+        String token = jwtService.generateToken(userDetails);
 
         return ResponseEntity.ok(ApiResponse.success(new AuthResponse(token)));
     }
 
+    /**
+     *
+     *
+     * @param request
+     * @return
+     */
     @PostMapping("/register")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('USER_CREATE')")
     public ResponseEntity<ApiResponse<String>> register(@RequestBody RegisterRequest request) {
@@ -71,6 +90,11 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Success"));
     }
 
+    /**
+
+     * @param request
+     * @return
+     */
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request) {
 
