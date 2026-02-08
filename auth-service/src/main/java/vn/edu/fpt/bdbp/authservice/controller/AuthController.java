@@ -21,6 +21,7 @@ import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.authservice.service.JwtService;
 import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
@@ -33,7 +34,7 @@ import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
  * UPDATE DATE: 06/02/2026
  */
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(CommonConstants.API_PREFIX + "/auth")
 @RequiredArgsConstructor
 @Slf4j
 public class AuthController {

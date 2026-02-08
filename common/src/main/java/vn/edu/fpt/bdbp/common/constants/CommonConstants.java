@@ -16,5 +16,5 @@ public class CommonConstants {
     public final static String USERNAME_KEY = "username";
     public final static String AUTHORITIES_KEY = "authorities";
 
-
+    public final static String API_PREFIX = "/api/v1";
 }
