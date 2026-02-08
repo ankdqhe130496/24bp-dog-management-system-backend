@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
+
 /**
  * Config gateway
  *  *
@@ -59,7 +60,12 @@ public class GatewayConfig {
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/subjects/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
+
+                .route("dog-service", r -> r.path("/api/dogs/**")
+                .filters(f -> f.filter(filter))
+                .uri("lb://training-service"))
                 .build();
+
 
     }
     @PostConstruct
