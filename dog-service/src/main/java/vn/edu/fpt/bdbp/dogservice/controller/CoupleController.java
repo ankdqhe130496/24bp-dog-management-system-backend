@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
@@ -12,8 +13,9 @@ public class CoupleController {
     private final CoupleRepository coupleRepository;
 
     @PostMapping
-    public Couple create(@RequestBody Couple couple) {
-        return coupleRepository.save(couple);
+    public ResponseEntity<Couple> create(@RequestBody Couple couple) {
+        Couple saved = coupleRepository.save(couple);
+        return ResponseEntity.ok(saved);
     }
 
 
