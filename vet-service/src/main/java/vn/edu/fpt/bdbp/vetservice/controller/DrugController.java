@@ -4,6 +4,7 @@
     import org.springframework.http.ResponseEntity;
     import org.springframework.security.access.prepost.PreAuthorize;
     import org.springframework.web.bind.annotation.*;
+    import vn.edu.fpt.bdbp.common.constants.CommonConstants;
     import vn.edu.fpt.bdbp.common.dto.ApiResponse;
     import vn.edu.fpt.bdbp.vetservice.entity.Drug;
     import vn.edu.fpt.bdbp.vetservice.service.DrugService;
@@ -16,7 +17,7 @@
      * UPDATE DATE:
      */
     @RestController
-    @RequestMapping("/api/drugs")
+    @RequestMapping(CommonConstants.API_PREFIX + "/drugs")
     @RequiredArgsConstructor
     public class DrugController {
 
