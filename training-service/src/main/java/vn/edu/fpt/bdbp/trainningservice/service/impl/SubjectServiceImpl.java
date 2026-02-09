@@ -1,6 +1,8 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectDTO;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
@@ -17,6 +19,9 @@ public class SubjectServiceImpl implements SubjectService {
 
     @Override
     public Subject create(Subject subject) {
+        if (subject.getIsActive() == null) {
+            subject.setIsActive(true);
+        }
         return repository.save(subject);
     }
 
@@ -34,15 +39,30 @@ public class SubjectServiceImpl implements SubjectService {
     @Override
     public Subject update(Integer id, Subject subject) {
         Subject existingSubject = getById(id);
-        // Cập nhật các trường thông tin từ subject vào existingSubject
         existingSubject.setSubjectName(subject.getSubjectName());
         existingSubject.setSubjectCode(subject.getSubjectCode());
-        // ... thêm các trường khác của Subject vào đây
+        existingSubject.setDescription(subject.getDescription());
+        existingSubject.setMajorCode(subject.getMajorCode());
+        existingSubject.setMajorName(subject.getMajorName());
+        existingSubject.setIsRequired(subject.getIsRequired());
+        if (subject.getIsActive() != null) {
+            existingSubject.setIsActive(subject.getIsActive());
+        }
         return repository.save(existingSubject);
     }
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        Subject existingSubject = getById(id);
+        existingSubject.setIsActive(false);
+        repository.save(existingSubject);
+    }
+    @Override
+    public Page<Subject> search(String keyword, Pageable pageable) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return repository.findAll(pageable);
+        }
+        return repository.findBySubjectCodeContainingIgnoreCaseOrSubjectNameContainingIgnoreCase(
+                keyword, keyword, pageable);
     }
 }
