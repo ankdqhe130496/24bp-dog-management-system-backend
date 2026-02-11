@@ -35,6 +35,11 @@ public class MedicalRecord {
     @Column(name = "veterinarian", nullable = false, length = 100)
     private String veterinarian;
 
+    @Column(name = "disease_name", length = 255)
+    private String diseaseName;
+
+    @Column(name = "symptoms", columnDefinition = "TEXT")
+    private String symptoms;
     /**
      * Tự set ngày hiện tại nếu client không gửi date
      */
