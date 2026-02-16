@@ -1,8 +1,8 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
 
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
@@ -20,6 +20,7 @@ public class DogController {
         this.dogService = dogService;
     }
 
+    //chuc mung nam moi lvtm
     @GetMapping
     public ResponseEntity<List<Dog>> getAllDogs() {
         return ResponseEntity.ok(dogService.getAllDog());
@@ -31,13 +32,13 @@ public class DogController {
     }
 
     @PostMapping
-    public ResponseEntity<Dog> createDog(@Valid @RequestBody DogCreateDto dto) {
+    public ResponseEntity<Dog> createDog(@Validated @RequestBody DogCreateDto dto) {
         Dog dog = dogService.createDog(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(dog);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Dog> updateDog(@PathVariable Long id, @Valid @RequestBody DogUpdateDto dto) {
+    public ResponseEntity<Dog> updateDog(@PathVariable Long id, @Validated @RequestBody DogUpdateDto dto) {
         return ResponseEntity.ok(dogService.updateDog(id, dto));
     }
 

@@ -12,6 +12,7 @@ import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 public class CoupleController {
     private final CoupleRepository coupleRepository;
 
+    //chuc mung nam moi lvtm
     @PostMapping
     public ResponseEntity<Couple> create(@RequestBody Couple couple) {
         Couple saved = coupleRepository.save(couple);
