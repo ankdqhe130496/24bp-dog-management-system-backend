@@ -23,7 +23,7 @@
         </processorPath>
         <module name="auth-service" />
       </profile>
-      <profile name="Annotation profile for dog-service" enabled="true">
+      <profile name="Annotation profile for backend-microservices" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
@@ -31,6 +31,7 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
         <module name="dog-service" />
+<<<<<<< Updated upstream
       </profile>
       <profile name="Annotation profile for training-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -49,6 +50,8 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.42/lombok-1.18.42.jar" />
         </processorPath>
+=======
+>>>>>>> Stashed changes
         <module name="unit-service" />
       </profile>
     </annotationProcessing>
