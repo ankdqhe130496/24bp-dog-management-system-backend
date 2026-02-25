@@ -35,4 +35,8 @@ public class Deworming {
 
     @Column(name = "trainer", nullable = false, length = 100)
     private String trainer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "drug_code", referencedColumnName = "code", nullable = false)
+    private Drug drug;
 }
