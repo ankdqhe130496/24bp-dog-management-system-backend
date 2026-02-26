@@ -16,6 +16,7 @@ import vn.edu.fpt.bdbp.authservice.security.JwtAccessDeniedHandler;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthEntryPoint;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationFilter;
 import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
 
 /**
@@ -47,7 +48,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(CommonConstants.API_PREFIX + "/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex
