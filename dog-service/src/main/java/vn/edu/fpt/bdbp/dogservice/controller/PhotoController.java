@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 
@@ -20,13 +21,22 @@ public class PhotoController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> upload(@PathVariable String dogCode, @RequestParam MultipartFile file) {
+    public ResponseEntity<ApiResponse<Void>> upload(
+            @PathVariable String dogCode,
+            @RequestParam MultipartFile file
+    ) {
         photoService.uploadDogPhoto(dogCode, file);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(null));
     }
 
     @GetMapping
-    public ResponseEntity<List<Photo>> getPhotos(@PathVariable String dogCode) {
-        return ResponseEntity.ok(photoService.getPhotosByDogCode(dogCode));
+    public ResponseEntity<ApiResponse<List<Photo>>> getPhotos(
+            @PathVariable String dogCode
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.success(photoService.getPhotosByDogCode(dogCode))
+        );
     }
 }
