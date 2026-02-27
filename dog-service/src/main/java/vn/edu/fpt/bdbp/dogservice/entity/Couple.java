@@ -1,0 +1,33 @@
+package vn.edu.fpt.bdbp.dogservice.entity;
+
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name="Couple")
+public class Couple {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+
+    @Column(name = "dad_dog_code")
+    private String dadDogCode;
+
+    @Column(name = "mom_dog_code")
+    private String momDogCode;
+
+    @Column(name = "mating_date")
+    private LocalDate matingDate;
+
+    @Column(name = "status")
+    private String status;
+}

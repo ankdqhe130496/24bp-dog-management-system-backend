@@ -9,12 +9,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/units")
+@RequestMapping(CommonConstants.API_PREFIX + "/units")
 @RequiredArgsConstructor
 @Slf4j
 public class UnitController {
