@@ -24,9 +24,6 @@ public class Deworming {
     @Column(name = "parasite_type", nullable = false, length = 100)
     private String parasiteType;
 
-    @Column(name = "drug_code", nullable = false, length = 50)
-    private String drugCode;
-
     @Column(name = "deworming_date", nullable = false)
     private LocalDate dewormingDate;
 

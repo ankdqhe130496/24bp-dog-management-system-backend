@@ -44,6 +44,7 @@ public class Visit {
 
     @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PrescriptionRecord> prescriptions;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();

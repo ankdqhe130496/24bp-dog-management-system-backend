@@ -11,15 +11,12 @@ import java.util.List;
 public interface VisitRepository extends JpaRepository<Visit, Integer> {
 
     // Lấy tất cả visit theo medicalRecordId
-    List<Visit> findByMedicalRecordId(Integer medicalRecordId);
+    List<Visit> findByMedicalRecord_Id(Integer medicalRecordId);
 
-    // Lấy visit theo ngày khám
     List<Visit> findByVisitDate(LocalDate visitDate);
 
-    // Lấy visit theo tên bác sĩ
-    List<Visit> findByVeterinarianNameContainingIgnoreCase(String veterinarianName);
+    List<Visit> findByVeterinarianContainingIgnoreCase(String veterinarian);
 
-    // Lấy visit theo medicalRecordId và sắp xếp ngày giảm dần
-    List<Visit> findByMedicalRecordIdOrderByVisitDateDesc(Integer medicalRecordId);
+    List<Visit> findByMedicalRecord_IdOrderByVisitDateDesc(Integer medicalRecordId);
 
 }

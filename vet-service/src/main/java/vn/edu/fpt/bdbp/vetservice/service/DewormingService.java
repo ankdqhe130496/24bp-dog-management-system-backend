@@ -32,7 +32,7 @@ public class DewormingService {
 
         deworming.setDogCode(updated.getDogCode());
         deworming.setParasiteType(updated.getParasiteType());
-        deworming.setDrugCode(updated.getDrugCode());
+        deworming.setDrug(updated.getDrug());
         deworming.setDewormingDate(updated.getDewormingDate());
         deworming.setVeterinarian(updated.getVeterinarian());
         deworming.setTrainer(updated.getTrainer());

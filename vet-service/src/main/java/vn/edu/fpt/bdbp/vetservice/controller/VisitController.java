@@ -2,58 +2,69 @@ package vn.edu.fpt.bdbp.vetservice.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.vetservice.dto.VisitResponse;
 import vn.edu.fpt.bdbp.vetservice.entity.Visit;
 import vn.edu.fpt.bdbp.vetservice.service.VisitService;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/visits")
+@RequestMapping(CommonConstants.API_PREFIX + "/visits")
 @RequiredArgsConstructor
 public class VisitController {
 
     private final VisitService visitService;
 
-    // 1. Lấy tất cả visit
     @GetMapping
-    public ResponseEntity<List<Visit>> getAllVisits() {
-        return ResponseEntity.ok(visitService.getAll());
-    }
-
-    // 2. Lấy visit theo id
-    @GetMapping("/{id}")
-    public ResponseEntity<Visit> getVisitById(@PathVariable Integer id) {
-        return ResponseEntity.ok(visitService.getById(id));
-    }
-
-    // 3. Lấy visit theo medicalRecordId
-    @GetMapping("/medical-record/{medicalRecordId}")
-    public ResponseEntity<List<Visit>> getByMedicalRecordId(
-            @PathVariable Integer medicalRecordId) {
+    @PreAuthorize("hasAuthority('VISIT_VIEW')")
+    public ResponseEntity<ApiResponse<List<VisitResponse>>> getAll() {
         return ResponseEntity.ok(
-                visitService.getByMedicalRecordId(medicalRecordId)
+                ApiResponse.success(visitService.getAll())
         );
     }
 
-    // 4. Tạo visit mới
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('VISIT_VIEW')")
+    public ResponseEntity<ApiResponse<VisitResponse>> getById(
+            @PathVariable Integer id
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.success(visitService.getById(id))
+        );
+    }
+
     @PostMapping
-    public ResponseEntity<Visit> createVisit(@RequestBody Visit visit) {
-        return ResponseEntity.ok(visitService.create(visit));
+    @PreAuthorize("hasAuthority('VISIT_CREATE')")
+    public ResponseEntity<ApiResponse<VisitResponse>> create(
+            @RequestBody Visit visit
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.success(visitService.create(visit))
+        );
     }
 
-    // 5. Update visit
     @PutMapping("/{id}")
-    public ResponseEntity<Visit> updateVisit(
+    @PreAuthorize("hasAuthority('VISIT_UPDATE')")
+    public ResponseEntity<ApiResponse<VisitResponse>> update(
             @PathVariable Integer id,
-            @RequestBody Visit visit) {
-        return ResponseEntity.ok(visitService.update(id, visit));
+            @RequestBody Visit visit
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.success(visitService.update(id, visit))
+        );
     }
 
-    // 6. Xóa visit
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteVisit(@PathVariable Integer id) {
+    @PreAuthorize("hasAuthority('VISIT_DELETE')")
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @PathVariable Integer id
+    ) {
         visitService.delete(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
+
 }
