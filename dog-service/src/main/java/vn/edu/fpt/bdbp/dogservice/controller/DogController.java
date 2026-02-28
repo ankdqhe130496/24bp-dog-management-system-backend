@@ -13,7 +13,7 @@ import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import java.util.List;
 
 @RestController
-@RequestMapping("api/dogs")
+@RequestMapping("/api/dogs")
 public class DogController {
     private final DogService dogService;
 

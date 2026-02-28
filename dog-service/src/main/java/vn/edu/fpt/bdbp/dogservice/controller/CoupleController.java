@@ -8,7 +8,7 @@ import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 
 @RestController
-@RequestMapping("/api/couples")
+@RequestMapping("/api/dogs/couples")
 @RequiredArgsConstructor
 public class CoupleController {
     private final CoupleRepository coupleRepository;
