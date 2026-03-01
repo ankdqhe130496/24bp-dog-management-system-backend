@@ -8,6 +8,8 @@ services:
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: 123456
+    ports:
+      - "3307:3306"
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 5s
@@ -16,6 +18,14 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - backend-net
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+    restart: always
     networks:
       - backend-net
 
@@ -41,6 +51,11 @@ services:
         condition: service_healthy
       discovery-service:
         condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
     networks:
       - backend-net
 
@@ -70,6 +85,10 @@ services:
       - discovery-service
       - auth-service
       - unit-service
+      - redis
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
     networks:
       - backend-net
 
