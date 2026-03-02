@@ -50,5 +50,4 @@
                 new PermissionDTO(++i, "MARK_TYPE_UPDATE", "MARK_TYPE", "UPDATE", "Cập nhật loại điểm"),
                 new PermissionDTO(++i, "MARK_TYPE_DELETE", "MARK_TYPE", "DELETE", "Xóa loại điểm")
         );
-
     }
