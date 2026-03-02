@@ -1,0 +1,72 @@
+package vn.edu.fpt.bdbp.dogservice.mapping;
+
+import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.entity.Couple;
+import vn.edu.fpt.bdbp.dogservice.entity.Dog;
+import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
+
+@Component
+public class DogMapper {
+
+    /**
+     * Entity → DogResponseDto (dùng cho GET, POST, PUT, PATCH response).
+     */
+    public DogResponseDto entityToResponseDto(Dog entity) {
+        if (entity == null) return null;
+        return new DogResponseDto(
+                entity.getId(),
+                entity.getName(),
+                entity.getDogCode(),
+                entity.getBirthDate(),
+                entity.getDogStatus() != null ? entity.getDogStatus().getId() : null,
+                entity.getCouple() != null ? entity.getCouple().getId() : null,
+                entity.getUnitCode(),
+                entity.getUnitName(),
+                entity.getBirthPlace(),
+                entity.getMajorCode(),
+                entity.getMajorName(),
+                entity.getCaretaker(),
+                entity.isDeath()
+        );
+    }
+
+    /**
+     * DogCreateDto → Dog entity (dùng cho create). Status và couple do service resolve và truyền vào.
+     */
+    public Dog createDtoToNewEntity(DogCreateDto dto, DogStatus dogStatus, Couple couple) {
+        if (dto == null) return null;
+        Dog entity = new Dog();
+        entity.setName(dto.getName());
+        entity.setBirthDate(dto.getBirthDate());
+        entity.setDogCode(dto.getDogCode());
+        entity.setDogStatus(dogStatus);
+        entity.setCouple(couple);
+        entity.setUnitCode(dto.getUnitCode());
+        entity.setUnitName(dto.getUnitName());
+        entity.setBirthPlace(dto.getBirthPlace());
+        entity.setMajorCode(dto.getMajorCode());
+        entity.setMajorName(dto.getMajorName());
+        entity.setCaretaker(dto.getCaretaker());
+        return entity;
+    }
+
+    /**
+     * Từ DogUpdateDto sang Dog entity(dùng cho update). Status và couple do service resolve.
+     */
+    public void applyUpdateDtoToEntity(Dog entity, DogUpdateDto dto, DogStatus dogStatus, Couple couple) {
+        if (entity == null || dto == null) return;
+        entity.setName(dto.getName());
+        entity.setBirthDate(dto.getBirthDate());
+        entity.setDogStatus(dogStatus);
+        entity.setCouple(couple);
+        entity.setUnitCode(dto.getUnitCode());
+        entity.setUnitName(dto.getUnitName());
+        entity.setBirthPlace(dto.getBirthPlace());
+        entity.setMajorCode(dto.getMajorCode());
+        entity.setMajorName(dto.getMajorName());
+        entity.setCaretaker(dto.getCaretaker());
+    }
+}
