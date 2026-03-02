@@ -9,6 +9,6 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 @FeignClient(name = "unit-service", configuration = FeignConfig.class)
 public interface UnitClient {
 
-    @GetMapping("/api/users/{id}")
+    @GetMapping("/api/units/{id}")
     ApiResponse<String> getUnitById(@PathVariable("id") Long id);
 }

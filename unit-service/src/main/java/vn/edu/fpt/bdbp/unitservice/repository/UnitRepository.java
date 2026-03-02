@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.unitservice.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.unitservice.entity.Unit;
 
 import java.util.Optional;
@@ -10,6 +11,7 @@ import java.util.Optional;
  * UPDATE BY: ANKDQ
  * UPDATE DATE: 01/03/2026
  */
+@Repository
 public interface UnitRepository extends JpaRepository<Unit, Integer> {
 
     Optional<Unit> findByUnitCode(String unitCode);
