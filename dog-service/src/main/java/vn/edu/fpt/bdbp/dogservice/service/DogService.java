@@ -1,20 +1,17 @@
 package vn.edu.fpt.bdbp.dogservice.service;
 
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
-import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 
 import java.util.List;
 
 public interface DogService {
-    List<Dog> getAllDog();
-    Dog getByDogId(Long id);
-    Dog getByDogCode(String dogCode);
+    List<DogResponseDto> getAllDog();
+    DogResponseDto getByDogId(Long id);
+    DogResponseDto getByDogCode(String dogCode);
 
-
-    Dog createDog(DogCreateDto dto);
-    Dog updateDog(Long id, DogUpdateDto dto);
-
-
-    Dog updateDogStatus(Long dogId, Long statusId);
+    DogResponseDto createDog(DogCreateDto dto);
+    DogResponseDto updateDog(Long id, DogUpdateDto dto);
+    DogResponseDto updateDogStatus(Long dogId, Long statusId);
 }

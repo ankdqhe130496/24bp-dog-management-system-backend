@@ -1,8 +1,8 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
@@ -13,6 +13,7 @@ import vn.edu.fpt.bdbp.dogservice.repository.DogStatusRepository;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class DogServiceImpl implements DogService {
@@ -20,35 +21,36 @@ public class DogServiceImpl implements DogService {
     private final CoupleRepository coupleRepository;
     private final DogStatusRepository dogStatusRepository;
 
-    public DogServiceImpl(DogRepository dogRepository, CoupleRepository coupleRepository, DogStatusRepository dogStatusRepository){
+    public DogServiceImpl(DogRepository dogRepository, CoupleRepository coupleRepository, DogStatusRepository dogStatusRepository) {
         this.dogRepository = dogRepository;
         this.coupleRepository = coupleRepository;
         this.dogStatusRepository = dogStatusRepository;
     }
 
     @Override
-    public List<Dog> getAllDog() {
-        return dogRepository.findAll();
+    public List<DogResponseDto> getAllDog() {
+        return dogRepository.findAll().stream()
+                .map(this::toResponseDto)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Dog getByDogId(Long id) {
-        return dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
+    public DogResponseDto getByDogId(Long id) {
+        Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
+        return toResponseDto(dog);
     }
 
     @Override
-    public Dog getByDogCode(String dogCode) {
-
+    public DogResponseDto getByDogCode(String dogCode) {
         Dog dog = dogRepository.findByDogCode(dogCode);
-        if(dog == null){
+        if (dog == null) {
             throw new RuntimeException("Dog not found");
         }
-        return dog;
+        return toResponseDto(dog);
     }
 
     @Override
-    public Dog createDog(DogCreateDto dto) {
-
+    public DogResponseDto createDog(DogCreateDto dto) {
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
 
@@ -70,12 +72,13 @@ public class DogServiceImpl implements DogService {
             dog.setCouple(couple);
         }
 
-        return dogRepository.save(dog);
+        Dog saved = dogRepository.save(dog);
+        return toResponseDto(saved);
     }
 
     @Override
-    public Dog updateDog(Long id, DogUpdateDto dto) {
-        Dog dog = getByDogId(id);
+    public DogResponseDto updateDog(Long id, DogUpdateDto dto) {
+        Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
 
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
@@ -94,19 +97,39 @@ public class DogServiceImpl implements DogService {
             Couple couple = coupleRepository.findById(dto.getCoupleId())
                     .orElseThrow(() -> new RuntimeException("Couple not found"));
             dog.setCouple(couple);
+        } else {
+            dog.setCouple(null);
         }
 
-        return dogRepository.save(dog);
+        Dog saved = dogRepository.save(dog);
+        return toResponseDto(saved);
     }
 
     @Override
-    public Dog updateDogStatus(Long dogId, Long statusId) {
-        Dog dog = getByDogId(dogId);
-
+    public DogResponseDto updateDogStatus(Long dogId, Long statusId) {
+        Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));
         DogStatus status = dogStatusRepository.findById(statusId)
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
-
         dog.setDogStatus(status);
-        return dogRepository.save(dog);
+        Dog saved = dogRepository.save(dog);
+        return toResponseDto(saved);
+    }
+
+    private DogResponseDto toResponseDto(Dog dog) {
+        return new DogResponseDto(
+                dog.getId(),
+                dog.getName(),
+                dog.getDogCode(),
+                dog.getBirthDate(),
+                dog.getDogStatus() != null ? dog.getDogStatus().getId() : null,
+                dog.getCouple() != null ? dog.getCouple().getId() : null,
+                dog.getUnitCode(),
+                dog.getUnitName(),
+                dog.getBirthPlace(),
+                dog.getMajorCode(),
+                dog.getMajorName(),
+                dog.getCaretaker(),
+                dog.isDeath()
+        );
     }
 }
