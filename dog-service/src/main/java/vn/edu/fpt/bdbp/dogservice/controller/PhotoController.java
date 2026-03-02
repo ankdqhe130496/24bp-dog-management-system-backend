@@ -12,7 +12,7 @@ import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/dogs/{dogCode}/photos")
+@RequestMapping("/dogs/{dogCode}/photos")
 public class PhotoController {
     private final PhotoService photoService;
 
