@@ -1,31 +1,33 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.dogservice.entity.Couple;
-import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
+import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
+import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
 
 @RestController
 @RequestMapping("/dogs/couples")
 @RequiredArgsConstructor
 public class CoupleController {
-    private final CoupleRepository coupleRepository;
+    private final CoupleService coupleService;
 
-    //chuc mung nam moi lvtm
     @PostMapping
-    public ResponseEntity<ApiResponse<Couple>> createCouple(@RequestBody Couple couple) {
-        Couple saved = coupleRepository.save(couple);
-        return ResponseEntity.ok(ApiResponse.success(saved));
+    public ResponseEntity<ApiResponse<CoupleResponseDto>> createCouple(
+            @Valid @RequestBody CoupleCreateDto dto) {
+        CoupleResponseDto created = coupleService.createCouple(dto);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(created));
     }
 
-
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Couple>> getCouple(@PathVariable Long id) {
-        Couple couple = coupleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Couple not found"));
-
+    public ResponseEntity<ApiResponse<CoupleResponseDto>> getCouple(@PathVariable Long id) {
+        CoupleResponseDto couple = coupleService.getByCoupleId(id);
         return ResponseEntity.ok(ApiResponse.success(couple));
     }
 }

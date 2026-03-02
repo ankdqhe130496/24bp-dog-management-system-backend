@@ -1,9 +1,9 @@
 package vn.edu.fpt.bdbp.dogservice.service;
 
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
-import vn.edu.fpt.bdbp.dogservice.entity.Couple;
+import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
 
 public interface CoupleService {
-    Couple createCouple(CoupleCreateDto dto);
-    Couple getByCoupleId(Long id);
+    CoupleResponseDto createCouple(CoupleCreateDto dto);
+    CoupleResponseDto getByCoupleId(Long id);
 }
