@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterService;
@@ -14,7 +15,7 @@ import vn.edu.fpt.bdbp.trainningservice.service.SemesterService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/semesters")
+@RequestMapping(CommonConstants.API_PREFIX + "/semesters")
 @RequiredArgsConstructor
 
 public class SemesterController {
