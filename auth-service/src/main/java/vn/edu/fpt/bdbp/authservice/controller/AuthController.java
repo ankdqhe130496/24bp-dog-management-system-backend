@@ -19,8 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.edu.fpt.bdbp.authservice.dto.AuthResponse;
 import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
+import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
+import vn.edu.fpt.bdbp.authservice.service.RoleService;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.authservice.service.JwtService;
@@ -44,6 +47,7 @@ public class AuthController {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RedisTokenService redisTokenService;
+    private final RoleService roleService;
 
     /**
      *
@@ -81,10 +85,13 @@ public class AuthController {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new RuntimeException("Username already exists");
         }
-
+        log.info("{}id", request.getRoleId());
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        RoleEntity role = roleService.findRoleById(request.getRoleId());
+
+        user.setRole(role);
         user.setEnabled(true);
 
         userRepository.save(user);
