@@ -72,4 +72,15 @@ public class DogController {
                 ApiResponse.success(dogService.updateDogStatus(id, statusId))
         );
     }
+
+    /** Gán hoặc bỏ gán cặp đôi cho chó (query: coupleId; không gửi hoặc null = bỏ gán). */
+    @PatchMapping("/{id}/couple")
+    public ResponseEntity<ApiResponse<DogResponseDto>> updateDogCouple(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long coupleId
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.success(dogService.updateDogCouple(id, coupleId))
+        );
+    }
 }

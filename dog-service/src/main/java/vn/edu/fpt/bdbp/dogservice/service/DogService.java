@@ -28,4 +28,7 @@ public interface DogService {
 
     /** Cập nhật trạng thái chó (đổi dog_status_id). */
     DogResponseDto updateDogStatus(Long dogId, Long statusId);
+
+    /** Gán hoặc bỏ gán cặp đôi cho chó (coupleId = null thì bỏ gán). */
+    DogResponseDto updateDogCouple(Long dogId, Long coupleId);
 }

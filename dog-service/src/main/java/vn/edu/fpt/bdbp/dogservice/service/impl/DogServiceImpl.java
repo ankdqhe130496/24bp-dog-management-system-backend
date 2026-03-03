@@ -96,4 +96,16 @@ public class DogServiceImpl implements DogService {
         Dog saved = dogRepository.save(dog);
         return dogMapper.entityToResponseDto(saved);
     }
+
+    /** Gán hoặc bỏ gán cặp đôi: coupleId != null thì resolve và set, null thì set couple = null. */
+    @Override
+    public DogResponseDto updateDogCouple(Long dogId, Long coupleId) {
+        Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));
+        Couple couple = coupleId != null
+                ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
+                : null;
+        dog.setCouple(couple);
+        Dog saved = dogRepository.save(dog);
+        return dogMapper.entityToResponseDto(saved);
+    }
 }
