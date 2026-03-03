@@ -13,6 +13,7 @@ import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 import java.io.IOException;
 import java.util.List;
 
+/** Implementation của PhotoService: upload ảnh theo dogCode, lấy list ảnh theo dogCode. */
 @Service
 public class PhotoServiceImpl implements PhotoService {
     private final PhotoRepository photoRepository;
@@ -23,6 +24,7 @@ public class PhotoServiceImpl implements PhotoService {
         this.dogRepository = dogRepository;
     }
 
+    /** Upload ảnh: kiểm tra dogCode tồn tại và file không rỗng, lưu blob vào Photo. */
     @Override
     public void uploadDogPhoto(String dogCode, MultipartFile file) {
         Dog dog = dogRepository.findByDogCode(dogCode);
@@ -44,6 +46,7 @@ public class PhotoServiceImpl implements PhotoService {
         }
     }
 
+    /** Lấy danh sách ảnh của chó theo dogCode. */
     @Override
     public List<Photo> getPhotosByDogCode(String dogCode) {
         return photoRepository.findByDogCode(dogCode);

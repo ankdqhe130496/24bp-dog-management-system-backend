@@ -10,8 +10,13 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 import java.io.IOException;
 
+/**
+ * Khi access bị từ chối (403): trả JSON ApiResponse.error("FORBIDDEN", "Permission denied").
+ */
 @Component
 public class DogAccessDeniedHandler implements AccessDeniedHandler {
+
+    /** Trả 403 và body JSON ApiResponse với code FORBIDDEN. */
     @Override
     public void handle(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response, AccessDeniedException accessDeniedException) throws IOException, ServletException {
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
