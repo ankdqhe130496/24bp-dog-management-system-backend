@@ -16,6 +16,7 @@ import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/** Implementation của DogService: CRUD chó, map entity ↔ DTO qua DogMapper. */
 @Service
 public class DogServiceImpl implements DogService {
     private final DogRepository dogRepository;
@@ -31,6 +32,7 @@ public class DogServiceImpl implements DogService {
         this.dogMapper = dogMapper;
     }
 
+    /** Lấy tất cả chó, map sang DogResponseDto. */
     @Override
     public List<DogResponseDto> getAllDog() {
         return dogRepository.findAll().stream()
@@ -38,12 +40,14 @@ public class DogServiceImpl implements DogService {
                 .collect(Collectors.toList());
     }
 
+    /** Lấy chó theo id, throw nếu không tìm thấy. */
     @Override
     public DogResponseDto getByDogId(Long id) {
         Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
         return dogMapper.entityToResponseDto(dog);
     }
 
+    /** Lấy chó theo dogCode, throw nếu không tìm thấy. */
     @Override
     public DogResponseDto getByDogCode(String dogCode) {
         Dog dog = dogRepository.findByDogCode(dogCode);
@@ -53,6 +57,7 @@ public class DogServiceImpl implements DogService {
         return dogMapper.entityToResponseDto(dog);
     }
 
+    /** Tạo chó mới: resolve dogStatus và couple (nếu coupleId có), map DTO → entity, lưu và trả DTO. */
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
@@ -66,6 +71,7 @@ public class DogServiceImpl implements DogService {
         return dogMapper.entityToResponseDto(saved);
     }
 
+    /** Cập nhật chó: resolve status và couple, áp dụng DTO lên entity, lưu và trả DTO. */
     @Override
     public DogResponseDto updateDog(Long id, DogUpdateDto dto) {
         Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
@@ -80,6 +86,7 @@ public class DogServiceImpl implements DogService {
         return dogMapper.entityToResponseDto(saved);
     }
 
+    /** Cập nhật chỉ trạng thái chó (dog_status_id). */
     @Override
     public DogResponseDto updateDogStatus(Long dogId, Long statusId) {
         Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));

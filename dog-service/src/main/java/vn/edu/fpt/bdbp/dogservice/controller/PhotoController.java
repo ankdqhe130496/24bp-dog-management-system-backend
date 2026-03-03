@@ -11,15 +11,19 @@ import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 
 import java.util.List;
 
+/**
+ * API ảnh chó: upload và lấy danh sách ảnh theo dogCode.
+ */
 @RestController
 @RequestMapping("/dogs/{dogCode}/photos")
 public class PhotoController {
     private final PhotoService photoService;
 
-    public PhotoController(PhotoService photoService){
+    public PhotoController(PhotoService photoService) {
         this.photoService = photoService;
     }
 
+    /** Upload một ảnh cho chó (path: dogCode, form: file). */
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> upload(
             @PathVariable String dogCode,
@@ -31,6 +35,7 @@ public class PhotoController {
                 .body(ApiResponse.success(null));
     }
 
+    /** Lấy danh sách ảnh của chó theo dogCode. */
     @GetMapping
     public ResponseEntity<ApiResponse<List<Photo>>> getPhotos(
             @PathVariable String dogCode

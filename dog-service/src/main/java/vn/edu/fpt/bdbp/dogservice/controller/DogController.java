@@ -12,6 +12,9 @@ import vn.edu.fpt.bdbp.dogservice.service.DogService;
 
 import java.util.List;
 
+/**
+ * API quản lý chó: CRUD, cập nhật trạng thái.
+ */
 @RestController
 @RequestMapping("/dogs")
 public class DogController {
@@ -21,6 +24,7 @@ public class DogController {
         this.dogService = dogService;
     }
 
+    /** Lấy danh sách tất cả chó. */
     @GetMapping
     public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogs() {
         return ResponseEntity.ok(
@@ -28,6 +32,7 @@ public class DogController {
         );
     }
 
+    /** Lấy chi tiết một chó theo id. */
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<DogResponseDto>> getDogById(@PathVariable Long id) {
         return ResponseEntity.ok(
@@ -35,6 +40,7 @@ public class DogController {
         );
     }
 
+    /** Tạo chó mới (có thể gán cặp đôi qua coupleId trong body). */
     @PostMapping
     public ResponseEntity<ApiResponse<DogResponseDto>> createDog(
             @Validated @RequestBody DogCreateDto dto
@@ -45,6 +51,7 @@ public class DogController {
                 .body(ApiResponse.success(dog));
     }
 
+    /** Cập nhật thông tin chó theo id. */
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDog(
             @PathVariable Long id,
@@ -55,6 +62,7 @@ public class DogController {
         );
     }
 
+    /** Cập nhật trạng thái chó theo id (query: statusId). */
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogStatus(
             @PathVariable Long id,

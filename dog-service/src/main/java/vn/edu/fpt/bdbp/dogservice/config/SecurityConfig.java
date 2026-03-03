@@ -11,6 +11,9 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import vn.edu.fpt.bdbp.dogservice.security.DogAccessDeniedHandler;
 import vn.edu.fpt.bdbp.dogservice.security.DogFilter;
 
+/**
+ * Cấu hình bảo mật: tắt CSRF, permitAll, thêm DogFilter (đọc X-Username, X-Authorities từ Gateway), xử lý access denied.
+ */
 @Slf4j
 @Configuration
 @EnableMethodSecurity
@@ -19,12 +22,7 @@ public class SecurityConfig {
     private final DogFilter dogFilter;
     private final DogAccessDeniedHandler dogAccessDeniedHandler;
 
-    /**
-     *
-     * @param http
-     * @return
-     * @throws Exception
-     */
+    /** Chuỗi filter: DogFilter trước AuthorizationFilter, access denied → DogAccessDeniedHandler. */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http

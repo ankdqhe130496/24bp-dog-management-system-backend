@@ -8,12 +8,13 @@ import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
 
+/**
+ * Map giữa Dog entity và Dog DTO (create, update, response). Dùng trong DogService.
+ */
 @Component
 public class DogMapper {
 
-    /**
-     * Entity → DogResponseDto (dùng cho GET, POST, PUT, PATCH response).
-     */
+    /** Entity → DogResponseDto (dùng cho GET, POST, PUT, PATCH response). */
     public DogResponseDto entityToResponseDto(Dog entity) {
         if (entity == null) return null;
         return new DogResponseDto(
@@ -33,9 +34,7 @@ public class DogMapper {
         );
     }
 
-    /**
-     * DogCreateDto → Dog entity (dùng cho create). Status và couple do service resolve và truyền vào.
-     */
+    /** DogCreateDto → Dog entity mới (dùng cho create). Status và couple do service resolve và truyền vào. */
     public Dog createDtoToNewEntity(DogCreateDto dto, DogStatus dogStatus, Couple couple) {
         if (dto == null) return null;
         Dog entity = new Dog();
@@ -53,9 +52,7 @@ public class DogMapper {
         return entity;
     }
 
-    /**
-     * Từ DogUpdateDto sang Dog entity(dùng cho update). Status và couple do service resolve.
-     */
+    /** Ghi đè fields từ DogUpdateDto lên Dog entity có sẵn (dùng cho update). Status và couple do service resolve. */
     public void applyUpdateDtoToEntity(Dog entity, DogUpdateDto dto, DogStatus dogStatus, Couple couple) {
         if (entity == null || dto == null) return;
         entity.setName(dto.getName());

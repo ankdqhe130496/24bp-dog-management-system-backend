@@ -5,12 +5,13 @@ import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 
+/**
+ * Map giữa Couple entity và Couple DTO (create, response). Dùng trong CoupleService.
+ */
 @Component
 public class CoupleMapper {
 
-    /**
-     * Entity → CoupleResponseDto (dùng cho GET, POST response).
-     */
+    /** Entity → CoupleResponseDto (dùng cho GET, POST response). */
     public CoupleResponseDto entityToResponseDto(Couple entity) {
         if (entity == null) return null;
         return new CoupleResponseDto(
@@ -22,9 +23,7 @@ public class CoupleMapper {
         );
     }
 
-    /**
-     * CoupleCreateDto → Couple entity mới (dùng cho createCouple).
-     */
+    /** CoupleCreateDto → Couple entity mới (dùng cho create cặp đôi). */
     public Couple createDtoToNewEntity(CoupleCreateDto dto) {
         if (dto == null) return null;
         Couple entity = new Couple();

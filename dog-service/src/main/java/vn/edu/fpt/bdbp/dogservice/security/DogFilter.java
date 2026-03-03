@@ -17,9 +17,14 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Filter đọc header X-Username, X-Authorities do API Gateway gửi xuống và set Authentication vào SecurityContext.
+ */
 @Component
 @Slf4j
 public class DogFilter extends OncePerRequestFilter {
+
+    /** Đọc X-Username và X-Authorities (phân cách bằng dấu phẩy), tạo Authentication và set vào SecurityContext. */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         log.info("doFilterInternal");
