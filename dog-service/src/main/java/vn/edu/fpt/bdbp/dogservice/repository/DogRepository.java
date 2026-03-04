@@ -6,9 +6,6 @@ import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 
 import java.util.List;
 
-/**
- * Repository chó: JPA + tìm theo dogCode, tìm theo coupleId.
- */
 @Repository
 public interface DogRepository extends JpaRepository<Dog, Long> {
 

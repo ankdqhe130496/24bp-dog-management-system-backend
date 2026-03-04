@@ -6,9 +6,6 @@ import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 
 import java.util.List;
 
-/**
- * Repository ảnh chó: JPA + tìm danh sách ảnh theo dogCode.
- */
 @Repository
 public interface PhotoRepository extends JpaRepository<Photo, Long> {
 
