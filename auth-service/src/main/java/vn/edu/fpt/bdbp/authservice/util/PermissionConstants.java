@@ -55,6 +55,22 @@ public final class PermissionConstants {
             //TRAINING
             new PermissionDTO(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionDTO(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),
-            new PermissionDTO(++i, "SUBJECT_UPDATE", "SUBJECT", "UPDATE", "Cập nhật môn học")
+            new PermissionDTO(++i, "SUBJECT_UPDATE", "SUBJECT", "UPDATE", "Cập nhật môn học"),
+
+            //TRAINING - SEMESTER
+            new PermissionDTO(++i, "SEMESTER_VIEW", "SEMESTER", "VIEW", "Xem danh sách khóa học"),
+            new PermissionDTO(++i, "SEMESTER_CREATE", "SEMESTER", "CREATE", "Tạo mới khóa học"),
+            new PermissionDTO(++i, "SEMESTER_UPDATE", "SEMESTER", "UPDATE", "Cập nhật khóa học"),
+
+            //TRAINING - MARK TYPE
+            new PermissionDTO(++i, "MARK_TYPE_VIEW", "MARK_TYPE", "VIEW", "Xem danh sách loại điểm"),
+            new PermissionDTO(++i, "MARK_TYPE_CREATE", "MARK_TYPE", "CREATE", "Tạo mới loại điểm"),
+            new PermissionDTO(++i, "MARK_TYPE_UPDATE", "MARK_TYPE", "UPDATE", "Cập nhật loại điểm"),
+
+            //TERM-SUBJECT
+            new PermissionDTO(++i, "TERM_SUBJECT_VIEW", "TERM_SUBJECT", "VIEW", "Xem môn học theo khóa"),
+            new PermissionDTO(++i, "TERM_SUBJECT_CREATE", "TERM_SUBJECT", "CREATE", "Thêm môn học vào khóa"),
+            new PermissionDTO(++i, "TERM_SUBJECT_UPDATE", "TERM_SUBJECT", "UPDATE", "Cập nhật môn học trong khóa"),
+            new PermissionDTO(++i, "TERM_SUBJECT_DELETE", "TERM_SUBJECT", "DELETE", "Xóa môn học khỏi khóa")
     );
 }

@@ -31,6 +31,7 @@ public class Drug {
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
+
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)
     private DrugType type;

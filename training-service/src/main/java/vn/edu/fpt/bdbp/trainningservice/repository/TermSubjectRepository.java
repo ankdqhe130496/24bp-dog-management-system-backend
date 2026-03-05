@@ -4,6 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.trainningservice.entity.TermSubject;
 
+import java.util.List;
+
 @Repository
 public interface TermSubjectRepository extends JpaRepository<TermSubject, Integer> {
+    List<TermSubject> findByTermCode(Integer termCode);
 }
