@@ -56,14 +56,23 @@ public class GatewayConfig {
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/medical-records/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/dewormings/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/visits/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/vaccinations/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
 
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/subjects/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
 
                 .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")
-                .filters(f -> f.filter(filter))
-                .uri("lb://dog-service"))
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://dog-service"))
                 .build();
 
 

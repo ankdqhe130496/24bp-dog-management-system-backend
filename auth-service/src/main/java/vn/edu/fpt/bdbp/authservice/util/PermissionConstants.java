@@ -32,6 +32,26 @@ public final class PermissionConstants {
             new PermissionDTO(++i, "DRUG_UPDATE", "DRUG", "UPDATE",   "Cập nhật Thuốc"),
             new PermissionDTO(++i, "DRUG_CREATE", "DRUG", "CREATE",   "Thêm thuốc mới"),
 
+            //MEDICAL-RECORD
+            new PermissionDTO(++i, "MEDICAL_RECORD_VIEW", "MEDICAL_RECORD", "VIEW",   "Xem bệnh án"),
+            new PermissionDTO(++i, "MEDICAL_RECORD_UPDATE", "MEDICAL_RECORD", "UPDATE",   "Cập nhật bệnh án"),
+            new PermissionDTO(++i, "MEDICAL_RECORD_CREATE", "MEDICAL_RECORD", "CREATE",   "Thêm bệnh án mới"),
+
+            //VACCINATION
+            new PermissionDTO(++i, "VACCINATION_VIEW", "VACCINATION", "VIEW",   "Xem danh sách tiêm phòng vaccine"),
+            new PermissionDTO(++i, "VACCINATION_UPDATE", "VACCINATION", "UPDATE",   "Cập nhật tiêm phòng vaccine"),
+            new PermissionDTO(++i, "VACCINATION_CREATE", "VACCINATION", "CREATE",   "Thêm tiêm phòng vaccine mới"),
+
+            //DEWORMING
+            new PermissionDTO(++i, "DEWORMING_VIEW", "DEWORMING", "VIEW",   "Xem danh sách tẩy ký sinh trùng"),
+            new PermissionDTO(++i, "DEWORMING_UPDATE", "DEWORMING", "UPDATE",   "Cập nhật tẩy ký sinh trùng"),
+            new PermissionDTO(++i, "DEWORMING_CREATE", "DEWORMING", "CREATE",   "Thêm tẩy ký sinh trùng mới"),
+
+            //VISIT
+            new PermissionDTO(++i, "VISIT_VIEW", "VISIT", "VIEW",   "Xem danh sách số lần khám"),
+            new PermissionDTO(++i, "VISIT_UPDATE", "VISIT", "UPDATE",   "Cập nhật lần khám"),
+            new PermissionDTO(++i, "VISIT_CREATE", "VISIT", "CREATE",   "Thêm lần khám mới"),
+
             //TRAINING
             new PermissionDTO(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionDTO(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),
