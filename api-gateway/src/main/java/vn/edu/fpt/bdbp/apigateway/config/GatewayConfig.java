@@ -56,35 +56,14 @@ public class GatewayConfig {
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/medical-records/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
-                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/dewormings/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://vet-service"))
-                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/visits/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://vet-service"))
-                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/vaccinations/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://vet-service"))
 
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/subjects/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
 
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/term-subjects/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/semesters/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-types/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-
-
-
-                .route("dog-service", r -> r.path("/api/dogs/**")
+                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")
                 .filters(f -> f.filter(filter))
-                .uri("lb://training-service"))
+                .uri("lb://dog-service"))
                 .build();
 
 

@@ -1,0 +1,29 @@
+package vn.edu.fpt.bdbp.dogservice.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
+import lombok.Setter;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+public class DogUpdateDto {
+    @NotBlank
+    private String name;
+    private LocalDate birthDate;
+
+    @NotNull
+    private Long dogStatusId;
+    private Long coupleId;
+
+    private String unitCode;
+    private String unitName;
+    private String birthPlace;
+
+    private String majorCode;
+    private String majorName;
+
+    private String caretaker;
+}

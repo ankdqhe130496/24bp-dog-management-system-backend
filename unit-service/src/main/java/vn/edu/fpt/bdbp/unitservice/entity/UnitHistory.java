@@ -16,7 +16,7 @@ public class UnitHistory {
     private Integer id;
 
     @Column(name = "dog_code")
-    private Integer dogCode;
+    private String dogCode;
 
     @Column(name = "unit_code")
     private String unitCode;
@@ -28,4 +28,7 @@ public class UnitHistory {
     @Column(name = "end_date")
     @Temporal(TemporalType.DATE)
     private Date endDate;
+
+    @Column(name = "status")
+    private int status;
 }

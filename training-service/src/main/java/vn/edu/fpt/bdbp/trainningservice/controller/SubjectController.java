@@ -19,24 +19,24 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubjectController {
 
-    private final SubjectService service;
+    private final SubjectService subjectService;
 
     @PostMapping
     @PreAuthorize("hasAuthority('SUBJECT_CREATE')")
     public ResponseEntity<ApiResponse<Subject>> create(@RequestBody Subject subject) {
-        return ResponseEntity.ok(ApiResponse.success(service.create(subject)));
+        return ResponseEntity.ok(ApiResponse.success(subjectService.create(subject)));
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
     public ResponseEntity<ApiResponse<List<Subject>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(service.getAll()));
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll()));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
     public ResponseEntity<ApiResponse<Subject>> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok(ApiResponse.success(service.getById(id)));
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getById(id)));
     }
 
     @PutMapping("/{id}")
@@ -45,13 +45,13 @@ public class SubjectController {
             @PathVariable Integer id,
             @RequestBody Subject subject
     ) {
-        return ResponseEntity.ok(ApiResponse.success(service.update(id, subject)));
+        return ResponseEntity.ok(ApiResponse.success(subjectService.update(id, subject)));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('SUBJECT_DELETE')")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Integer id) {
-        service.delete(id);
+        subjectService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
     @GetMapping("/search")
