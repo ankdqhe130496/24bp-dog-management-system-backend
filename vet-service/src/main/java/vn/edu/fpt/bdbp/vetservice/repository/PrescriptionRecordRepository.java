@@ -15,9 +15,12 @@ import java.util.List;
 public interface PrescriptionRecordRepository
         extends JpaRepository<PrescriptionRecord, Integer> {
 
-    // Lấy danh sách thuốc theo mã bệnh án
-    List<PrescriptionRecord> findByMedicalRecordCode(String medicalRecordCode);
+    // Lấy theo Visit
+    List<PrescriptionRecord> findByVisit_Id(Integer visitId);
 
-    // Lấy danh sách bệnh án theo mã thuốc
-    List<PrescriptionRecord> findByDrugCode(String drugCode);
+    // Lấy theo MedicalRecord thông qua Visit
+    List<PrescriptionRecord> findByVisit_MedicalRecord_Id(Integer medicalRecordId);
+
+    // Lấy theo Drug code
+    List<PrescriptionRecord> findByDrug_Code(String code);
 }

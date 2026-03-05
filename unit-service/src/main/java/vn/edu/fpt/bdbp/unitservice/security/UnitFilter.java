@@ -7,11 +7,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -27,15 +27,15 @@ public class UnitFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
         log.info("doFilterInternal");
-        log.info(request.getHeader("X-Username"));
-        log.info(request.getHeader("X-Authorities"));
-        String authHeader = request.getHeader("X-Authorities");
+        log.info(request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY));
+        log.info(request.getHeader(CommonConstants.HEADER_X_AUTHORITIES_KEY));
+        String authHeader = request.getHeader(CommonConstants.HEADER_X_AUTHORITIES_KEY);
         if(authHeader != null){
             List<SimpleGrantedAuthority> authorities =
                     Arrays.stream(authHeader.split(","))
                             .map(SimpleGrantedAuthority::new)
                             .toList();
-            String username = request.getHeader("X-Username");
+            String username = request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
 
             if (!authorities.isEmpty() && username != null) {
                 log.info("check");

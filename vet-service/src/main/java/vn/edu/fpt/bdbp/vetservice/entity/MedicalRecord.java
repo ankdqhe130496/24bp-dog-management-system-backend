@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 /**
  * CREATE BY:
  * CREATE DATE:
@@ -26,22 +28,16 @@ public class MedicalRecord {
     @Column(name = "code", nullable = false, unique = true, length = 50)
     private String code;
 
-    @Column(name = "date", nullable = false)
-    private LocalDate date;
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
 
     @Column(name = "dog_code", nullable = false, length = 50)
     private String dogCode;
-
-    @Column(name = "veterinarian", nullable = false, length = 100)
-    private String veterinarian;
-
-    /**
-     * Tự set ngày hiện tại nếu client không gửi date
-     */
     @PrePersist
     public void prePersist() {
-        if (this.date == null) {
-            this.date = LocalDate.now();
-        }
+        this.createdAt = LocalDateTime.now();
     }
+
+
+
 }
