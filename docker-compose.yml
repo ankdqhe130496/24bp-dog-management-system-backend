@@ -91,14 +91,16 @@ services:
 
   training-service:
     build:
-      context: ./training-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: training-service/Dockerfile
     container_name: training-service
     ports:
-      - "8084:8084"
+      - "8084:8080"
     depends_on:
-      - mysql
-      - discovery-service
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - backend-net
 
@@ -114,6 +116,7 @@ services:
       - auth-service
       - unit-service
       - dog-service
+      - training-service
       - redis
     environment:
       SPRING_DATA_REDIS_HOST: redis
