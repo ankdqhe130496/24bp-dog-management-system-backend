@@ -62,6 +62,6 @@ public class SubjectController {
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(ApiResponse.success(service.search(keyword, pageable)));
+        return ResponseEntity.ok(ApiResponse.success(subjectService.search(keyword, pageable)));
     }
 }
