@@ -74,6 +74,8 @@ services:
     networks:
       - backend-net
 
+
+
   api-gateway:
     build:
       context: .

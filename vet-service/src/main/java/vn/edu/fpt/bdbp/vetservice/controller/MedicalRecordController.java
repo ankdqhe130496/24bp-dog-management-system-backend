@@ -61,7 +61,7 @@ public class MedicalRecordController {
      * @return
      */
 
-    @GetMapping("/code/{code}")
+    @GetMapping("/{code}")
     public ResponseEntity<ApiResponse<MedicalRecord>> getByCode(@PathVariable String code) {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getByCode(code)));
     }
