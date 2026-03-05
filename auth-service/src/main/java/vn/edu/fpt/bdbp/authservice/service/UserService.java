@@ -29,5 +29,4 @@ public interface UserService {
 
     void changeStatus(Long userId, boolean enabled);
 
-    List
 }
