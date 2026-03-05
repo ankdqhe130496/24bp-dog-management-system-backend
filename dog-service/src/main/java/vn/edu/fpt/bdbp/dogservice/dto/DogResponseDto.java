@@ -1,0 +1,28 @@
+package vn.edu.fpt.bdbp.dogservice.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class DogResponseDto {
+    private Long id;
+    private String name;
+    private String dogCode;
+    private LocalDate birthDate;
+    private Long dogStatusId;
+    private Long coupleId;
+    private String unitCode;
+    private String unitName;
+    private String birthPlace;
+    private String majorCode;
+    private String majorName;
+    private String caretaker;
+    private boolean death;
+}

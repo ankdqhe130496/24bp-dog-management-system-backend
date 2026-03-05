@@ -8,7 +8,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name="Dog Status")
+@Table(name="24dp_dms_dog_status")
 public class DogStatus {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

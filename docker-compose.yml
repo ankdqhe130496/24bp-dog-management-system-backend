@@ -74,6 +74,21 @@ services:
     networks:
       - backend-net
 
+  dog-service:
+    build:
+      context: .
+      dockerfile: dog-service/Dockerfile
+    container_name: dog-service
+    ports:
+      - "8085:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - backend-net
+
   api-gateway:
     build:
       context: .
@@ -85,6 +100,7 @@ services:
       - discovery-service
       - auth-service
       - unit-service
+      - dog-service
       - redis
     environment:
       SPRING_DATA_REDIS_HOST: redis

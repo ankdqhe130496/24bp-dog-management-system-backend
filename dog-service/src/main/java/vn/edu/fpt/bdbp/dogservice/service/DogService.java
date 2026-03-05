@@ -1,20 +1,31 @@
 package vn.edu.fpt.bdbp.dogservice.service;
 
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
-import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 
 import java.util.List;
 
 public interface DogService {
-    List<Dog> getAllDog();
-    Dog getByDogId(Long id);
-    Dog getByDogCode(String dogCode);
 
+    /** Lấy tất cả chó. */
+    List<DogResponseDto> getAllDog();
 
-    Dog createDog(DogCreateDto dto);
-    Dog updateDog(Long id, DogUpdateDto dto);
+    /** Lấy chó theo id. */
+    DogResponseDto getByDogId(Long id);
 
+    /** Lấy chó theo mã chó (dogCode). */
+    DogResponseDto getByDogCode(String dogCode);
 
-    Dog updateDogStatus(Long dogId, Long statusId);
+    /** Tạo chó mới (có thể gán coupleId). */
+    DogResponseDto createDog(DogCreateDto dto);
+
+    /** Cập nhật thông tin chó. */
+    DogResponseDto updateDog(Long id, DogUpdateDto dto);
+
+    /** Cập nhật trạng thái chó (đổi dog_status_id). */
+    DogResponseDto updateDogStatus(Long dogId, Long statusId);
+
+    /** Gán hoặc bỏ gán cặp đôi cho chó (coupleId = null thì bỏ gán). */
+    DogResponseDto updateDogCouple(Long dogId, Long coupleId);
 }
