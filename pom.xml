@@ -18,6 +18,7 @@
         <module>training-service</module>
         <module>dog-service</module>
         <module>vet-service</module>
+        <module>discovery-service</module>
     </modules>
 
     <properties>

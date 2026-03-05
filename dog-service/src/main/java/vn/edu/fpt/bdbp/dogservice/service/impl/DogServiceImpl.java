@@ -1,112 +1,111 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
+import vn.edu.fpt.bdbp.dogservice.mapping.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogStatusRepository;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
+/** Implementation của DogService: CRUD chó, map entity ↔ DTO qua DogMapper. */
 @Service
 public class DogServiceImpl implements DogService {
     private final DogRepository dogRepository;
     private final CoupleRepository coupleRepository;
     private final DogStatusRepository dogStatusRepository;
+    private final DogMapper dogMapper;
 
-    public DogServiceImpl(DogRepository dogRepository, CoupleRepository coupleRepository, DogStatusRepository dogStatusRepository){
+    public DogServiceImpl(DogRepository dogRepository, CoupleRepository coupleRepository,
+                          DogStatusRepository dogStatusRepository, DogMapper dogMapper) {
         this.dogRepository = dogRepository;
         this.coupleRepository = coupleRepository;
         this.dogStatusRepository = dogStatusRepository;
+        this.dogMapper = dogMapper;
     }
 
+    /** Lấy tất cả chó, map sang DogResponseDto. */
     @Override
-    public List<Dog> getAllDog() {
-        return dogRepository.findAll();
+    public List<DogResponseDto> getAllDog() {
+        return dogRepository.findAll().stream()
+                .map(dogMapper::entityToResponseDto)
+                .collect(Collectors.toList());
     }
 
+    /** Lấy chó theo id, throw nếu không tìm thấy. */
     @Override
-    public Dog getByDogId(Long id) {
-        return dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
+    public DogResponseDto getByDogId(Long id) {
+        Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
+        return dogMapper.entityToResponseDto(dog);
     }
 
+    /** Lấy chó theo dogCode, throw nếu không tìm thấy. */
     @Override
-    public Dog getByDogCode(String dogCode) {
-
+    public DogResponseDto getByDogCode(String dogCode) {
         Dog dog = dogRepository.findByDogCode(dogCode);
-        if(dog == null){
+        if (dog == null) {
             throw new RuntimeException("Dog not found");
         }
-        return dog;
+        return dogMapper.entityToResponseDto(dog);
     }
 
+    /** Tạo chó mới: resolve dogStatus và couple (nếu coupleId có), map DTO → entity, lưu và trả DTO. */
     @Override
-    public Dog createDog(DogCreateDto dto) {
-
+    public DogResponseDto createDog(DogCreateDto dto) {
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
+        Couple couple = dto.getCoupleId() != null
+                ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
+                : null;
 
-        Dog dog = new Dog();
-        dog.setName(dto.getName());
-        dog.setBirthDate(dto.getBirthDate());
-        dog.setDogCode(dto.getDogCode());
-        dog.setDogStatus(status);
-        dog.setUnitCode(dto.getUnitCode());
-        dog.setUnitName(dto.getUnitName());
-        dog.setBirthPlace(dto.getBirthPlace());
-        dog.setMajorCode(dto.getMajorCode());
-        dog.setMajorName(dto.getMajorName());
-        dog.setCaretaker(dto.getCaretaker());
-
-        if (dto.getCoupleId() != null) {
-            Couple couple = coupleRepository.findById(dto.getCoupleId())
-                    .orElseThrow(() -> new RuntimeException("Couple not found"));
-            dog.setCouple(couple);
-        }
-
-        return dogRepository.save(dog);
+        Dog dog = dogMapper.createDtoToNewEntity(dto, status, couple);
+        Dog saved = dogRepository.save(dog);
+        return dogMapper.entityToResponseDto(saved);
     }
 
+    /** Cập nhật chó: resolve status và couple, áp dụng DTO lên entity, lưu và trả DTO. */
     @Override
-    public Dog updateDog(Long id, DogUpdateDto dto) {
-        Dog dog = getByDogId(id);
-
+    public DogResponseDto updateDog(Long id, DogUpdateDto dto) {
+        Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
+        Couple couple = dto.getCoupleId() != null
+                ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
+                : null;
 
-        dog.setName(dto.getName());
-        dog.setBirthDate(dto.getBirthDate());
-        dog.setDogStatus(status);
-        dog.setUnitCode(dto.getUnitCode());
-        dog.setUnitName(dto.getUnitName());
-        dog.setBirthPlace(dto.getBirthPlace());
-        dog.setMajorCode(dto.getMajorCode());
-        dog.setMajorName(dto.getMajorName());
-        dog.setCaretaker(dto.getCaretaker());
-
-        if (dto.getCoupleId() != null) {
-            Couple couple = coupleRepository.findById(dto.getCoupleId())
-                    .orElseThrow(() -> new RuntimeException("Couple not found"));
-            dog.setCouple(couple);
-        }
-
-        return dogRepository.save(dog);
+        dogMapper.applyUpdateDtoToEntity(dog, dto, status, couple);
+        Dog saved = dogRepository.save(dog);
+        return dogMapper.entityToResponseDto(saved);
     }
 
+    /** Cập nhật chỉ trạng thái chó (dog_status_id). */
     @Override
-    public Dog updateDogStatus(Long dogId, Long statusId) {
-        Dog dog = getByDogId(dogId);
-
+    public DogResponseDto updateDogStatus(Long dogId, Long statusId) {
+        Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));
         DogStatus status = dogStatusRepository.findById(statusId)
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
-
         dog.setDogStatus(status);
-        return dogRepository.save(dog);
+        Dog saved = dogRepository.save(dog);
+        return dogMapper.entityToResponseDto(saved);
+    }
+
+    /** Gán hoặc bỏ gán cặp đôi: coupleId != null thì resolve và set, null thì set couple = null. */
+    @Override
+    public DogResponseDto updateDogCouple(Long dogId, Long coupleId) {
+        Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));
+        Couple couple = coupleId != null
+                ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
+                : null;
+        dog.setCouple(couple);
+        Dog saved = dogRepository.save(dog);
+        return dogMapper.entityToResponseDto(saved);
     }
 }

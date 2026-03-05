@@ -5,28 +5,43 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 
 import java.util.List;
 
+/**
+ * API ảnh chó: upload và lấy danh sách ảnh theo dogCode.
+ */
 @RestController
-@RequestMapping("/api/dogs/{dogCode}/photos")
+@RequestMapping("/dogs/{dogCode}/photos")
 public class PhotoController {
     private final PhotoService photoService;
 
-    public PhotoController(PhotoService photoService){
+    public PhotoController(PhotoService photoService) {
         this.photoService = photoService;
     }
 
+    /** Upload một ảnh cho chó (path: dogCode, form: file). */
     @PostMapping
-    public ResponseEntity<Void> upload(@PathVariable String dogCode, @RequestParam MultipartFile file) {
+    public ResponseEntity<ApiResponse<Void>> upload(
+            @PathVariable String dogCode,
+            @RequestParam MultipartFile file
+    ) {
         photoService.uploadDogPhoto(dogCode, file);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(null));
     }
 
+    /** Lấy danh sách ảnh của chó theo dogCode. */
     @GetMapping
-    public ResponseEntity<List<Photo>> getPhotos(@PathVariable String dogCode) {
-        return ResponseEntity.ok(photoService.getPhotosByDogCode(dogCode));
+    public ResponseEntity<ApiResponse<List<Photo>>> getPhotos(
+            @PathVariable String dogCode
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.success(photoService.getPhotosByDogCode(dogCode))
+        );
     }
 }
