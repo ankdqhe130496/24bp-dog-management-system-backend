@@ -1,4 +1,19 @@
 
+  vet-service:
+    build:
+      context: .
+      dockerfile: vet-service/Dockerfile
+    container_name: vet-service
+    ports:
+      - "8083:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - backend-net
+
 
 services:
 
@@ -74,6 +89,21 @@ services:
     networks:
       - backend-net
 
+
+  dog-service:
+    build:
+      context: .
+      dockerfile: dog-service/Dockerfile
+    container_name: dog-service
+    ports:
+      - "8085:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - backend-net
 
 
   api-gateway:
