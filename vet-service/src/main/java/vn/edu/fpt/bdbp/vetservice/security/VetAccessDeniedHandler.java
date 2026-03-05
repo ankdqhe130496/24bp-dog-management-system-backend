@@ -16,7 +16,7 @@ import java.io.IOException;
  * UPDATE DATE:
  */
 @Component
-public class VetAccessDeniedHandler implements AccessDeniedHandler {
+public class    VetAccessDeniedHandler implements AccessDeniedHandler {
     /**
      *
      * @param request

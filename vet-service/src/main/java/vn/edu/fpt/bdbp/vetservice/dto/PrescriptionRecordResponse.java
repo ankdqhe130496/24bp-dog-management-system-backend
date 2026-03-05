@@ -10,10 +10,8 @@ import java.util.List;
  */
 @Data
 public class PrescriptionRecordResponse {
-
     private Long id;
-    private String prescriptionCode;
     private String medicalRecordCode;
-    private List<DrugResponse> drugs;
-    private String note;
+    private String drugCode;
+    private Integer quantity;
 }

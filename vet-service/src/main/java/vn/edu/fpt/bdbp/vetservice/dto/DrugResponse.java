@@ -16,4 +16,3 @@ public class DrugResponse {
     private String unit;
     private Integer quantity;
 }
-
