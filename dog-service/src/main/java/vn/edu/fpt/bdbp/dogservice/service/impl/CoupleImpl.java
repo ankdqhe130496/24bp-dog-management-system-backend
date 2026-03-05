@@ -16,7 +16,6 @@ import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Implementation của CoupleService: tạo cặp, lấy chi tiết, lấy danh sách chó con theo cặp. */
 @Service
 public class CoupleImpl implements CoupleService {
     private final CoupleRepository coupleRepository;

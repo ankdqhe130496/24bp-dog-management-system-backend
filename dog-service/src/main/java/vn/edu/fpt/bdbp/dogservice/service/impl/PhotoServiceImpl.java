@@ -13,7 +13,6 @@ import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 import java.io.IOException;
 import java.util.List;
 
-/** Implementation của PhotoService: upload ảnh theo dogCode, lấy list ảnh theo dogCode. */
 @Service
 public class PhotoServiceImpl implements PhotoService {
     private final PhotoRepository photoRepository;

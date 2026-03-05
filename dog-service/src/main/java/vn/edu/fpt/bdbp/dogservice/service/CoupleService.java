@@ -4,9 +4,6 @@ import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
 
-/**
- * Service nghiệp vụ cặp đôi: tạo cặp, lấy chi tiết, lấy danh sách chó con theo cặp.
- */
 public interface CoupleService {
 
     /** Tạo cặp đôi mới. */

@@ -16,7 +16,6 @@ import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** Implementation của DogService: CRUD chó, map entity ↔ DTO qua DogMapper. */
 @Service
 public class DogServiceImpl implements DogService {
     private final DogRepository dogRepository;

@@ -6,9 +6,6 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 
 import java.util.List;
 
-/**
- * Service nghiệp vụ chó: CRUD, tra cứu theo id/code, cập nhật trạng thái.
- */
 public interface DogService {
 
     /** Lấy tất cả chó. */

@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name="Couple")
+@Table(name="24dp_dms_couple")
 public class Couple {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
