@@ -46,6 +46,19 @@ services:
     networks:
       - backend-net
 
+  training-service:
+    build:
+      context: ./training-service
+      dockerfile: Dockerfile
+    container_name: training-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mysql
+      - discovery-service
+    networks:
+      - backend-net
+
   api-gateway:
     build: ./api-gateway
     container_name: api-gateway
@@ -55,6 +68,7 @@ services:
       - discovery-service
       - auth-service
       - unit-service
+      - training-service
     networks:
       - backend-net
 
