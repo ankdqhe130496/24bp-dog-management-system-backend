@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "DogHistory")
+@Table(name = "24dp_dms_dog_history")
 public class DogHistory {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
