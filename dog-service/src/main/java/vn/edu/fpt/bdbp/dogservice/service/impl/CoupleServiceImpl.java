@@ -17,14 +17,14 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class CoupleImpl implements CoupleService {
+public class CoupleServiceImpl implements CoupleService {
     private final CoupleRepository coupleRepository;
     private final DogRepository dogRepository;
     private final CoupleMapper coupleMapper;
     private final DogMapper dogMapper;
 
-    public CoupleImpl(CoupleRepository coupleRepository, DogRepository dogRepository,
-                      CoupleMapper coupleMapper, DogMapper dogMapper) {
+    public CoupleServiceImpl(CoupleRepository coupleRepository, DogRepository dogRepository,
+                             CoupleMapper coupleMapper, DogMapper dogMapper) {
         this.coupleRepository = coupleRepository;
         this.dogRepository = dogRepository;
         this.coupleMapper = coupleMapper;
