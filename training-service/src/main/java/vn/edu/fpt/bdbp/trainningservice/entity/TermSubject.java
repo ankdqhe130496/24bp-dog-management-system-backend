@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "term_subject")
+@Table(name = "24bp_dms_term_subject")
 public class TermSubject {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
