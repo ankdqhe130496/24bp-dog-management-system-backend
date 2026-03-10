@@ -1,16 +1,20 @@
 package vn.edu.fpt.bdbp.authservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.authservice.client.UnitClient;
+import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
 
+import java.util.ArrayList;
 import java.util.List;
 /**
  * CREATE BY: AnKDQ
@@ -20,20 +24,32 @@ import java.util.List;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
+    private final UnitClient unitClient;
     /**
      *
      * @return
      */
     @Override
     public List<UserDTO> getAllUsers() {
-        return userRepository.findAll()
-                .stream()
-                .map(UserMapper::toDTO)
-                .toList();
+        List<UserEntity> userEntities = userRepository.findAll();
+        List<UserDTO> userDatas = new ArrayList<>();
+        for (UserEntity user : userEntities) {
+            UserDTO userDTO = UserMapper.toDTO(user);
+            if (user.getUnitId() != null) {
+
+                UnitDTO unit = unitClient
+                        .getUnitById(user.getUnitId())
+                        .data();
+
+                userDTO.setUnit(unit);
+            }
+            userDatas.add(userDTO);
+        }
+        return userDatas;
     }
 
 
