@@ -36,6 +36,8 @@ public class UserEntity {
     private String password;
 
     private boolean enabled = true;
+    @Column(name = "unit_id")
+    private Long unitId;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id")
