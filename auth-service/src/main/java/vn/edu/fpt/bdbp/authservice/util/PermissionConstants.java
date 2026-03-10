@@ -71,6 +71,11 @@ public final class PermissionConstants {
             new PermissionDTO(++i, "TERM_SUBJECT_VIEW", "TERM_SUBJECT", "VIEW", "Xem môn học theo khóa"),
             new PermissionDTO(++i, "TERM_SUBJECT_CREATE", "TERM_SUBJECT", "CREATE", "Thêm môn học vào khóa"),
             new PermissionDTO(++i, "TERM_SUBJECT_UPDATE", "TERM_SUBJECT", "UPDATE", "Cập nhật môn học trong khóa"),
-            new PermissionDTO(++i, "TERM_SUBJECT_DELETE", "TERM_SUBJECT", "DELETE", "Xóa môn học khỏi khóa")
+            new PermissionDTO(++i, "TERM_SUBJECT_DELETE", "TERM_SUBJECT", "DELETE", "Xóa môn học khỏi khóa"),
+            // TRAINING - SCHEDULE
+            new PermissionDTO(++i, "TRAINING_SCHEDULE_VIEW", "TRAINING_SCHEDULE", "VIEW", "Xem lịch huấn luyện"),
+            new PermissionDTO(++i, "TRAINING_SCHEDULE_CREATE", "TRAINING_SCHEDULE", "CREATE", "Tạo mới lịch huấn luyện"),
+            new PermissionDTO(++i, "TRAINING_SCHEDULE_UPDATE", "TRAINING_SCHEDULE", "UPDATE", "Cập nhật lịch huấn luyện"),
+            new PermissionDTO(++i, "TRAINING_SCHEDULE_DELETE", "TRAINING_SCHEDULE", "DELETE", "Xoá lịch huấn luyện")
     );
 }
