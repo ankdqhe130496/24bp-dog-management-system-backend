@@ -29,4 +29,5 @@ public interface UserService {
 
     void changeStatus(Long userId, boolean enabled);
 
+    void assignRole(Long userId, Long roleId);
 }

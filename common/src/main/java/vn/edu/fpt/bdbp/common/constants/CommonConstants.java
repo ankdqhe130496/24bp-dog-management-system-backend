@@ -10,11 +10,18 @@ package vn.edu.fpt.bdbp.common.constants;
  */
 public class CommonConstants {
 
+    //TOKEN + HEADER
+    public final static String TOKEN_PREFIX = "Bearer ";
     public final static String HEADER_X_AUTHORITIES_KEY = "X-Authorities";
     public final static String HEADER_X_USERNAME_KEY = "X-Username";
+    public final static String AUTHORIZATION_KEY = "Authorization";
 
     public final static String USERNAME_KEY = "username";
     public final static String AUTHORITIES_KEY = "authorities";
 
+    //API
     public final static String API_PREFIX = "/api/v1";
+
+    //COMMON MESSAGE
+    public final static String MESSAGE_TOKEN_INVALID = "Token invalid";
 }

@@ -1,4 +1,7 @@
 package vn.edu.fpt.bdbp.common.dto;
+
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
+
 /**
  *
  * CREATE BY: AnKDQ
@@ -9,20 +12,20 @@ package vn.edu.fpt.bdbp.common.dto;
  */
 public record ApiResponse<T>(
         boolean success,
-        String code,
+        ResponseCode code,
         String message,
         T data
 ) {
 
     public static <T> ApiResponse<T> success(T data) {
-        return new ApiResponse<>(true, "SUCCESS", "OK", data);
+        return new ApiResponse<>(true, ResponseCode.SUCCESS, "OK", data);
     }
 
     public static <T> ApiResponse<T> success(String message, T data) {
-        return new ApiResponse<>(true, "SUCCESS", message, data);
+        return new ApiResponse<>(true, ResponseCode.SUCCESS, message, data);
     }
 
-    public static <T> ApiResponse<T> error(String code, String message) {
+    public static <T> ApiResponse<T> error(ResponseCode code, String message) {
         return new ApiResponse<>(false, code, message, null);
     }
 }
