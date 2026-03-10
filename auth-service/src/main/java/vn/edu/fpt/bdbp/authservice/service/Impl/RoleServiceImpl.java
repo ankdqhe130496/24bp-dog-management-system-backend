@@ -19,4 +19,9 @@ public class RoleServiceImpl implements RoleService {
         return  roleRepository.findById(id).orElseThrow(() -> new RuntimeException("Role not found"));
     }
 
+    @Override
+    public boolean isRoleExised(Long id) {
+        return roleRepository.existsById(id);
+    }
+
 }

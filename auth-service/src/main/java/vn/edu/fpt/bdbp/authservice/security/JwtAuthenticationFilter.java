@@ -53,9 +53,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String uri = request.getRequestURI();
         String method = request.getMethod();
-
         log.info("Incoming request: {} {}", method, uri);
-
         log.info(request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY));
         log.info(request.getHeader(CommonConstants.HEADER_X_AUTHORITIES_KEY));
         String authHeader = request.getHeader(CommonConstants.HEADER_X_AUTHORITIES_KEY);
@@ -76,10 +74,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(auth);
             }
         }
-
-
-
-
         filterChain.doFilter(request, response);
     }
 

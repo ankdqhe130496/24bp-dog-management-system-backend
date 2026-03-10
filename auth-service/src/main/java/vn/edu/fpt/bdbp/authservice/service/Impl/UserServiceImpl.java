@@ -9,7 +9,9 @@ import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.client.UnitClient;
 import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
+import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
@@ -27,6 +29,7 @@ import java.util.List;
 @Slf4j
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
     /**
@@ -122,7 +125,16 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
-    /* ================= HELPER ================= */
+    @Override
+    public void assignRole(Long userId, Long roleId) {
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        RoleEntity role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new RuntimeException("Role not found"));
+        user.setRole(role);
+        userRepository.save(user);
+    }
+
 
     /**
      *
