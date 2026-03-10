@@ -19,4 +19,8 @@ public class Unit {
 
     @Column(name = "unit_code", unique = true)
     private String unitCode;
+
+    @ManyToOne
+    @JoinColumn(name = "parent_id")
+    private Unit parent;
 }
