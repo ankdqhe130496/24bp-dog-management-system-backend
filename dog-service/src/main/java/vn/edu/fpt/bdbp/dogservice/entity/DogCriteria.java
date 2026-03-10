@@ -10,6 +10,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name="DogCriteria")
+@Table(name="24dp_dms_dog_criteria")
 public class DogCriteria {
 }

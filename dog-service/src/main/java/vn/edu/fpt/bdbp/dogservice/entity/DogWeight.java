@@ -10,6 +10,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name="DogWeight")
+@Table(name="24dp_dms_dog_weight")
 public class DogWeight {
 }
