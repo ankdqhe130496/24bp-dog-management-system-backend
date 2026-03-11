@@ -6,6 +6,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
@@ -62,7 +63,7 @@ public class DogController {
         );
     }
 
-    /** Cập nhật trạng thái chó theo id (query: statusId). */
+    /** Cập nhật trạng thái chó theo id */
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogStatus(
             @PathVariable Long id,
@@ -73,7 +74,7 @@ public class DogController {
         );
     }
 
-    /** Gán hoặc bỏ gán cặp đôi cho chó (query: coupleId; không gửi hoặc null = bỏ gán). */
+    /** Gán cặp đôi cho chó */
     @PatchMapping("/{id}/couple")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogCouple(
             @PathVariable Long id,
