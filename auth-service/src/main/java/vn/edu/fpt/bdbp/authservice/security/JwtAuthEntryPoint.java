@@ -40,7 +40,7 @@ public class JwtAuthEntryPoint implements AuthenticationEntryPoint {
         response.setContentType("application/json");
 
         ApiResponse<Void> body =
-                ApiResponse.error("UNAUTHORIZED", "Invalid or missing JWT");
+                ApiResponse.error("UNAUTHORIZED", "Request data was wrong");
 
         new ObjectMapper().writeValue(response.getOutputStream(), body);
     }
