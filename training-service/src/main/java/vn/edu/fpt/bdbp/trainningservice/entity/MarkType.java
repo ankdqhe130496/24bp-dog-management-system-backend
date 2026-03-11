@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "mark_type")
+@Table(name = "24bp_dms_mark_type")
 public class MarkType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
