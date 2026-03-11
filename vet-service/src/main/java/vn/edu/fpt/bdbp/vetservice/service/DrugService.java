@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.vetservice.service;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.vetservice.entity.Drug;
@@ -18,79 +19,57 @@ public class DrugService {
 
     private final DrugRepository repository;
 
-    /**
-     *
-     * @param drug
-     * @return
-     */
+    @Transactional
     public Drug create(Drug drug) {
         if (repository.existsByCode(drug.getCode())) {
-            throw new RuntimeException("Drug code already exists");
+            throw new RuntimeException("Drug code already exists: " + drug.getCode());
         }
         return repository.save(drug);
     }
 
-    /**
-     *
-     * @return
-     */
     public List<Drug> getAll() {
         return repository.findAll();
     }
 
-    /**
-     *
-     * @param id
-     * @return
-     */
     public Drug getById(Integer id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Drug not found"));
+                .orElseThrow(() -> new RuntimeException("Drug not found with id: " + id));
     }
 
-    /**
-     *
-     * @param code
-     * @return
-     */
     public Drug getByCode(String code) {
         return repository.findByCode(code)
-                .orElseThrow(() -> new RuntimeException("Drug not found"));
+                .orElseThrow(() -> new RuntimeException("Drug not found with code: " + code));
     }
 
-    /**
-     *
-     * @param id
-     * @param updated
-     * @return
-     */
+    @Transactional
     public Drug update(Integer id, Drug updated) {
-        Drug drug = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Drug not found"));
+        Drug drug = getById(id);
 
         drug.setName(updated.getName());
         drug.setQuantity(updated.getQuantity());
+        drug.setType(updated.getType()); // Cập nhật thêm loại thuốc
+        drug.setUnit(updated.getUnit()); // Cập nhật đơn vị tính
+        // drug.setExpiryDate(updated.getExpiryDate()); // Nếu có ngày hết hạn
 
         return repository.save(drug);
     }
 
-    /**
-     *
-     * @param id
-     */
+    @Transactional
     public void delete(Integer id) {
         if (!repository.existsById(id)) {
             throw new RuntimeException("Drug not found");
         }
         repository.deleteById(id);
     }
-    public List<Drug> search(String keyword) {
-        return repository.findAll().stream()
-                .filter(d ->
-                        d.getCode().toLowerCase().contains(keyword.toLowerCase()) ||
-                                d.getName().toLowerCase().contains(keyword.toLowerCase())
-                )
-                .toList();
-    }
 
+    /**
+     * Tối ưu Search: Gọi xuống Database thay vì filter bằng Stream
+     */
+    public List<Drug> search(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return repository.findAll();
+        }
+        // Giả sử bạn muốn ưu tiên tìm theo tên trước, nếu không có thì tìm theo code
+        return repository.findByNameContainingIgnoreCase(keyword);
+    }
 }

@@ -24,12 +24,20 @@ public class Vaccination {
     @Column(name = "vaccination_date", nullable = false)
     private LocalDate vaccinationDate;
 
-    @Column(name = "veterinarian", nullable = false, length = 100)
+    @Column(name = "veterinarian", length = 100)
     private String veterinarian;
 
-    @Column(name = "trainer", nullable = false, length = 100)
+    @Column(name = "trainer", length = 100)
     private String trainer;
 
-    @Column(name = "drug_code", nullable = false, length = 50)
-    private String drugCode;
+    @Column(name = "note", columnDefinition = "TEXT") // Thêm trường note để ghi chú phản ứng sau tiêm
+    private String note;
+
+    @Column(name = "drug_code", insertable = false, updatable = false)
+    private String drugCodeStr;
+
+    // Quan hệ N-1 với Drug để lấy thông tin chi tiết loại Vaccine
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "drug_code", referencedColumnName = "code", nullable = false)
+    private Drug drug;
 }

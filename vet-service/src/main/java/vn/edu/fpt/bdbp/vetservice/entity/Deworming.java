@@ -21,17 +21,23 @@ public class Deworming {
     @Column(name = "dog_code", nullable = false, length = 50)
     private String dogCode;
 
-    @Column(name = "parasite_type", nullable = false, length = 100)
+    @Column(name = "parasite_type", length = 100)
     private String parasiteType;
+
+    @Column(name = "drug_code", insertable = false, updatable = false)
+    private String drugCode;
 
     @Column(name = "deworming_date", nullable = false)
     private LocalDate dewormingDate;
 
-    @Column(name = "veterinarian", nullable = false, length = 100)
+    @Column(name = "veterinarian", length = 100)
     private String veterinarian;
 
-    @Column(name = "trainer", nullable = false, length = 100)
+    @Column(name = "trainer", length = 100)
     private String trainer;
+
+    @Column(name = "note", columnDefinition = "TEXT") // Thêm trường note mới
+    private String note;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "drug_code", referencedColumnName = "code", nullable = false)
