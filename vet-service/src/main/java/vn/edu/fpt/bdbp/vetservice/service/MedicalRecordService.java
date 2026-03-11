@@ -1,8 +1,8 @@
 package vn.edu.fpt.bdbp.vetservice.service;
 
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.vetservice.entity.*;
 import vn.edu.fpt.bdbp.vetservice.repository.*;
 
