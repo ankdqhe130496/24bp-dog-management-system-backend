@@ -24,4 +24,6 @@ public class CommonConstants {
 
     //COMMON MESSAGE
     public final static String MESSAGE_TOKEN_INVALID = "Token invalid";
+    public final static String MESSAGE_PERMISSIONS_DENIED = "Permission denied";
+    public final static String MESSAGE_DATA_WRONG = "Request data was wrong";
 }

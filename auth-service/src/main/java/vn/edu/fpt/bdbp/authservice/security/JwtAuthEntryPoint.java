@@ -3,12 +3,14 @@ package vn.edu.fpt.bdbp.authservice.security;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
 import java.io.IOException;
 /**
@@ -40,7 +42,7 @@ public class JwtAuthEntryPoint implements AuthenticationEntryPoint {
         response.setContentType("application/json");
 
         ApiResponse<Void> body =
-                ApiResponse.error("UNAUTHORIZED", "Request data was wrong");
+                ApiResponse.error(ResponseCode.UNAUTHORIZED, CommonConstants.MESSAGE_DATA_WRONG);
 
         new ObjectMapper().writeValue(response.getOutputStream(), body);
     }

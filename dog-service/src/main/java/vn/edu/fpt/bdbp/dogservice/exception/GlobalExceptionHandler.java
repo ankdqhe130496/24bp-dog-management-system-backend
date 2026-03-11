@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
 /**
  * Xử lý exception toàn cục: RuntimeException → 400 BAD_REQUEST với message.
@@ -19,7 +20,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(
-                        "BAD_REQUEST",
+                        ResponseCode.BAD_REQUEST,
                         e.getMessage()
                 ));
     }
