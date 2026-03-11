@@ -24,17 +24,19 @@ import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
+import vn.edu.fpt.bdbp.authservice.util.Constants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.authservice.service.JwtService;
 import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
 
 /**
  * CREATE BY: AnKDQ
  * CREATE DATE: 25/01/2026
  * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
+ * UPDATE DATE: 11/03/2026
  */
 @RestController
 @RequestMapping(CommonConstants.API_PREFIX + "/auth")
@@ -83,15 +85,12 @@ public class AuthController {
     public ResponseEntity<ApiResponse<String>> register(@RequestBody RegisterRequest request) {
 
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new RuntimeException("Username already exists");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,Constants.USERNAME_EXISTED));
         }
-
+        log.info("{}id", request.getRoleId());
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        RoleEntity role = roleService.findRoleById(request.getRoleId());
-
-        user.setRole(role);
         user.setEnabled(true);
 
         userRepository.save(user);
@@ -106,15 +105,12 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request) {
 
-        String authHeader = request.getHeader("Authorization");
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("UNAUTHORIZED","Token invalid"));
+        String authHeader = request.getHeader(CommonConstants.AUTHORIZATION_KEY);
+        if (authHeader == null || !authHeader.startsWith(CommonConstants.TOKEN_PREFIX)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(ResponseCode.UNAUTHORIZED,CommonConstants.MESSAGE_TOKEN_INVALID));
         }
-
         String token = authHeader.substring(7);
-
         redisTokenService.revokeToken(token);
-
-        return ResponseEntity.ok(ApiResponse.success("Logout successfully"));
+        return ResponseEntity.ok(ApiResponse.success(Constants.LOGOUT_SUCCESS));
     }
 }

@@ -15,4 +15,5 @@ public class UserDTO {
     private String phone;
     private boolean enabled;
     private RoleDTO role;
+    private UnitDTO unit;
 }
