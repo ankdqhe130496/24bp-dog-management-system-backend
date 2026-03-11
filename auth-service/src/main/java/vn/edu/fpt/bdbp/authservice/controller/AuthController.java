@@ -12,10 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.AuthResponse;
 import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
@@ -39,6 +36,7 @@ import vn.edu.fpt.bdbp.common.util.ResponseCode;
  * UPDATE DATE: 11/03/2026
  */
 @RestController
+@CrossOrigin(origins = "http://localhost:3000")
 @RequestMapping(CommonConstants.API_PREFIX + "/auth")
 @RequiredArgsConstructor
 @Slf4j

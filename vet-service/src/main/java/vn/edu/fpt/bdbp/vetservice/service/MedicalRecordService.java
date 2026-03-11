@@ -79,6 +79,10 @@ public class MedicalRecordService {
                 )
                 .toList();
     }
+    public MedicalRecord getByDogCode(String dogCode) {
+        return repository.findByDogCode(dogCode)
+                .orElseThrow(() -> new RuntimeException("Medical Record not found for dog: " + dogCode));
+    }
 
 
 

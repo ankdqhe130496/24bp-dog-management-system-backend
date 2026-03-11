@@ -6,7 +6,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.vetservice.dto.VisitResponse;
 import vn.edu.fpt.bdbp.vetservice.entity.Visit;
 import vn.edu.fpt.bdbp.vetservice.service.VisitService;
 
@@ -21,7 +20,7 @@ public class VisitController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('VISIT_VIEW')")
-    public ResponseEntity<ApiResponse<List<VisitResponse>>> getAll() {
+    public ResponseEntity<ApiResponse<List<Visit>>> getAll() {
         return ResponseEntity.ok(
                 ApiResponse.success(visitService.getAll())
         );
@@ -29,7 +28,7 @@ public class VisitController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('VISIT_VIEW')")
-    public ResponseEntity<ApiResponse<VisitResponse>> getById(
+    public ResponseEntity<ApiResponse<Visit>> getById(
             @PathVariable Integer id
     ) {
         return ResponseEntity.ok(
@@ -39,7 +38,7 @@ public class VisitController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('VISIT_CREATE')")
-    public ResponseEntity<ApiResponse<VisitResponse>> create(
+    public ResponseEntity<ApiResponse<Visit>> create(
             @RequestBody Visit visit
     ) {
         return ResponseEntity.ok(
@@ -49,7 +48,7 @@ public class VisitController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('VISIT_UPDATE')")
-    public ResponseEntity<ApiResponse<VisitResponse>> update(
+    public ResponseEntity<ApiResponse<Visit>> update(
             @PathVariable Integer id,
             @RequestBody Visit visit
     ) {
@@ -66,5 +65,4 @@ public class VisitController {
         visitService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
-
 }
