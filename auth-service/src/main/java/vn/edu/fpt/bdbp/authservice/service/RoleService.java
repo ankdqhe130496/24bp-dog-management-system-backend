@@ -1,7 +1,12 @@
 package vn.edu.fpt.bdbp.authservice.service;
 
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.authservice.dto.RoleRequest;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 
 /**
@@ -12,6 +17,19 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
  */
 @Service
 public interface RoleService {
-    RoleEntity findRoleById(Long id);
+
     boolean isRoleExised(Long id);
+
+    RoleEntity createRole(RoleRequest request);
+
+    RoleEntity updateRole(Long id, RoleRequest request);
+
+    Optional<RoleEntity> findById(Long id);
+
+    List<RoleEntity> getAllRoles();
+
+    RoleEntity save(RoleEntity role);
+
+    void deleteRole(Long id);
+
 }
