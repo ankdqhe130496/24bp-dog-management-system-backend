@@ -41,7 +41,7 @@ public class TrainingFilter extends OncePerRequestFilter {
         log.info("doFilterInternal");
         log.info(request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY));
         log.info(request.getHeader(CommonConstants.HEADER_X_AUTHORITIES_KEY));
-        String authHeader = request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String authHeader = request.getHeader(CommonConstants.HEADER_X_AUTHORITIES_KEY);
         if(authHeader != null){
             List<SimpleGrantedAuthority> authorities =
                     Arrays.stream(authHeader.split(","))
@@ -65,8 +65,6 @@ public class TrainingFilter extends OncePerRequestFilter {
                 log.info(auth.toString());
             }
         }
-
-
         filterChain.doFilter(request, response);
     }
 }

@@ -81,7 +81,7 @@ public class AuthController {
      * @return
      */
     @PostMapping("/register")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USER_CREATE')")
+    @PreAuthorize("hasAuthority('USER_CREATE')")
     public ResponseEntity<ApiResponse<String>> register(@RequestBody RegisterRequest request) {
 
         if (userRepository.existsByUsername(request.getUsername())) {

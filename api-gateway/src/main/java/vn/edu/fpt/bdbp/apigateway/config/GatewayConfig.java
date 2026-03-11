@@ -41,7 +41,7 @@ public class GatewayConfig {
                 .route("unit-service", r -> r.path(CommonConstants.API_PREFIX + "/units/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://unit-service"))
-
+                // AUTH-SERVICE : AnKDQ
                 .route("auth-service", r -> r.path(CommonConstants.API_PREFIX + "/auth/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
@@ -49,6 +49,12 @@ public class GatewayConfig {
                 .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/users/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
+
+                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/roles/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
+                // END AUTH-SERVICE
+
 
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
                         .filters(f -> f.filter(filter))
@@ -76,6 +82,9 @@ public class GatewayConfig {
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-types/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/training-schedules/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
                 .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")
