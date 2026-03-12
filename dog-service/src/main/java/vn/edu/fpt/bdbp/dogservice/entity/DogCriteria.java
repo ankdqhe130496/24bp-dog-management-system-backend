@@ -7,17 +7,24 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-@Entity
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name="24dp_dms_dog_criteria")
+@Entity
+@Table(name = "24dp_dms_criteria_dog")
 public class DogCriteria {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "speed")
-    private int speed;
+    @ManyToOne
+    @JoinColumn(name = "criteria_id")
+    private Criteria criteria;
+
+    @ManyToOne
+    @JoinColumn(name = "dog_code", referencedColumnName = "dog_code")
+    private Dog dog;
 }
+
