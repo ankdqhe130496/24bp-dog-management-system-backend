@@ -20,70 +20,13 @@ import java.util.UUID;
  * UPDATE BY: ANKDQ
  * UPDATE DATE: 06/02/2026
  */
-@Service
-public class JwtService {
+public interface JwtService {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtService.class);
-    @Value("${jwt.secret}")
-    private String secret;
-    @Value("${jwt.expiration}")
-    private long expiration;
+    Claims extractAllClaims(String token);
 
-    private Key getSignKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
-    }
+    boolean isInvalid(String token);
 
-    /**
-     *
-     *
-     * @param token
-     * @return
-     */
-    public Claims extractAllClaims(String token) {
-        log.info(secret);
-        return Jwts.parserBuilder()
-                .setSigningKey(getSignKey())
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
-    }
+    Date extractExpiration(String token);
 
-    /**
-     *
-     *
-     * @param token
-     * @return
-     */
-    private boolean isTokenExpired(String token) {
-        return extractAllClaims(token).getExpiration().before(new Date());
-    }
-
-    /**
-     *
-     *
-     * @param token
-     * @return
-     */
-    public boolean isInvalid(String token) {
-        return this.isTokenExpired(token);
-    }
-
-    /**
-     *
-     * @param token
-     * @return
-     */
-    public Date extractExpiration(String token) {
-        return extractAllClaims(token).getExpiration();
-    }
-
-    /**
-     *
-     *
-     * @param token
-     * @return
-     */
-    public String extractJti(String token) {
-        return extractAllClaims(token).getId();
-    }
+    String extractJti(String token);
 }
