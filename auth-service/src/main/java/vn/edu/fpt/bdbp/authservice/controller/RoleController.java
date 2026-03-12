@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.authservice.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.RoleRequest;
 import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
@@ -25,6 +26,7 @@ public class RoleController {
     private final PermissionService permissionService;
 
     @PostMapping
+    @PreAuthorize("hasRole('ROLE_CREATE')")
     public ResponseEntity<ApiResponse<RoleEntity>> createRole(@RequestBody RoleRequest request) {
 
         RoleEntity role = roleService.createRole(request);
@@ -33,12 +35,14 @@ public class RoleController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ROLE_VIEW')")
     public ResponseEntity<ApiResponse<List<RoleEntity>>> getAllRoles() {
 
         return ResponseEntity.ok(ApiResponse.success(roleService.getAllRoles()));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     public ResponseEntity<ApiResponse<RoleEntity>> updateRole(
             @PathVariable Long id,
             @RequestBody RoleRequest request
@@ -50,6 +54,7 @@ public class RoleController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     public ResponseEntity<ApiResponse<String>> deleteRole(@PathVariable Long id) {
 
         roleService.deleteRole(id);
@@ -58,6 +63,7 @@ public class RoleController {
     }
 
     @PutMapping("/{id}/permissions")
+    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     public ResponseEntity<ApiResponse<RoleEntity>> assignPermissions(
             @PathVariable Long id,
             @RequestBody RoleRequest request
