@@ -17,9 +17,8 @@ public class TermSubject {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne
-    @JoinColumn(name = "subject_id")
-    private Subject subject;
+    @Column(name = "subject_id")
+    private Integer subjectId;
 
     @Column(name = "term_code")
     private Integer termCode;
