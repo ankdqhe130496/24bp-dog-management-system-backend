@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.vetservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,6 +23,7 @@ public class PrescriptionRecord {
     // Quan hệ N-1 với Visit
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "visit_id", nullable = false)
+    @JsonIgnore
     private Visit visit;
 
     // Quan hệ N-1 với Drug thông qua cột 'code' của bảng Drug

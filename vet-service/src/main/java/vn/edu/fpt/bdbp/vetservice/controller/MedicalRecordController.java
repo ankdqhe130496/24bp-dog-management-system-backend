@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.vetservice.dto.MedicalRecordResponse; // Import DTO mới
 import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
 import vn.edu.fpt.bdbp.vetservice.service.MedicalRecordService;
 
@@ -13,7 +14,7 @@ import java.util.List;
 
 /**
  * Medical Record Controller
- * Cung cấp API quản lý hồ sơ bệnh án cho chó nghiệp vụ.
+ * Đã cập nhật để trả về MedicalRecordResponse (DTO) giúp hiển thị đơn thuốc lồng nhau.
  */
 @RestController
 @RequestMapping(CommonConstants.API_PREFIX + "/medical-records")
@@ -23,44 +24,46 @@ public class MedicalRecordController {
     private final MedicalRecordService medicalRecordService;
 
     /**
-     * Lấy danh sách toàn bộ hồ sơ bệnh án (Dùng cho trang Cases)
+     * Lấy danh sách toàn bộ hồ sơ bệnh án
      */
     @GetMapping
     @PreAuthorize("hasAuthority('MEDICAL_RECORD_VIEW')")
-    public ResponseEntity<ApiResponse<List<MedicalRecord>>> getAll() {
+    public ResponseEntity<ApiResponse<List<MedicalRecordResponse>>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getAll()));
     }
 
     /**
-     * Lấy chi tiết hồ sơ theo ID (Dùng khi click từ danh sách)
-     * Trả về thông tin hồ sơ kèm theo danh sách các lần khám (Visits) lồng bên trong.
+     * Lấy chi tiết hồ sơ theo ID
+     * Trả về MedicalRecordResponse kèm theo Visits -> Prescriptions -> Drug Name
      */
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('MEDICAL_RECORD_VIEW')")
-    public ResponseEntity<ApiResponse<MedicalRecord>> getById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<MedicalRecordResponse>> getById(@PathVariable Integer id) {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getById(id)));
     }
 
     /**
-     * Tìm kiếm hồ sơ theo mã Code (ví dụ: MR001)
+     * Tìm kiếm hồ sơ theo mã Code
      */
     @GetMapping("/search/{code}")
     @PreAuthorize("hasAuthority('MEDICAL_RECORD_VIEW')")
-    public ResponseEntity<ApiResponse<MedicalRecord>> getByCode(@PathVariable String code) {
+    public ResponseEntity<ApiResponse<MedicalRecordResponse>> getByCode(@PathVariable String code) {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getByCode(code)));
     }
 
     /**
-     * Tìm hồ sơ bệnh án dựa trên mã định danh của chó (dogCode)
+     * Tìm hồ sơ bệnh án dựa trên mã chó (dogCode)
      */
     @GetMapping("/dog/{dogCode}")
     @PreAuthorize("hasAuthority('MEDICAL_RECORD_VIEW')")
-    public ResponseEntity<ApiResponse<MedicalRecord>> getByDogCode(@PathVariable String dogCode) {
+    public ResponseEntity<ApiResponse<MedicalRecordResponse>> getByDogCode(@PathVariable String dogCode) {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.getByDogCode(dogCode)));
     }
 
     /**
      * Tạo mới hồ sơ bệnh án
+     * Lưu ý: Service.create đang trả về Entity, ta vẫn có thể giữ nguyên
+     * hoặc map sang Response nếu FE yêu cầu cấu trúc DTO ngay lập tức.
      */
     @PostMapping
     @PreAuthorize("hasAuthority('MEDICAL_RECORD_CREATE')")
@@ -73,7 +76,7 @@ public class MedicalRecordController {
      */
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('MEDICAL_RECORD_UPDATE')")
-    public ResponseEntity<ApiResponse<MedicalRecord>> update(
+    public ResponseEntity<ApiResponse<MedicalRecordResponse>> update(
             @PathVariable Integer id,
             @RequestBody MedicalRecord medicalRecord) {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.update(id, medicalRecord)));

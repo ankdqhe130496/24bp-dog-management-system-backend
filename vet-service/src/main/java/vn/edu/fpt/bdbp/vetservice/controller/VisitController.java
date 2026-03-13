@@ -6,6 +6,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+// Lưu ý: Bạn cần import class ResponseCode vào đây (nhấn Alt + Enter trên IDE)
+// import vn.edu.fpt.bdbp.common.enums.ResponseCode;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 import vn.edu.fpt.bdbp.vetservice.entity.Visit;
 import vn.edu.fpt.bdbp.vetservice.service.VisitService;
 
@@ -38,23 +41,33 @@ public class VisitController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('VISIT_CREATE')")
-    public ResponseEntity<ApiResponse<Visit>> create(
+    public ResponseEntity<ApiResponse<?>> create(
             @RequestBody Visit visit
     ) {
-        return ResponseEntity.ok(
-                ApiResponse.success(visitService.create(visit))
-        );
+        try {
+            return ResponseEntity.ok(
+                    ApiResponse.success(visitService.create(visit))
+            );
+        } catch (RuntimeException e) {
+            // SỬA Ở ĐÂY: Truyền thêm ResponseCode (ví dụ: BAD_REQUEST hoặc ERROR tùy Enum của bạn)
+            return ResponseEntity.badRequest().body(ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage()));
+        }
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('VISIT_UPDATE')")
-    public ResponseEntity<ApiResponse<Visit>> update(
+    public ResponseEntity<ApiResponse<?>> update(
             @PathVariable Integer id,
             @RequestBody Visit visit
     ) {
-        return ResponseEntity.ok(
-                ApiResponse.success(visitService.update(id, visit))
-        );
+        try {
+            return ResponseEntity.ok(
+                    ApiResponse.success(visitService.update(id, visit))
+            );
+        } catch (RuntimeException e) {
+            // SỬA Ở ĐÂY: Truyền thêm ResponseCode
+            return ResponseEntity.badRequest().body(ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage()));
+        }
     }
 
     @DeleteMapping("/{id}")

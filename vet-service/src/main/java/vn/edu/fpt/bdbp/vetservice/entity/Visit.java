@@ -1,9 +1,11 @@
 package vn.edu.fpt.bdbp.vetservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "24bp_dms_visit")
@@ -33,6 +35,11 @@ public class Visit {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "medical_record_id")
-    @JsonIgnore // <--- LÁ BÙA QUAN TRỌNG NHẤT: Cắt đứt vòng lặp JSON
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)// <--- LÁ BÙA QUAN TRỌNG NHẤT: Cắt đứt vòng lặp JSON
     private MedicalRecord medicalRecord;
+    // --- MẢNH GHÉP CÒN THIẾU ---
+    // Hibernate sẽ dựa vào đây để tự động tìm tất cả thuốc thuộc lượt khám này
+    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<PrescriptionRecord> prescriptions;
 }
