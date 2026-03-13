@@ -73,9 +73,6 @@ public class RoleController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,"Role is not exist"));
         }
         Set<PermissionEntity> permissions = permissionService.findByIds(request.getPermissionIds());
-        if(permissions.size() == 0){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,"List Permission is empty"));
-        }
         role.setPermissions(permissions);
         roleService.save(role);
 
