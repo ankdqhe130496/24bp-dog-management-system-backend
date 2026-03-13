@@ -6,7 +6,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
 import java.io.IOException;
 /**
@@ -35,7 +37,7 @@ public class TrainingAccessDeniedHandler implements AccessDeniedHandler {
         response.setContentType("application/json");
 
         ApiResponse<Void> body =
-                ApiResponse.error("FORBIDDEN", "Permission denied");
+                ApiResponse.error(ResponseCode.FORBIDDEN, CommonConstants.MESSAGE_PERMISSIONS_DENIED);
 
         new ObjectMapper().writeValue(response.getOutputStream(), body);
     }

@@ -22,7 +22,8 @@ public final class PermissionConstants {
 
             // ROLE
             new PermissionDTO(++i, "ROLE_VIEW", "ROLE", "VIEW",   "Xem role"),
-            new PermissionDTO(++i, "ROLE_MANAGE", "MANAGE", "MANAGE",   "Quản lý role"),
+            new PermissionDTO(++i, "ROLE_MANAGE", "ROLE", "MANAGE",   "Quản lý role"),
+            new PermissionDTO(++i, "PERMISSION_VIEW", "PERMISSION", "VIEW",   "Xem role"),
 
             // SYSTEM
             new PermissionDTO(++i, "SYSTEM_CONFIG", "SYSTEM", "CONFIG",   "Cấu hình hệ thống"),

@@ -13,38 +13,9 @@ import java.util.concurrent.TimeUnit;
  * UPDATE BY: ANKDQ
  * UPDATE DATE: 06/02/2026
  */
-@Service
-@RequiredArgsConstructor
-public class RedisTokenService {
+public interface RedisTokenService {
 
-    private static final String PREFIX = "revoked:jti:";
+    void revokeToken(String token);
 
-    private final StringRedisTemplate redisTemplate;
-
-    private final JwtService jwtService;
-
-    /**
-     *
-     * @param token
-     */
-    public void revokeToken(String token) {
-        String jti = jwtService.extractJti(token);
-        long ttlMillis = jwtService.extractExpiration(token).getTime()
-                - System.currentTimeMillis();
-
-        if (ttlMillis > 0) {
-            redisTemplate.opsForValue()
-                    .set(PREFIX + jti, "1", ttlMillis, TimeUnit.MILLISECONDS);
-        }
-    }
-
-    /**
-     *
-     * @param token
-     * @return
-     */
-    public boolean isTokenRevoked(String token) {
-        String jti = jwtService.extractJti(token);
-        return redisTemplate.hasKey(PREFIX + jti);
-    }
+    boolean isTokenRevoked(String token);
 }

@@ -17,21 +17,23 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class CoupleImpl implements CoupleService {
+public class CoupleServiceImpl implements CoupleService {
     private final CoupleRepository coupleRepository;
     private final DogRepository dogRepository;
     private final CoupleMapper coupleMapper;
     private final DogMapper dogMapper;
 
-    public CoupleImpl(CoupleRepository coupleRepository, DogRepository dogRepository,
-                      CoupleMapper coupleMapper, DogMapper dogMapper) {
+    public CoupleServiceImpl(CoupleRepository coupleRepository, DogRepository dogRepository,
+                             CoupleMapper coupleMapper, DogMapper dogMapper) {
         this.coupleRepository = coupleRepository;
         this.dogRepository = dogRepository;
         this.coupleMapper = coupleMapper;
         this.dogMapper = dogMapper;
     }
 
-    /** Tạo cặp đôi từ DTO, lưu và trả CoupleResponseDto. */
+    /**
+     * Tạo cặp đôi từ DTO, lưu và trả CoupleResponseDto.
+     **/
     @Override
     public CoupleResponseDto createCouple(CoupleCreateDto dto) {
         Couple couple = coupleMapper.createDtoToNewEntity(dto);
@@ -39,7 +41,9 @@ public class CoupleImpl implements CoupleService {
         return coupleMapper.entityToResponseDto(saved);
     }
 
-    /** Lấy cặp đôi theo id, throw nếu không tìm thấy. */
+    /**
+     * Lấy cặp đôi theo id
+     **/
     @Override
     public CoupleResponseDto getByCoupleId(Long id) {
         Couple couple = coupleRepository.findById(id)
@@ -47,18 +51,17 @@ public class CoupleImpl implements CoupleService {
         return coupleMapper.entityToResponseDto(couple);
     }
 
-    /** Lấy thông tin cặp đôi + danh sách chó con thuộc cặp (coupleId). */
+    /**
+     * Lấy thông tin cặp đôi + danh sách chó con thuộc cặp (coupleId).
+     **/
     @Override
     public CoupleDogsResponseDto getDogsByCoupleId(Long coupleId) {
         Couple couple = coupleRepository.findById(coupleId)
                 .orElseThrow(() -> new RuntimeException("Couple not found"));
         List<Dog> dogs = dogRepository.findByCouple_Id(coupleId);
         List<DogResponseDto> dogDtos = dogs.stream()
-                .map(dogMapper::entityToResponseDto)
+                .map(dog -> dogMapper.entityToResponseDto(dog))
                 .collect(Collectors.toList());
-        return new CoupleDogsResponseDto(
-                coupleMapper.entityToResponseDto(couple),
-                dogDtos
-        );
+        return new CoupleDogsResponseDto(coupleMapper.entityToResponseDto(couple), dogDtos);
     }
 }

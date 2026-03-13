@@ -23,7 +23,9 @@ public class PhotoServiceImpl implements PhotoService {
         this.dogRepository = dogRepository;
     }
 
-    /** Upload ảnh: kiểm tra dogCode tồn tại và file không rỗng, lưu blob vào Photo. */
+    /**
+     * Upload ảnh: kiểm tra dogCode tồn tại và file không rỗng, lưu blob vào Photo.
+     **/
     @Override
     public void uploadDogPhoto(String dogCode, MultipartFile file) {
         Dog dog = dogRepository.findByDogCode(dogCode);
@@ -45,7 +47,9 @@ public class PhotoServiceImpl implements PhotoService {
         }
     }
 
-    /** Lấy danh sách ảnh của chó theo dogCode. */
+    /**
+     * Lấy danh sách ảnh của chó theo dogCode.
+     **/
     @Override
     public List<Photo> getPhotosByDogCode(String dogCode) {
         return photoRepository.findByDogCode(dogCode);
