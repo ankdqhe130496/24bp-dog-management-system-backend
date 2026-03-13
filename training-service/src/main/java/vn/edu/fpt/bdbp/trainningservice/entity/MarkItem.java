@@ -1,7 +1,15 @@
 package vn.edu.fpt.bdbp.trainningservice.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(name = "24bp_dms_mark_item")
 public class MarkItem {
@@ -13,7 +21,7 @@ public class MarkItem {
     private Integer gradeReportId;
 
     @Column(name = "mark_type_id")
-    private Integer scoreTypeId;
+    private Integer markTypeId;
 
     @Column(name = "weight")
     private Integer weight;

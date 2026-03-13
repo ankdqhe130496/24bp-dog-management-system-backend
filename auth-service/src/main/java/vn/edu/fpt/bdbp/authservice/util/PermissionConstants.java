@@ -52,7 +52,7 @@ public final class PermissionConstants {
             new PermissionDTO(++i, "VISIT_UPDATE", "VISIT", "UPDATE",   "Cập nhật lần khám"),
             new PermissionDTO(++i, "VISIT_CREATE", "VISIT", "CREATE",   "Thêm lần khám mới"),
 
-            //TRAINING
+            //TRAINING-SUBJECT
             new PermissionDTO(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionDTO(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),
             new PermissionDTO(++i, "SUBJECT_UPDATE", "SUBJECT", "UPDATE", "Cập nhật môn học"),
@@ -67,7 +67,7 @@ public final class PermissionConstants {
             new PermissionDTO(++i, "MARK_TYPE_CREATE", "MARK_TYPE", "CREATE", "Tạo mới loại điểm"),
             new PermissionDTO(++i, "MARK_TYPE_UPDATE", "MARK_TYPE", "UPDATE", "Cập nhật loại điểm"),
 
-            //TERM-SUBJECT
+            //TRAINING - TERM-SUBJECT
             new PermissionDTO(++i, "TERM_SUBJECT_VIEW", "TERM_SUBJECT", "VIEW", "Xem môn học theo khóa"),
             new PermissionDTO(++i, "TERM_SUBJECT_CREATE", "TERM_SUBJECT", "CREATE", "Thêm môn học vào khóa"),
             new PermissionDTO(++i, "TERM_SUBJECT_UPDATE", "TERM_SUBJECT", "UPDATE", "Cập nhật môn học trong khóa"),
@@ -76,6 +76,30 @@ public final class PermissionConstants {
             new PermissionDTO(++i, "TRAINING_SCHEDULE_VIEW", "TRAINING_SCHEDULE", "VIEW", "Xem lịch huấn luyện"),
             new PermissionDTO(++i, "TRAINING_SCHEDULE_CREATE", "TRAINING_SCHEDULE", "CREATE", "Tạo mới lịch huấn luyện"),
             new PermissionDTO(++i, "TRAINING_SCHEDULE_UPDATE", "TRAINING_SCHEDULE", "UPDATE", "Cập nhật lịch huấn luyện"),
-            new PermissionDTO(++i, "TRAINING_SCHEDULE_DELETE", "TRAINING_SCHEDULE", "DELETE", "Xoá lịch huấn luyện")
+            new PermissionDTO(++i, "TRAINING_SCHEDULE_DELETE", "TRAINING_SCHEDULE", "DELETE", "Xoá lịch huấn luyện"),
+            //TRAINING - MAJOR
+            new PermissionDTO(++i, "MAJOR_VIEW", "MAJOR", "VIEW", "Xem danh sách chuyên ngành"),
+            new PermissionDTO(++i, "MAJOR_CREATE", "MAJOR", "CREATE", "Tạo mới chuyên ngành"),
+            new PermissionDTO(++i, "MAJOR_UPDATE", "MAJOR", "UPDATE", "Cập nhật chuyên ngành"),
+            new PermissionDTO(++i, "MAJOR_DELETE", "MAJOR", "DELETE", "Xóa chuyên ngành"),
+
+            //TRAINING - MARK ITEM
+            new PermissionDTO(++i, "MARK_ITEM_VIEW", "MARK_ITEM", "VIEW", "Xem danh sách đầu điểm"),
+            new PermissionDTO(++i, "MARK_ITEM_CREATE", "MARK_ITEM", "CREATE", "Tạo mới đầu điểm"),
+            new PermissionDTO(++i, "MARK_ITEM_UPDATE", "MARK_ITEM", "UPDATE", "Cập nhật đầu điểm"),
+            new PermissionDTO(++i, "MARK_ITEM_DELETE", "MARK_ITEM", "DELETE", "Xóa đầu điểm"),
+
+            //TRAINING - MARK
+            new PermissionDTO(++i, "MARK_VIEW", "MARK", "VIEW", "Xem điểm chi tiết"),
+            new PermissionDTO(++i, "MARK_CREATE", "MARK", "CREATE", "Nhập điểm"),
+            new PermissionDTO(++i, "MARK_UPDATE", "MARK", "UPDATE", "Sửa điểm"),
+            new PermissionDTO(++i, "MARK_DELETE", "MARK", "DELETE", "Xóa điểm"),
+
+            //TRAINING - GRADE REPORT
+            new PermissionDTO(++i, "GRADE_REPORT_VIEW", "GRADE_REPORT", "VIEW", "Xem bảng điểm tổng kết"),
+            new PermissionDTO(++i, "GRADE_REPORT_CREATE", "GRADE_REPORT", "CREATE", "Tạo bảng điểm mới"),
+            new PermissionDTO(++i, "GRADE_REPORT_UPDATE", "GRADE_REPORT", "UPDATE", "Tính toán/Cập nhật bảng điểm"),
+            new PermissionDTO(++i, "GRADE_REPORT_DELETE", "GRADE_REPORT", "DELETE", "Xóa bảng điểm")
+
     );
 }

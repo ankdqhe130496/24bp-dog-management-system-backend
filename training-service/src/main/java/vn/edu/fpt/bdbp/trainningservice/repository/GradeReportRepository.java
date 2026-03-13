@@ -8,5 +8,4 @@ import java.util.Optional;
 
 @Repository
 public interface GradeReportRepository extends JpaRepository<GradeReport, Integer> {
-    Optional<GradeReport> findByDogCode (String dogCode);
-}
+    Optional<GradeReport> findByDogCodeAndTermSubjectId(String dogCode, Integer termSubjectId);}
