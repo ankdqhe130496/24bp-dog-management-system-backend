@@ -4,10 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.repository.PermissionRepository;
 import vn.edu.fpt.bdbp.authservice.service.PermissionService;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -30,5 +32,10 @@ public class PermissionServiceImpl implements PermissionService {
         }
 
         return new HashSet<>(permissionRepository.findAllById(ids));
+    }
+
+    @Override
+    public List<PermissionEntity> getAllPermissions() {
+        return permissionRepository.findAll();
     }
 }
