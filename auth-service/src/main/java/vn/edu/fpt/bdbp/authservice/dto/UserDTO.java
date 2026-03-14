@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.authservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 /**
  * CREATE BY: AnKDQ
@@ -14,6 +15,9 @@ public class UserDTO {
     private String fullName;
     private String phone;
     private boolean enabled;
+
+    @JsonIgnore
     private RoleDTO role;
+    
     private UnitDTO unit;
 }
