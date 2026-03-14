@@ -69,6 +69,9 @@ public class UserServiceImpl implements UserService {
 
         user.setFullName(dto.getFullName());
         user.setPhone(dto.getPhone());
+        user.setUnitId(dto.getUnit().getId());
+        RoleEntity role = roleRepository.findById(dto.getRole().getId()).orElse(null);
+        user.setRole(role);
         UserEntity saved = userRepository.save(user);
         return UserMapper.toDTO(saved);
     }
@@ -135,6 +138,11 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    @Override
+    public boolean isUserExisted(Long id) {
+        return userRepository.existsById(id);
+    }
+
 
     /**
      *
@@ -156,5 +164,15 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
+
+    public void updateUserStatus(Long id, boolean enabled) {
+
+        UserEntity user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setEnabled(enabled);
+
+        userRepository.save(user);
     }
 }

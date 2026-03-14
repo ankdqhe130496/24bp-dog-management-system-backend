@@ -14,11 +14,11 @@ public class Unit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "unit_name")
-    private String unitName;
+    @Column(name = "name")
+    private String name;
 
-    @Column(name = "unit_code", unique = true)
-    private String unitCode;
+    @Column(name = "code", unique = true)
+    private String code;
 
     @ManyToOne
     @JoinColumn(name = "parent_id")

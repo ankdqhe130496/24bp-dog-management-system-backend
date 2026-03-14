@@ -30,4 +30,8 @@ public interface UserService {
     void changeStatus(Long userId, boolean enabled);
 
     void assignRole(Long userId, Long roleId);
+
+    boolean isUserExisted(Long id);
+
+    void updateUserStatus(Long id, boolean enabled);
 }

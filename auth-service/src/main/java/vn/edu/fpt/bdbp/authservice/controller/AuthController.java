@@ -91,6 +91,11 @@ public class AuthController {
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        RoleEntity role = roleService.findById(request.getRoleId()).orElse(null);
+        if(role == null){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,Constants.MESSAGE_ROLE_NOT_EXISTED));
+        }
+        user.setRole(role);
         user.setEnabled(true);
 
         userRepository.save(user);

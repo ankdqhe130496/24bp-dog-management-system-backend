@@ -24,7 +24,8 @@ public class UserMapper {
         dto.setId(user.getId());
         dto.setUsername(user.getUsername());
         dto.setEnabled(user.isEnabled());
-
+        dto.setFullName(user.getFullName());
+        dto.setPhone(user.getPhone());
         RoleEntity role = user.getRole();
         if (role != null) {
 
