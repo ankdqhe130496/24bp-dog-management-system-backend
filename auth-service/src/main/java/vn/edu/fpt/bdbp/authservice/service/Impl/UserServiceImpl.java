@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.client.UnitClient;
 import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
+import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
@@ -64,13 +65,13 @@ public class UserServiceImpl implements UserService {
      * @return
      */
     @Override
-    public UserDTO updateUser(Long id, UserDTO dto) {
+    public UserDTO updateUser(Long id, UpdateUserRequest dto) {
         UserEntity user = getUserOrThrow(id);
 
         user.setFullName(dto.getFullName());
         user.setPhone(dto.getPhone());
-        user.setUnitId(dto.getUnit().getId());
-        RoleEntity role = roleRepository.findById(dto.getRole().getId()).orElse(null);
+        user.setUnitId(dto.getUnitId());
+        RoleEntity role = roleRepository.findById(dto.getRoleId()).orElse(null);
         user.setRole(role);
         UserEntity saved = userRepository.save(user);
         return UserMapper.toDTO(saved);
