@@ -15,9 +15,6 @@ public class UserDTO {
     private String fullName;
     private String phone;
     private boolean enabled;
-
-    @JsonIgnore
-    private RoleDTO role;
-    
+    private RoleDTOIgnorePermisson role;
     private UnitDTO unit;
 }

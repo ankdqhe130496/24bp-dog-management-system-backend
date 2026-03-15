@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.authservice.util;
 
 import vn.edu.fpt.bdbp.authservice.dto.PermissionDTO;
 import vn.edu.fpt.bdbp.authservice.dto.RoleDTO;
+import vn.edu.fpt.bdbp.authservice.dto.RoleDTOIgnorePermisson;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
@@ -29,20 +30,9 @@ public class UserMapper {
         RoleEntity role = user.getRole();
         if (role != null) {
 
-            RoleDTO roleDTO = new RoleDTO();
+            RoleDTOIgnorePermisson roleDTO = new RoleDTOIgnorePermisson();
             roleDTO.setId(role.getId());
             roleDTO.setName(role.getName());
-
-            roleDTO.setPermissions(
-                    role.getPermissions().stream().map(p -> {
-                        PermissionDTO pd = new PermissionDTO();
-                        pd.setId(p.getId());
-                        pd.setName(p.getName());
-                        pd.setCategory(p.getCategory());
-                        pd.setAction(p.getAction());
-                        return pd;
-                    }).collect(Collectors.toSet())
-            );
 
             dto.setRole(roleDTO);
         }

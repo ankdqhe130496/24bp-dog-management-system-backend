@@ -1,12 +1,11 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
-import feign.FeignException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.AssignRoleRequest;
-import vn.edu.fpt.bdbp.authservice.dto.UpdateUserStatusRequest;
+import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
@@ -14,8 +13,6 @@ import vn.edu.fpt.bdbp.authservice.util.Constants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
-import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
-import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 
 import java.util.List;
 
@@ -68,7 +65,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> updateUser(
             @PathVariable Long id,
-            @RequestBody UserDTO request
+            @RequestBody UpdateUserRequest request
     ) {
 
         if (!userService.isUserExisted(id)) {
@@ -76,7 +73,7 @@ public class UserController {
                     .body(ApiResponse.success(Constants.MESSAGE_USER_NOT_EXISTED));
         }
 
-        if (request.getRole() != null && !roleService.isRoleExised(request.getRole().getId())) {
+        if (request.getRoleId() != null && !roleService.isRoleExised(request.getRoleId())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.success(Constants.MESSAGE_ROLE_NOT_EXISTED));
         }
@@ -92,7 +89,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> updateUserStatus(
             @PathVariable Long id,
-            @RequestBody UpdateUserStatusRequest request
+            @RequestBody UpdateUserRequest request
     ) {
 
         if (!userService.isUserExisted(id)) {
