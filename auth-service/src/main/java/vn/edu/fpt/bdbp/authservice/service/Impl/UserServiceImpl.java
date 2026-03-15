@@ -37,18 +37,15 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
-
     /**
      *
-     * @param page
-     * @param size
      * @return
      */
     @Override
-    public Page<UserDTO> getAllUsers(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
-        Page<UserEntity> userEntities = userRepository.findAll(pageable);
-        return userEntities.map(user -> {
+    public List<UserDTO> getAllUsers() {
+        List<UserEntity> userEntities = userRepository.findAll();
+        List<UserDTO> userDatas = new ArrayList<>();
+        for (UserEntity user : userEntities) {
             UserDTO userDTO = UserMapper.toDTO(user);
             if (user.getUnitId() != null) {
                 UnitDTO unit = unitClient
@@ -56,8 +53,9 @@ public class UserServiceImpl implements UserService {
                         .data();
                 userDTO.setUnit(unit);
             }
-            return userDTO;
-        });
+            userDatas.add(userDTO);
+        }
+        return userDatas;
     }
 
 

@@ -19,7 +19,7 @@ import java.util.List;
 @Service
 public interface UserService {
 
-    Page<UserDTO> getAllUsers(int page, int size);
+    List<UserDTO> getAllUsers();
 
     UserDTO updateUser(Long id, UpdateUserRequest dto);
 
