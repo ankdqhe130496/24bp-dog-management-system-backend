@@ -2,6 +2,10 @@ package vn.edu.fpt.bdbp.authservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,27 +37,27 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
+
     /**
      *
+     * @param page
+     * @param size
      * @return
      */
     @Override
-    public List<UserDTO> getAllUsers() {
-        List<UserEntity> userEntities = userRepository.findAll();
-        List<UserDTO> userDatas = new ArrayList<>();
-        for (UserEntity user : userEntities) {
+    public Page<UserDTO> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<UserEntity> userEntities = userRepository.findAll(pageable);
+        return userEntities.map(user -> {
             UserDTO userDTO = UserMapper.toDTO(user);
             if (user.getUnitId() != null) {
-
                 UnitDTO unit = unitClient
                         .getUnitById(user.getUnitId())
                         .data();
-
                 userDTO.setUnit(unit);
             }
-            userDatas.add(userDTO);
-        }
-        return userDatas;
+            return userDTO;
+        });
     }
 
 
@@ -175,5 +179,15 @@ public class UserServiceImpl implements UserService {
         user.setEnabled(enabled);
 
         userRepository.save(user);
+    }
+
+    @Override
+    public void save(UserEntity user) {
+        userRepository.save(user);
+    }
+
+    @Override
+    public boolean isExistedByUsername(String username) {
+        return userRepository.existsByUsername(username);
     }
 }
