@@ -19,16 +19,13 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.edu.fpt.bdbp.authservice.dto.AuthResponse;
 import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
+import vn.edu.fpt.bdbp.authservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
-import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
-import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
-import vn.edu.fpt.bdbp.authservice.service.RoleService;
+import vn.edu.fpt.bdbp.authservice.service.*;
 import vn.edu.fpt.bdbp.authservice.util.Constants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.authservice.service.JwtService;
-import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
 
@@ -46,10 +43,11 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final UserRepository userRepository;
+    private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final RedisTokenService redisTokenService;
     private final RoleService roleService;
+    private final UserHistoryService userHistoryService;
 
     /**
      *
@@ -70,7 +68,15 @@ public class AuthController {
         log.info("login :" + authentication.getName());
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String token = jwtService.generateToken(userDetails);
+        UserHistoryLogRequest logRequest = new UserHistoryLogRequest();
 
+        logRequest.setUsername(request.getUsername());
+        logRequest.setAction("LOGIN");
+        logRequest.setDescription("Đăng nhập");
+        logRequest.setStatus(true);
+        logRequest.setMessage("Đăng nhập thành công");
+
+        userHistoryService.log(logRequest);
         return ResponseEntity.ok(ApiResponse.success(new AuthResponse(token)));
     }
 
@@ -84,16 +90,21 @@ public class AuthController {
     @PreAuthorize("hasAuthority('USER_CREATE')")
     public ResponseEntity<ApiResponse<String>> register(@RequestBody RegisterRequest request) {
 
-        if (userRepository.existsByUsername(request.getUsername())) {
+        if (userService.isExistedByUsername(request.getUsername())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,Constants.USERNAME_EXISTED));
         }
         log.info("{}id", request.getRoleId());
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        RoleEntity role = roleService.findById(request.getRoleId()).orElse(null);
+        if(role == null){
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,Constants.MESSAGE_ROLE_NOT_EXISTED));
+        }
+        user.setRole(role);
         user.setEnabled(true);
 
-        userRepository.save(user);
+        userService.save(user);
         return ResponseEntity.ok(ApiResponse.success("Success"));
     }
 

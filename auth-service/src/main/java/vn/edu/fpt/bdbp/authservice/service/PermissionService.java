@@ -2,7 +2,9 @@ package vn.edu.fpt.bdbp.authservice.service;
 
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -14,4 +16,5 @@ import java.util.Set;
 @Service
 public interface PermissionService {
     Set<PermissionEntity> findByIds(Set<Long> ids);
+    List<PermissionEntity> getAllPermissions();
 }

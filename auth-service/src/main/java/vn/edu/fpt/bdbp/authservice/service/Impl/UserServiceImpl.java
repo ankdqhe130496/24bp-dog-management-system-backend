@@ -2,12 +2,17 @@ package vn.edu.fpt.bdbp.authservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.client.UnitClient;
 import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
+import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
@@ -32,27 +37,27 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
+
     /**
      *
+     * @param page
+     * @param size
      * @return
      */
     @Override
-    public List<UserDTO> getAllUsers() {
-        List<UserEntity> userEntities = userRepository.findAll();
-        List<UserDTO> userDatas = new ArrayList<>();
-        for (UserEntity user : userEntities) {
+    public Page<UserDTO> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<UserEntity> userEntities = userRepository.findAll(pageable);
+        return userEntities.map(user -> {
             UserDTO userDTO = UserMapper.toDTO(user);
             if (user.getUnitId() != null) {
-
                 UnitDTO unit = unitClient
                         .getUnitById(user.getUnitId())
                         .data();
-
                 userDTO.setUnit(unit);
             }
-            userDatas.add(userDTO);
-        }
-        return userDatas;
+            return userDTO;
+        });
     }
 
 
@@ -64,11 +69,14 @@ public class UserServiceImpl implements UserService {
      * @return
      */
     @Override
-    public UserDTO updateUser(Long id, UserDTO dto) {
+    public UserDTO updateUser(Long id, UpdateUserRequest dto) {
         UserEntity user = getUserOrThrow(id);
 
         user.setFullName(dto.getFullName());
         user.setPhone(dto.getPhone());
+        user.setUnitId(dto.getUnitId());
+        RoleEntity role = roleRepository.findById(dto.getRoleId()).orElse(null);
+        user.setRole(role);
         UserEntity saved = userRepository.save(user);
         return UserMapper.toDTO(saved);
     }
@@ -135,6 +143,11 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    @Override
+    public boolean isUserExisted(Long id) {
+        return userRepository.existsById(id);
+    }
+
 
     /**
      *
@@ -156,5 +169,25 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
+
+    public void updateUserStatus(Long id, boolean enabled) {
+
+        UserEntity user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setEnabled(enabled);
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public void save(UserEntity user) {
+        userRepository.save(user);
+    }
+
+    @Override
+    public boolean isExistedByUsername(String username) {
+        return userRepository.existsByUsername(username);
     }
 }

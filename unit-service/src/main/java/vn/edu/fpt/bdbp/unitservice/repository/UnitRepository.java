@@ -14,7 +14,7 @@ import java.util.Optional;
 @Repository
 public interface UnitRepository extends JpaRepository<Unit, Integer> {
 
-    Optional<Unit> findByUnitCode(String unitCode);
+    Optional<Unit> findByCode(String unitCode);
 
-    boolean existsByUnitCode(String unitCode);
+    boolean existsByCode(String unitCode);
 }

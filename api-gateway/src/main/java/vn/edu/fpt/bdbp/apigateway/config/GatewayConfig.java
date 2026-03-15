@@ -53,6 +53,14 @@ public class GatewayConfig {
                 .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/roles/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
+
+                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/permissions/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
+
+                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/user-histories/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
                 // END AUTH-SERVICE
 
 
