@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.authservice.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
@@ -35,4 +36,8 @@ public interface UserService {
     boolean isUserExisted(Long id);
 
     void updateUserStatus(Long id, boolean enabled);
+
+    void save(UserEntity user);
+
+    boolean isExistedByUsername(String username);
 }

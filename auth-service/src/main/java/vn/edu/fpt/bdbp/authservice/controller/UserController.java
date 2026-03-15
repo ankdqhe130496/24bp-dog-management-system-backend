@@ -1,5 +1,7 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -7,12 +9,14 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.AssignRoleRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
+import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.Constants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
 import java.util.List;
 
@@ -31,7 +35,7 @@ public class UserController {
 
     private final UserService userService;
     private final RoleService roleService;
-
+    private final RedisTokenService redisTokenService;
     /**
      *
      * @return
@@ -88,6 +92,7 @@ public class UserController {
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> updateUserStatus(
+            HttpServletRequest httpRequest,
             @PathVariable Long id,
             @RequestBody UpdateUserRequest request
     ) {
@@ -98,7 +103,14 @@ public class UserController {
         }
 
         userService.updateUserStatus(id, request.isEnabled());
-
+        if(!request.isEnabled()){
+            String authHeader = httpRequest.getHeader(CommonConstants.AUTHORIZATION_KEY);
+            if (authHeader == null || !authHeader.startsWith(CommonConstants.TOKEN_PREFIX)) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(ResponseCode.UNAUTHORIZED,CommonConstants.MESSAGE_TOKEN_INVALID));
+            }
+            String token = authHeader.substring(7);
+            redisTokenService.revokeToken(token);
+        }
         return ResponseEntity.ok(
                 ApiResponse.success(Constants.MESSAGE_UPDATE_USER_STATUS_SUCCESS)
         );
