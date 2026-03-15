@@ -16,17 +16,28 @@ public class MarkServiceImpl implements MarkService {
 
     @Override
     public Mark create(Mark mark) {
+        mark.setIsActive(true);
         return repository.save(mark);
     }
 
     @Override
-    public List<Mark> getAll() {
-        return repository.findAll();
+    public List<Mark> getAll(String keyword) {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return repository.findAllByIsActiveTrue();
+        }
+
+        try {
+            Integer scoreItemId = Integer.parseInt(keyword);
+            return repository.findByScoreItemIdAndIsActiveTrue(scoreItemId);
+        } catch (NumberFormatException e) {
+            return repository.findByNoteContainingAndIsActiveTrue(keyword);
+        }
     }
 
     @Override
     public Mark getById(Integer id) {
         return repository.findById(id)
+                .filter(Mark::getIsActive)
                 .orElseThrow(() -> new RuntimeException("Khong tim thay diem voi ID: " + id));
     }
 
@@ -41,6 +52,8 @@ public class MarkServiceImpl implements MarkService {
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        Mark mark = getById(id);
+        mark.setIsActive(false);
+        repository.save(mark);
     }
 }

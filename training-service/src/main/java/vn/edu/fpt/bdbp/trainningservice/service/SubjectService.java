@@ -7,9 +7,9 @@ import org.springframework.data.domain.Pageable;
 
 public interface SubjectService {
     Subject create(Subject subject);
-    List<Subject> getAll();
+    List<Subject> getAll(String keyword);
     Subject getById(Integer id);
     Subject update(Integer id, Subject subject);
     void delete(Integer id);
-    Page<Subject> search(String keyword, Pageable pageable);
+
 }

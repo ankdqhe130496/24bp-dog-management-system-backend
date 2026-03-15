@@ -14,22 +14,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MajorServiceImpl implements MajorService {
 
-    private final MajorRepository repository;
+    private final MajorRepository majorRepository;
 
     @Override
     public Major create(Major major) {
-        return repository.save(major);
+        return majorRepository.save(major);
     }
 
     @Override
-    public List<Major> getAll() {
-        return repository.findAll();
-    }
+    public List<Major> getAll(String keyword) {
 
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            return majorRepository.findByMajorNameContainingAndIsActiveTrueOrMajorCodeContainingAndIsActiveTrue(keyword ,keyword);
+        }
+
+        return majorRepository.findAllByIsActiveTrue();
+    }
     @Override
     public Major getById(Integer id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Khong tim thay chuyen nganh ID: " + id));
+        return majorRepository.findById(id)
+                .filter(Major::getIsActive)
+                .orElseThrow(() -> new RuntimeException("Major not found or inactive"));
     }
 
     @Override
@@ -38,20 +43,14 @@ public class MajorServiceImpl implements MajorService {
         existing.setMajorCode(major.getMajorCode());
         existing.setMajorName(major.getMajorName());
         existing.setDescription(major.getDescription());
-        return repository.save(existing);
+        return majorRepository.save(existing);
     }
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
-    }
-
-    @Override
-    public Page<Major> search(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return repository.findAll(pageable);
-        }
-        return repository.findByMajorCodeContainingIgnoreCaseOrMajorNameContainingIgnoreCase(
-                keyword, keyword, pageable);
+        Major major = majorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Major not found"));
+        major.setIsActive(false);
+        majorRepository.save(major);
     }
 }

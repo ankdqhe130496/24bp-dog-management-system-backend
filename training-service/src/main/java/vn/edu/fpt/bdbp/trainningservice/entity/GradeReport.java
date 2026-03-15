@@ -25,4 +25,7 @@ public class GradeReport {
 
     @Column(name = "final_score")
     private Double finalScore;
+
+    @Column(name = "is_active")
+    private Boolean isActive = true;
 }

@@ -22,4 +22,7 @@ public class MarkType {
 
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "is_active")
+    private Boolean isActive = true;
 }

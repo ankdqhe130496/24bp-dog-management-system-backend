@@ -16,22 +16,37 @@ public class MarkItemServiceImpl implements MarkItemService {
 
     @Override
     public MarkItem create(MarkItem markItem) {
+        markItem.setIsActive(true);
         return repository.save(markItem);
     }
 
     @Override
     public List<MarkItem> createBulk(List<MarkItem> markItems) {
+        markItems.forEach(item -> item.setIsActive(true));
         return repository.saveAll(markItems);
     }
 
     @Override
-    public List<MarkItem> getAll() {
-        return repository.findAll();
+    public List<MarkItem> getAll(String keyword, Integer gradeReportId) {
+        if (gradeReportId != null) {
+            return repository.findByGradeReportIdAndIsActiveTrue(gradeReportId);
+        }
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            try {
+                Integer id = Integer.parseInt(keyword);
+                return repository.findByGradeReportIdAndIsActiveTrue(id);
+            } catch (NumberFormatException e) {
+                return List.of();
+            }
+        }
+        return repository.findAllByIsActiveTrue();
     }
 
     @Override
     public MarkItem getById(Integer id) {
         return repository.findById(id)
+                .filter(MarkItem::getIsActive)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy MarkItem với ID: " + id));
     }
 
@@ -46,11 +61,10 @@ public class MarkItemServiceImpl implements MarkItemService {
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        MarkItem existing = getById(id);
+        existing.setIsActive(false);
+        repository.save(existing);
     }
 
-    @Override
-    public List<MarkItem> getByGradeReport(Integer gradeReportId) {
-        return repository.findByGradeReportId(gradeReportId);
-    }
+
 }

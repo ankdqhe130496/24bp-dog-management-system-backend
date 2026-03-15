@@ -23,4 +23,7 @@ public class Mark {
 
     @Column(name = "note", columnDefinition = "TEXT")
     private String note;
+
+    @Column(name = "is_active")
+    private Boolean isActive = true;
 }

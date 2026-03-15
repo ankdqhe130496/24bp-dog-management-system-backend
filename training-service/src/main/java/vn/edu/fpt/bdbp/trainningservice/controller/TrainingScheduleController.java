@@ -25,13 +25,27 @@ public class TrainingScheduleController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('TRAINING_SCHEDULE_VIEW')")
-    public ResponseEntity<ApiResponse<List<TrainingSchedule>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(service.getAll()));
+    public ResponseEntity<ApiResponse<List<TrainingSchedule>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(service.getAll(keyword)));
     }
 
-    @PutMapping("/{id}/status")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('TRAINING_SCHEDULE_VIEW')")
+    public ResponseEntity<ApiResponse<TrainingSchedule>> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(service.getById(id)));
+    }
+
+
+    @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('TRAINING_SCHEDULE_UPDATE')")
-    public ResponseEntity<ApiResponse<TrainingSchedule>> updateStatus(@PathVariable Long id, @RequestParam String status) {
-        return ResponseEntity.ok(ApiResponse.success(service.updateStatus(id, status)));
+    public ResponseEntity<ApiResponse<TrainingSchedule>> update(@PathVariable Long id, @RequestBody TrainingSchedule schedule) {
+        return ResponseEntity.ok(ApiResponse.success(service.update(id, schedule)));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('TRAINING_SCHEDULE_DELETE')")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 }

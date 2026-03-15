@@ -26,21 +26,14 @@ public class GradeReportController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('GRADE_REPORT_VIEW')")
-    public ResponseEntity<ApiResponse<List<GradeReport>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(gradeReportService.getAll()));
+    public ResponseEntity<ApiResponse<List<GradeReport>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(gradeReportService.getAll(keyword)));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('GRADE_REPORT_VIEW')")
     public ResponseEntity<ApiResponse<GradeReport>> getById(@PathVariable Integer id) {
         return ResponseEntity.ok(ApiResponse.success(gradeReportService.getById(id)));
-    }
-
-    // API kích hoạt tính điểm tổng kết
-    @PostMapping("/{id}/calculate")
-    @PreAuthorize("hasAuthority('GRADE_REPORT_UPDATE')")
-    public ResponseEntity<ApiResponse<GradeReport>> calculate(@PathVariable Integer id) {
-        return ResponseEntity.ok(ApiResponse.success(gradeReportService.calculateFinalScore(id)));
     }
 
     @DeleteMapping("/{id}")

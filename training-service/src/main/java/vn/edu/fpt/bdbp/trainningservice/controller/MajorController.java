@@ -29,8 +29,8 @@ public class MajorController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('MAJOR_VIEW')")
-    public ResponseEntity<ApiResponse<List<Major>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(majorService.getAll()));
+    public ResponseEntity<ApiResponse<List<Major>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(majorService.getAll(keyword)));
     }
 
     @GetMapping("/{id}")
@@ -50,16 +50,5 @@ public class MajorController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Integer id) {
         majorService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null));
-    }
-
-    @GetMapping("/search")
-    @PreAuthorize("hasAuthority('MAJOR_VIEW')")
-    public ResponseEntity<ApiResponse<Page<Major>>> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(ApiResponse.success(majorService.search(keyword, pageable)));
     }
 }

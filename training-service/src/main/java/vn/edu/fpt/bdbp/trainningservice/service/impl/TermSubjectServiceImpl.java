@@ -2,83 +2,64 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import vn.edu.fpt.bdbp.trainningservice.dto.TermSubjectDTO;
 import vn.edu.fpt.bdbp.trainningservice.entity.TermSubject;
 import vn.edu.fpt.bdbp.trainningservice.repository.TermSubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.TermSubjectService;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+public class TermSubjectServiceImpl implements TermSubjectService {
 
-public class TermSubjectServiceImpl implements  TermSubjectService{
     private final TermSubjectRepository repository;
 
     @Override
-    public List<TermSubjectDTO> getAll() {
-        return repository.findAll().stream()
-                .map(entity -> TermSubjectDTO.builder()
-                        .id(entity.getId())
-                        .subjectId(entity.getSubjectId())
-                        .termCode(entity.getTermCode())
-                        .weight(entity.getWeight())
-                        .build())
-                .collect(Collectors.toList());
+    public List<TermSubject> getAll(String keyword, Integer termCode) {
+        if (termCode != null) {
+            return repository.findByTermCodeAndIsActiveTrue(termCode);
+        }
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            try {
+                Integer id = Integer.parseInt(keyword);
+                return repository.findBySubjectIdAndIsActiveTrue(id);
+            } catch (NumberFormatException e) {
+                return List.of();
+            }
+        }
+
+        return repository.findAllByIsActiveTrue();
     }
 
     @Override
-    public TermSubjectDTO create(TermSubjectDTO dto) {
-        TermSubject entity = new TermSubject();
-        entity.setSubjectId(dto.getSubjectId());
-        entity.setTermCode(dto.getTermCode());
-        entity.setWeight(dto.getWeight());
-
-        TermSubject saved = repository.save(entity);
-        dto.setId(saved.getId());
-        return dto;
+    public TermSubject create(TermSubject entity) {
+        entity.setIsActive(true);
+        return repository.save(entity);
     }
 
     @Override
-    public TermSubjectDTO update(Integer id, TermSubjectDTO dto) {
-        TermSubject entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy môn học trong khóa này"));
+    public TermSubject update(Integer id, TermSubject request) {
+        TermSubject existing = getById(id);
+        existing.setSubjectId(request.getSubjectId());
+        existing.setTermCode(request.getTermCode());
+        existing.setWeight(request.getWeight());
 
-        entity.setSubjectId(dto.getSubjectId());
-        entity.setTermCode(dto.getTermCode());
-        entity.setWeight(dto.getWeight());
-
-        repository.save(entity);
-        dto.setId(id);
-        return dto;
+        return repository.save(existing);
     }
 
     @Override
-    public TermSubjectDTO getById(Integer id) {
-        TermSubject entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy dữ liệu"));
-        return TermSubjectDTO.builder()
-                .id(entity.getId())
-                .subjectId(entity.getSubjectId())
-                .termCode(entity.getTermCode())
-                .weight(entity.getWeight())
-                .build();
-    }
-    @Override
-    public List<TermSubjectDTO> getByTermCode(Integer termCode) {
-        return repository.findByTermCode(termCode).stream()
-                .map(entity -> TermSubjectDTO.builder()
-                        .id(entity.getId())
-                        .subjectId(entity.getSubjectId())
-                        .termCode(entity.getTermCode())
-                        .weight(entity.getWeight())
-                        .build())
-                .collect(Collectors.toList());
+    public TermSubject getById(Integer id) {
+        return repository.findById(id)
+                .filter(TermSubject::getIsActive)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy môn học trong kỳ hoặc đã bị xóa"));
     }
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        TermSubject entity = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy dữ liệu để xóa"));
+        entity.setIsActive(false);
+        repository.save(entity);
     }
 }

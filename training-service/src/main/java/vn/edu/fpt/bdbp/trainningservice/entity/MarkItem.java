@@ -25,4 +25,7 @@ public class MarkItem {
 
     @Column(name = "weight")
     private Integer weight;
+
+    @Column(name = "is_active")
+    private Boolean isActive = true;
 }

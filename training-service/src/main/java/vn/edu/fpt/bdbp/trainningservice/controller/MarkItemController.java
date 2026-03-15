@@ -32,8 +32,10 @@ public class MarkItemController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('MARK_ITEM_VIEW')")
-    public ResponseEntity<ApiResponse<List<MarkItem>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(markItemService.getAll()));
+    public ResponseEntity<ApiResponse<List<MarkItem>>> getAll(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer gradeReportId) {
+        return ResponseEntity.ok(ApiResponse.success(markItemService.getAll(keyword, gradeReportId)));
     }
 
     @GetMapping("/{id}")

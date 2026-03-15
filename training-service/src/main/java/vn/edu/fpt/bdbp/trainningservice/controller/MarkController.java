@@ -26,8 +26,8 @@ public class MarkController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('MARK_VIEW')")
-    public ResponseEntity<ApiResponse<List<Mark>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(markService.getAll()));
+    public ResponseEntity<ApiResponse<List<Mark>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(markService.getAll(keyword)));
     }
 
     @GetMapping("/{id}")

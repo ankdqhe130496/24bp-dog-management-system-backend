@@ -17,26 +17,44 @@ public class TrainingScheduleServiceImpl implements TrainingScheduleService {
     @Override
     public TrainingSchedule create(TrainingSchedule schedule) {
         schedule.setIsActive(true);
-        schedule.setStatus("UPCOMING");
+        if (schedule.getStatus() == null) {
+            schedule.setStatus("UPCOMING");
+        }
         return repository.save(schedule);
+    }
+
+    @Override
+    public List<TrainingSchedule> getAll(String keyword) {
+
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            return repository.findByScheduleNameContainingAndIsActiveTrueOrLocationContainingAndIsActiveTrue(keyword, keyword);
+        }
+        return repository.findAllByIsActiveTrue();
     }
 
     @Override
     public TrainingSchedule getById(Long id) {
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Không thấy lịch thi!"));
+        return repository.findById(id)
+                .filter(TrainingSchedule::getIsActive)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch huấn luyện hoặc đã bị xóa!"));
     }
 
     @Override
     @Transactional
-    public TrainingSchedule updateStatus(Long id, String status) {
-        TrainingSchedule schedule = getById(id);
-        schedule.setStatus(status);
-        return repository.save(schedule);
+    public TrainingSchedule update(Long id, TrainingSchedule scheduleRequest) {
+        TrainingSchedule existing = getById(id);
+
+        existing.setScheduleName(scheduleRequest.getScheduleName());
+        existing.setExamDate(scheduleRequest.getExamDate());
+        existing.setLocation(scheduleRequest.getLocation());
+
+
+        if (scheduleRequest.getStatus() != null) {
+            existing.setStatus(scheduleRequest.getStatus());
+        }
+
+        return repository.save(existing);
     }
-
-    @Override
-    public List<TrainingSchedule> getAll() { return repository.findAll(); }
-
     @Override
     public void delete(Long id) {
         TrainingSchedule schedule = getById(id);
@@ -45,16 +63,7 @@ public class TrainingScheduleServiceImpl implements TrainingScheduleService {
     }
 
     @Override
-    public TrainingSchedule update(Long id, TrainingSchedule schedule) {
-        TrainingSchedule existing = getById(id);
-        existing.setScheduleName(schedule.getScheduleName());
-        existing.setExamDate(schedule.getExamDate());
-        existing.setLocation(schedule.getLocation());
-        return repository.save(existing);
-    }
-
-    @Override
     public List<TrainingSchedule> getByTermSubject(Long termSubjectId) {
-        return repository.findByTermSubjectId(termSubjectId);
+        return repository.findByTermSubjectIdAndIsActiveTrue(termSubjectId);
     }
 }

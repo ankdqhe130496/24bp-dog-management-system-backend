@@ -5,11 +5,8 @@ import java.util.List;
 
 public interface GradeReportService {
     GradeReport create(GradeReport gradeReport);
-    List<GradeReport> getAll();
+    List<GradeReport> getAll(String keyword);
     GradeReport getById(Integer id);
     GradeReport update(Integer id, GradeReport gradeReport);
     void delete(Integer id);
-
-
-    GradeReport calculateFinalScore(Integer gradeReportId);
 }

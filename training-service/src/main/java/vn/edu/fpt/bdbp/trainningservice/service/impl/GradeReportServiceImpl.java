@@ -26,14 +26,25 @@ public class GradeReportServiceImpl implements GradeReportService {
     }
 
     @Override
-    public List<GradeReport> getAll() {
-        return repository.findAll();
+    public List<GradeReport> getAll(String keyword) {
+        List<GradeReport> reports;
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            reports = repository.findByDogCodeContainingAndIsActiveTrue(keyword);
+        } else {
+            reports = repository.findAllByIsActiveTrue();
+        }
+        reports.forEach(this::calculateInternal);
+        return reports;
     }
 
     @Override
     public GradeReport getById(Integer id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Khong tim thay bang diem voi ID: " + id));
+        GradeReport report = repository.findById(id)
+                .filter(GradeReport::getIsActive)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy bảng điểm!"));
+
+        calculateInternal(report);
+        return report;
     }
 
     @Override
@@ -45,38 +56,31 @@ public class GradeReportServiceImpl implements GradeReportService {
         return repository.save(existing);
     }
 
-    @Override
-    public void delete(Integer id) {
-        repository.deleteById(id);
-    }
-
-    @Override
-    public GradeReport calculateFinalScore(Integer gradeReportId) {
-        GradeReport report = getById(gradeReportId);
-
-        // 1. Lấy tất cả trọng số (MarkItem) của bảng điểm này
-        List<MarkItem> items = markItemRepository.findByGradeReportId(gradeReportId);
+    private void calculateInternal(GradeReport report) {
+        List<MarkItem> items = markItemRepository.findByGradeReportIdAndIsActiveTrue(report.getId());
 
         double weightedSum = 0.0;
         int totalWeight = 0;
 
         for (MarkItem item : items) {
-            // 2. Tìm con điểm (Mark) tương ứng với đầu điểm này
-            List<Mark> marks = markRepository.findByScoreItemId(item.getId());
+            List<Mark> marks = markRepository.findByScoreItemIdAndIsActiveTrue(item.getId());
+
             if (!marks.isEmpty()) {
-                // Lấy con điểm đầu tiên (giả định 1 đầu điểm chỉ có 1 con điểm thực tế)
                 weightedSum += marks.get(0).getScore() * item.getWeight();
                 totalWeight += item.getWeight();
             }
         }
 
-        // 3. Tính trung bình (chia cho 100 hoặc tổng weight thực tế)
         if (totalWeight > 0) {
-            report.setFinalScore(weightedSum / totalWeight);
-        } else {
-            report.setFinalScore(0.0);
+            double finalScore = weightedSum / totalWeight;
+            report.setFinalScore(Math.round(finalScore * 100.0) / 100.0);
+            repository.save(report);
         }
-
-        return repository.save(report);
+    }
+    @Override
+    public void delete(Integer id) {
+        GradeReport report = getById(id);
+        report.setIsActive(false);
+        repository.save(report);
     }
 }
