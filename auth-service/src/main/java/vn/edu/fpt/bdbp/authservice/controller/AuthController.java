@@ -36,7 +36,7 @@ import vn.edu.fpt.bdbp.common.util.ResponseCode;
  * UPDATE DATE: 11/03/2026
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/auth")
+@RequestMapping(CommonConstants.API_AUTH)
 @RequiredArgsConstructor
 @Slf4j
 public class AuthController {

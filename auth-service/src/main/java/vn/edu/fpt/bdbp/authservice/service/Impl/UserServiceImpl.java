@@ -43,10 +43,10 @@ public class UserServiceImpl implements UserService {
      * @return
      */
     @Override
-    public List<UserDTO> getAllUsers() {
-        List<UserEntity> userEntities = userRepository.findAll();
-        List<UserDTO> userDatas = new ArrayList<>();
-        for (UserEntity user : userEntities) {
+    public Page<UserDTO> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<UserEntity> userEntities = userRepository.findAll(pageable);
+        return userEntities.map(user -> {
             UserDTO userDTO = UserMapper.toDTO(user);
             if (user.getUnitId() != null) {
                 UnitDTO unit = unitClient
@@ -54,9 +54,8 @@ public class UserServiceImpl implements UserService {
                         .data();
                 userDTO.setUnit(unit);
             }
-            userDatas.add(userDTO);
-        }
-        return userDatas;
+            return userDTO;
+        });
     }
 
 

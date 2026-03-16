@@ -14,6 +14,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 import vn.edu.fpt.bdbp.apigateway.service.JwtService;
 import vn.edu.fpt.bdbp.apigateway.service.RedisTokenService;
+import vn.edu.fpt.bdbp.apigateway.util.MessageConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
 import java.util.List;
@@ -23,7 +24,7 @@ import java.util.List;
  * CREATE BY: AnKDQ
  * CREATE DATE: 25/01/2026
  * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
+ * UPDATE DATE: 16/03/2026
  *
  *
  * GatewayFilter
@@ -58,20 +59,20 @@ public class GateWayFilter implements GatewayFilter {
         if (routerValidator.isSecured.test(request)) {
 
             if (this.isAuthMissing(request)){
-                log.info("Authorization header is missing in request");
-                return this.onError(exchange, "Authorization header is missing in request", HttpStatus.UNAUTHORIZED);
+                log.info(MessageConstants.HEADER_MISSING);
+                return this.onError(exchange, MessageConstants.HEADER_MISSING, HttpStatus.UNAUTHORIZED);
             }
 
 
             final String token = this.getAuthHeader(request).substring(7);
             log.info("token :" + token );
             if (jwtService.isInvalid(token)){
-                log.info("Authorization header is invalid");
-                return this.onError(exchange, "Authorization header is invalid", HttpStatus.UNAUTHORIZED);
+                log.info(MessageConstants.TOKEN_INVALID);
+                return this.onError(exchange, MessageConstants.TOKEN_INVALID, HttpStatus.UNAUTHORIZED);
             }
             if (redisTokenService.isTokenRevoked(token)) {
-                log.info("Token in Redis is invalid");
-                return this.onError(exchange, "Authorization header is invalid", HttpStatus.UNAUTHORIZED);
+                log.info(MessageConstants.REDIS_TOKEN_INVALID);
+                return this.onError(exchange, MessageConstants.REDIS_TOKEN_INVALID, HttpStatus.UNAUTHORIZED);
             }
 
             exchange = populateRequestWithHeaders(exchange, token);

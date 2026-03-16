@@ -126,7 +126,7 @@ public class DogServiceImpl implements DogService {
         Dog saved = dogRepository.save(dog);
 
         /**
-         * Lưu lịch sử sau khi update dog
+         *  Lưu lịch sử sau khi update dog
          **/
         saveDogHistory(saved, status, "Cập nhật trạng thái chó");
 

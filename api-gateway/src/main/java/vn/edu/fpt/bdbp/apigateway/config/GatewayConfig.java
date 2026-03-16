@@ -36,31 +36,21 @@ public class GatewayConfig {
      */
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
-        log.info("RouteLocator");
+        log.info(RouterValidator.class.getName());
         return builder.routes()
-                .route("unit-service", r -> r.path(CommonConstants.API_PREFIX + "/units/**")
+                .route("unit-service", r -> r.path(CommonConstants.API_UNIT + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://unit-service"))
+
                 // AUTH-SERVICE : AnKDQ
-                .route("auth-service", r -> r.path(CommonConstants.API_PREFIX + "/auth/**")
+                .route("auth-service", r -> r.path(CommonConstants.API_AUTH + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
 
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/users/**")
+                .route("user-service", r -> r.path(CommonConstants.API_USER + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
 
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/roles/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://auth-service"))
-
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/permissions/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://auth-service"))
-
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/user-histories/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://auth-service"))
                 // END AUTH-SERVICE
 
 
@@ -95,7 +85,19 @@ public class GatewayConfig {
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/training-schedules/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
-                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/majors/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-items/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/marks/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/grade-reports/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))
                 .build();
