@@ -97,7 +97,7 @@ public class GatewayConfig {
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/grade-reports/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
-                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")
+                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))
                 .build();
