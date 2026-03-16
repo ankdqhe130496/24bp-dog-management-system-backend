@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.AssignRoleRequest;
+import vn.edu.fpt.bdbp.authservice.dto.DashboardResponse;
 import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
@@ -44,6 +45,16 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_VIEW')")
     public ResponseEntity<ApiResponse<List<UserDTO>>> getAllUsers() {
         return ResponseEntity.ok(ApiResponse.success(userService.getAllUsers()));
+    }
+
+    /**
+     *
+     * @return
+     */
+    @GetMapping("/stats")
+    @PreAuthorize("hasAuthority('USER_VIEW')")
+    public ApiResponse<DashboardResponse> getDashboardStats() {
+        return ApiResponse.success(userService.getDashboard());
     }
 
     /**

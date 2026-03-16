@@ -11,6 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.client.UnitClient;
+import vn.edu.fpt.bdbp.authservice.dto.DashboardResponse;
 import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
 import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
@@ -187,5 +188,23 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean isExistedByUsername(String username) {
         return userRepository.existsByUsername(username);
+    }
+
+    public DashboardResponse getDashboard() {
+
+        long totalUsers = userRepository.countUsers(null, null);
+        long activeUsers = userRepository.countUsers(true, null);
+        long inactiveUsers = userRepository.countUsers(false, null);
+        long adminUsers = userRepository.countUsers(null, "ADMIN");
+
+        long totalRoles = roleRepository.countRoles(null);
+
+        return DashboardResponse.builder()
+                .totalUsers(totalUsers)
+                .activeUsers(activeUsers)
+                .inactiveUsers(inactiveUsers)
+                .adminUsers(adminUsers)
+                .totalRoles(totalRoles)
+                .build();
     }
 }

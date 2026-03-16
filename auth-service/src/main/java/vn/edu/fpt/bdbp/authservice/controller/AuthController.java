@@ -103,7 +103,7 @@ public class AuthController {
         }
         user.setRole(role);
         user.setEnabled(true);
-
+        user.setUnitId(request.getUnitId());
         userService.save(user);
         return ResponseEntity.ok(ApiResponse.success("Success"));
     }

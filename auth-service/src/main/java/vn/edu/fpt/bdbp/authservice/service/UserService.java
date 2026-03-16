@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.authservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.authservice.dto.DashboardResponse;
 import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
@@ -40,4 +41,6 @@ public interface UserService {
     void save(UserEntity user);
 
     boolean isExistedByUsername(String username);
+
+    DashboardResponse getDashboard();
 }
