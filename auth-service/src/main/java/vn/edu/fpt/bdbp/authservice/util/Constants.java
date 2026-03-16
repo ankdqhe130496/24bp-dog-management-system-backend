@@ -17,4 +17,7 @@ public class Constants {
 
     //USER
     public final static String MESSAGE_ASSIGN_ROLE_SUCCESS = "Assign role successfully";
+    public final static String MESSAGE_USER_NOT_EXISTED = "Username is not existed";
+    public final static String MESSAGE_UPDATE_USER_SUCCESS = "Update user successfully";
+    public final static String MESSAGE_UPDATE_USER_STATUS_SUCCESS = "update status user successfully";
 }

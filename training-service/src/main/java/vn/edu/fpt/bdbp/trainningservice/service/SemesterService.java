@@ -7,8 +7,7 @@ import java.util.List;
 
 public interface SemesterService {
     Semester create(Semester semester);
-    List<Semester> getAll();
-    Page<Semester> search(String keyword, Pageable pageable);
+    List<Semester> getAll(String keyword);
     Semester getById(Integer id);
     Semester update(Integer id, Semester semester);
     void delete(Integer id);

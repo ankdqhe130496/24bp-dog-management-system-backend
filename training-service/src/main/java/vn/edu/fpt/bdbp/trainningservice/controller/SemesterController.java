@@ -23,19 +23,14 @@ public class SemesterController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('SEMESTER_VIEW')")
-    public ResponseEntity<ApiResponse<List<Semester>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(service.getAll()));
+    public ResponseEntity<ApiResponse<List<Semester>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(service.getAll(keyword)));
     }
 
-    @GetMapping("/search")
+    @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('SEMESTER_VIEW')")
-    public ResponseEntity<ApiResponse<Page<Semester>>> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(ApiResponse.success(service.search(keyword, pageable)));
+    public ResponseEntity<ApiResponse<Semester>> getById(@PathVariable Integer id) {
+        return ResponseEntity.ok(ApiResponse.success(service.getById(id)));
     }
 
     @PostMapping

@@ -5,7 +5,7 @@ import lombok.Data;
 @Data
 public class UnitDTO {
     private Long id;
-    private String unitName;
-    private String unitCode;
+    private String name;
+    private String code;
     private Long parent_id;
 }

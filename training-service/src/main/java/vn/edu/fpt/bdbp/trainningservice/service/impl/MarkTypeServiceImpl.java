@@ -17,20 +17,23 @@ public class MarkTypeServiceImpl implements MarkTypeService {
 
     @Override
     public MarkType create(MarkType markType) {
+        markType.setIsActive(true);
         return repository.save(markType);
     }
 
     @Override
-    public List<MarkType> getAll() {
-        return repository.findAll();
+    public List<MarkType> getAll(String keyword) {
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            return repository.findByNameContainingAndIsActiveTrue(keyword);
+        }
+        return repository.findAllByIsActiveTrue();
     }
 
     @Override
-    public Page<MarkType> search(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return repository.findAll(pageable);
-        }
-        return repository.findByNameContainingIgnoreCase(keyword, pageable);
+    public MarkType getById(Integer id) {
+        return repository.findById(id)
+                .filter(MarkType::getIsActive)
+                .orElseThrow(() -> new RuntimeException("MarkType not found or deleted"));
     }
 
     @Override
@@ -46,6 +49,9 @@ public class MarkTypeServiceImpl implements MarkTypeService {
 
     @Override
     public void delete(Integer id) {
-        repository.deleteById(id);
+        MarkType markType = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("MarkType not found"));
+        markType.setIsActive(false); // XÓA MỀM
+        repository.save(markType);
     }
 }

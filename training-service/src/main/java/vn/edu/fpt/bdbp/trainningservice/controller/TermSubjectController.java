@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.TermSubjectDTO;
+import vn.edu.fpt.bdbp.trainningservice.entity.TermSubject;
 import vn.edu.fpt.bdbp.trainningservice.service.TermSubjectService;
 
 import java.util.List;
@@ -19,32 +20,28 @@ public class TermSubjectController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('TERM_SUBJECT_CREATE')")
-    public ResponseEntity<ApiResponse<TermSubjectDTO>> create(@RequestBody TermSubjectDTO dto) {
-        return ResponseEntity.ok(ApiResponse.success(service.create(dto)));
+    public ResponseEntity<ApiResponse<TermSubject>> create(@RequestBody TermSubject termSubject) {
+        return ResponseEntity.ok(ApiResponse.success(service.create(termSubject)));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('TERM_SUBJECT_UPDATE')")
-    public ResponseEntity<ApiResponse<TermSubjectDTO>> update(@PathVariable Integer id, @RequestBody TermSubjectDTO dto) {
-        return ResponseEntity.ok(ApiResponse.success(service.update(id, dto)));
+    public ResponseEntity<ApiResponse<TermSubject>> update(@PathVariable Integer id, @RequestBody TermSubject termSubject) {
+        return ResponseEntity.ok(ApiResponse.success(service.update(id, termSubject)));
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('TERM_SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<List<TermSubjectDTO>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(service.getAll()));
+    public ResponseEntity<ApiResponse<List<TermSubject>>> getAll(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer termCode) {
+        return ResponseEntity.ok(ApiResponse.success(service.getAll(keyword, termCode)));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('TERM_SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<TermSubjectDTO>> getById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<TermSubject>> getById(@PathVariable Integer id) {
         return ResponseEntity.ok(ApiResponse.success(service.getById(id)));
-    }
-
-    @GetMapping("/term/{termCode}")
-    @PreAuthorize("hasAuthority('TERM_SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<List<TermSubjectDTO>>> getByTerm(@PathVariable Integer termCode) {
-        return ResponseEntity.ok(ApiResponse.success(service.getByTermCode(termCode)));
     }
 
     @DeleteMapping("/{id}")

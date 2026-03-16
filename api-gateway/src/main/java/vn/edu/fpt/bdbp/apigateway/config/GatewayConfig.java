@@ -53,6 +53,14 @@ public class GatewayConfig {
                 .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/roles/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
+
+                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/permissions/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
+
+                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/user-histories/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://auth-service"))
                 // END AUTH-SERVICE
 
 
@@ -85,6 +93,18 @@ public class GatewayConfig {
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/training-schedules/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/majors/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-items/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/marks/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
+                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/grade-reports/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
                 .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")

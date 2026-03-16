@@ -9,10 +9,9 @@ import java.util.List;
 
 public interface TrainingScheduleService {
     TrainingSchedule create(TrainingSchedule schedule);
-    List<TrainingSchedule> getAll();
+    List<TrainingSchedule> getAll(String keyword);
     TrainingSchedule getById(Long id);
     TrainingSchedule update(Long id, TrainingSchedule schedule);
     void delete(Long id);
     List<TrainingSchedule> getByTermSubject(Long termSubjectId);
-    TrainingSchedule updateStatus(Long id, String status);
 }
