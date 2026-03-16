@@ -2,12 +2,18 @@ package vn.edu.fpt.bdbp.authservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.client.UnitClient;
+import vn.edu.fpt.bdbp.authservice.dto.DashboardResponse;
 import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
+import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
@@ -43,11 +49,9 @@ public class UserServiceImpl implements UserService {
         for (UserEntity user : userEntities) {
             UserDTO userDTO = UserMapper.toDTO(user);
             if (user.getUnitId() != null) {
-
                 UnitDTO unit = unitClient
                         .getUnitById(user.getUnitId())
                         .data();
-
                 userDTO.setUnit(unit);
             }
             userDatas.add(userDTO);
@@ -64,11 +68,14 @@ public class UserServiceImpl implements UserService {
      * @return
      */
     @Override
-    public UserDTO updateUser(Long id, UserDTO dto) {
+    public UserDTO updateUser(Long id, UpdateUserRequest dto) {
         UserEntity user = getUserOrThrow(id);
 
         user.setFullName(dto.getFullName());
         user.setPhone(dto.getPhone());
+        user.setUnitId(dto.getUnitId());
+        RoleEntity role = roleRepository.findById(dto.getRoleId()).orElse(null);
+        user.setRole(role);
         UserEntity saved = userRepository.save(user);
         return UserMapper.toDTO(saved);
     }
@@ -135,6 +142,11 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
+    @Override
+    public boolean isUserExisted(Long id) {
+        return userRepository.existsById(id);
+    }
+
 
     /**
      *
@@ -156,5 +168,43 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
+
+    public void updateUserStatus(Long id, boolean enabled) {
+
+        UserEntity user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setEnabled(enabled);
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public void save(UserEntity user) {
+        userRepository.save(user);
+    }
+
+    @Override
+    public boolean isExistedByUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
+    public DashboardResponse getDashboard() {
+
+        long totalUsers = userRepository.countUsers(null, null);
+        long activeUsers = userRepository.countUsers(true, null);
+        long inactiveUsers = userRepository.countUsers(false, null);
+        long adminUsers = userRepository.countUsers(null, "ADMIN");
+
+        long totalRoles = roleRepository.countRoles(null);
+
+        return DashboardResponse.builder()
+                .totalUsers(totalUsers)
+                .activeUsers(activeUsers)
+                .inactiveUsers(inactiveUsers)
+                .adminUsers(adminUsers)
+                .totalRoles(totalRoles)
+                .build();
     }
 }

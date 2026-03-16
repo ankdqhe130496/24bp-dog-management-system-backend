@@ -14,6 +14,8 @@ public final class PermissionConstants {
     private PermissionConstants() {}
     private static long i=1;
     public static final List<PermissionDTO> ADMIN_PERMISSIONS = List.of(
+
+            new PermissionDTO(++i, "ADMIN_ACCESS", "ADMIN", "ACCESS",   "vào màn hình admin"),
             // USER
             new PermissionDTO(++i, "USER_VIEW", "USER", "VIEW",   "Tạo người dùng"),
             new PermissionDTO(++i, "USER_CREATE", "USER", "CREATE",   "Cập nhật người dùng"),

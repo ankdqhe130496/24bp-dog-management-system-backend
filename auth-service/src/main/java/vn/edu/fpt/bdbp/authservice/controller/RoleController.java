@@ -26,7 +26,7 @@ public class RoleController {
     private final PermissionService permissionService;
 
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_CREATE')")
+    @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleEntity>> createRole(@RequestBody RoleRequest request) {
 
         RoleEntity role = roleService.createRole(request);
@@ -35,14 +35,14 @@ public class RoleController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ROLE_VIEW')")
+    @PreAuthorize("hasAuthority('ROLE_VIEW')")
     public ResponseEntity<ApiResponse<List<RoleEntity>>> getAllRoles() {
 
         return ResponseEntity.ok(ApiResponse.success(roleService.getAllRoles()));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
+    @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleEntity>> updateRole(
             @PathVariable Long id,
             @RequestBody RoleRequest request
@@ -54,7 +54,7 @@ public class RoleController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
+    @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<String>> deleteRole(@PathVariable Long id) {
 
         roleService.deleteRole(id);
@@ -63,7 +63,7 @@ public class RoleController {
     }
 
     @PutMapping("/{id}/permissions")
-    @PreAuthorize("hasAuthority('ROLE_UPDATE')")
+    @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleEntity>> assignPermissions(
             @PathVariable Long id,
             @RequestBody RoleRequest request
@@ -73,9 +73,6 @@ public class RoleController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,"Role is not exist"));
         }
         Set<PermissionEntity> permissions = permissionService.findByIds(request.getPermissionIds());
-        if(permissions.size() == 0){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,"List Permission is empty"));
-        }
         role.setPermissions(permissions);
         roleService.save(role);
 
