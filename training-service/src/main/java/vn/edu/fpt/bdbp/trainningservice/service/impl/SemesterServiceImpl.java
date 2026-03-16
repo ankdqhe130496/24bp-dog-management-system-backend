@@ -23,22 +23,24 @@ public class SemesterServiceImpl implements SemesterService {
         return repository.save(semester);
     }
 
-    @Override
-    public List<Semester> getAll() {
-        return repository.findAll();
-    }
 
     @Override
-    public Page<Semester> search(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return repository.findAll(pageable);
+    public List<Semester> getAll(String keyword) {
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            try {
+                return repository.findByTermCodeAndIsActiveTrue(Integer.parseInt(keyword));
+            } catch (Exception e) {
+                return List.of();
+            }
         }
-        return repository.findByTermCodeContainingIgnoreCase(keyword, pageable);
+        return repository.findAllByIsActiveTrue();
     }
+
 
     @Override
     public Semester getById(Integer id) {
         return repository.findById(id)
+                .filter(Semester::getIsActive)
                 .orElseThrow(() -> new RuntimeException("Semester not found with ID: " + id));
     }
 

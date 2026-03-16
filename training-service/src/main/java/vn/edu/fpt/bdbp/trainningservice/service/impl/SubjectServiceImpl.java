@@ -15,25 +15,30 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubjectServiceImpl implements SubjectService {
 
-    private final SubjectRepository repository;
+    private final SubjectRepository subjectRepository;
+
+    @Override
+    public Subject getById(Integer id) {
+        return subjectRepository.findById(id)
+                .filter(Subject::getIsActive)
+                .orElseThrow(() -> new RuntimeException("Subject not found or has been deleted"));
+    }
 
     @Override
     public Subject create(Subject subject) {
         if (subject.getIsActive() == null) {
             subject.setIsActive(true);
         }
-        return repository.save(subject);
+        return subjectRepository.save(subject);
     }
 
     @Override
-    public List<Subject> getAll() {
-        return repository.findAll();
-    }
+    public List<Subject> getAll(String keyword) {
+        if (keyword != null && !keyword.isEmpty()) {
 
-    @Override
-    public Subject getById(Integer id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy môn học với ID: " + id));
+            return subjectRepository.findBySubjectNameContainingAndIsActiveTrue(keyword);
+        }
+        return subjectRepository.findAllByIsActiveTrue();
     }
 
     @Override
@@ -48,21 +53,14 @@ public class SubjectServiceImpl implements SubjectService {
         if (subject.getIsActive() != null) {
             existingSubject.setIsActive(subject.getIsActive());
         }
-        return repository.save(existingSubject);
+        return subjectRepository.save(existingSubject);
     }
 
     @Override
     public void delete(Integer id) {
         Subject existingSubject = getById(id);
         existingSubject.setIsActive(false);
-        repository.save(existingSubject);
+        subjectRepository.save(existingSubject);
     }
-    @Override
-    public Page<Subject> search(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return repository.findAll(pageable);
-        }
-        return repository.findBySubjectCodeContainingIgnoreCaseOrSubjectNameContainingIgnoreCase(
-                keyword, keyword, pageable);
-    }
+
 }

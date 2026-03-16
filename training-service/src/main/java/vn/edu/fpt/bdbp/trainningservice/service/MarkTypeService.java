@@ -7,8 +7,8 @@ import java.util.List;
 
 public interface MarkTypeService {
     MarkType create(MarkType markType);
-    List<MarkType> getAll();
-    Page<MarkType> search(String keyword, Pageable pageable);
+    List<MarkType> getAll(String keyword);
+    MarkType getById(Integer id);
     MarkType update(Integer id, MarkType markType);
     void delete(Integer id);
 }

@@ -29,8 +29,8 @@ public class SubjectController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<List<Subject>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll()));
+    public ResponseEntity<ApiResponse<List<Subject>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll(keyword)));
     }
 
     @GetMapping("/{id}")
@@ -53,15 +53,5 @@ public class SubjectController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Integer id) {
         subjectService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null));
-    }
-    @GetMapping("/search")
-    @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<Page<Subject>>> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(ApiResponse.success(subjectService.search(keyword, pageable)));
     }
 }

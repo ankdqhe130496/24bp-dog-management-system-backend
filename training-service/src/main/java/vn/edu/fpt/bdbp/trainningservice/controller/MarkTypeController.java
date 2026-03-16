@@ -23,14 +23,20 @@ public class MarkTypeController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('MARK_TYPE_VIEW')")
-    public ResponseEntity<ApiResponse<List<MarkType>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(service.getAll()));
+    public ResponseEntity<ApiResponse<List<MarkType>>> getAll(@RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(ApiResponse.success(service.getAll(keyword)));
     }
 
     @PostMapping
     @PreAuthorize("hasAuthority('MARK_TYPE_CREATE')")
     public ResponseEntity<ApiResponse<MarkType>> create(@RequestBody MarkType markType) {
         return ResponseEntity.ok(ApiResponse.success(service.create(markType)));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('MARK_TYPE_VIEW')")
+    public ResponseEntity<ApiResponse<MarkType>> getById(@PathVariable Integer id) {
+        return ResponseEntity.ok(ApiResponse.success(service.getById(id)));
     }
 
     @PutMapping("/{id}")
