@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogWeightCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogWeightResponseDto;
@@ -16,7 +17,7 @@ import java.util.List;
  * API cân nặng chó: thêm lần cân, xem lịch sử cân theo dogCode (thống nhất với Photo).
  */
 @RestController
-@RequestMapping("/dogs/{dogCode}/weights")
+@RequestMapping(CommonConstants.API_PREFIX + "/dogs/{dogCode}/weights")
 @RequiredArgsConstructor
 public class DogWeightController {
     private final DogWeightService dogWeightService;
