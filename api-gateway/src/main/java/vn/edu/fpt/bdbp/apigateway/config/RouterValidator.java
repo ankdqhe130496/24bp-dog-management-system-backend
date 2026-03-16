@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 public class RouterValidator {
 
     public static final List<String> openApiEndpoints = List.of(
-            CommonConstants.API_PREFIX + "/auth/login"
+            CommonConstants.API_AUTH + "/login"
     );
 
     public Predicate<ServerHttpRequest> isSecured =

@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/permissions")
+@RequestMapping(CommonConstants.API_USER_PERMISSION)
 @RequiredArgsConstructor
 public class PermissionController {
 

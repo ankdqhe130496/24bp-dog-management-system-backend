@@ -11,7 +11,7 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/user-histories")
+@RequestMapping(CommonConstants.API_USER_HISTORY)
 @RequiredArgsConstructor
 public class UserHistoryController {
 

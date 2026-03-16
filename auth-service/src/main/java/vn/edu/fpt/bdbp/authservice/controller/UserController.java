@@ -30,7 +30,7 @@ import java.util.List;
  *
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/users")
+@RequestMapping(CommonConstants.API_USER)
 @RequiredArgsConstructor
 public class UserController {
 
@@ -43,8 +43,14 @@ public class UserController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority('USER_VIEW')")
-    public ResponseEntity<ApiResponse<List<UserDTO>>> getAllUsers() {
-        return ResponseEntity.ok(ApiResponse.success(userService.getAllUsers()));
+    public ResponseEntity<ApiResponse<Page<UserDTO>>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(userService.getAllUsers(page, size))
+        );
     }
 
     /**
@@ -63,7 +69,7 @@ public class UserController {
      * @param request
      * @return
      */
-    @PutMapping("/{id}/role")
+    @PutMapping("/{id}/assign")
     @PreAuthorize("hasAuthority('USER_VIEW')")
     public ResponseEntity<ApiResponse<String>> assignRole(
             @PathVariable Long id,

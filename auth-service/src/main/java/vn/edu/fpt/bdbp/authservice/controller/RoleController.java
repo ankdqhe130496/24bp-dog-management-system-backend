@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Set;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/roles")
+@RequestMapping(CommonConstants.API_USER_ROLE)
 @RequiredArgsConstructor
 public class RoleController {
 
