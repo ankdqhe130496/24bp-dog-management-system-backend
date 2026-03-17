@@ -15,6 +15,5 @@ import java.util.Set;
  */
 @Service
 public interface PermissionService {
-    Set<PermissionEntity> findByIds(Set<Long> ids);
     List<PermissionEntity> getAllPermissions();
 }

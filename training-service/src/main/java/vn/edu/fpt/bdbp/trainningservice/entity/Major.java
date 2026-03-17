@@ -3,6 +3,13 @@ package vn.edu.fpt.bdbp.trainningservice.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+
+/**
+ * CREATE BY: Hoclhhe176114
+ * CREATE DATE:06/02/2026
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -12,17 +19,7 @@ import lombok.*;
 public class Major {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
-    @Column(name = "major_code", unique = true)
-    private String majorCode;
-
-    @Column(name = "major_name")
-    private String majorName;
-
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
-
-    @Column(name = "is_active")
-    private Boolean isActive = true;
+    private String name;
 }

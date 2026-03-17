@@ -1,10 +1,13 @@
 package vn.edu.fpt.bdbp.authservice.util;
 
 public class MessageConstants {
-
+    public final static String INTERNAL_ERROR = "Internal Server Error";
     //AUTH
     public final static String USERNAME_EXISTED = "Tên đăng nhập đã tồn tại";
     public final static String LOGOUT_SUCCESS = "Đăng xuất thành công";
+    public final static String LOGIN_SUCCESS = "Đăng nhập thành công";
+    public final static String LOGOUT_FAIL = "Đăng xuất thành công";
+    public final static String LOGIN_FAIL = "Đăng nhập thành công";
 
     //ROLE
     public final static String ROLE_NOT_EXISTED = "Chức vự không tồn tại";
@@ -26,4 +29,6 @@ public class MessageConstants {
 
     //PERMISSION
     public final static String VIEW_PERMISSION_LIST_SUCCESS = "Xem danh sách quyền thành công";
+
+
 }

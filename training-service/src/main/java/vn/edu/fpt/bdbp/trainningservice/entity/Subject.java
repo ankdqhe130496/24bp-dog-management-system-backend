@@ -6,6 +6,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * CREATE BY: Hoclhhe176114
+ * CREATE DATE:06/02/2026
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,26 +21,9 @@ import lombok.Setter;
 public class Subject {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
-    @Column(name = "subject_code", unique = true)
-    private String subjectCode;
+    private String name;
 
-    @Column(name = "subject_name")
-    private String subjectName;
-
-    @Column(name = "is_required")
-    private Boolean isRequired;
-
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
-
-    @Column(name = "is_active")
-    private Boolean isActive;
-
-    @Column(name = "major_code")
-    private String majorCode;
-
-    @Column(name = "major_name")
-    private String majorName;
+    private boolean isCommon;
 }

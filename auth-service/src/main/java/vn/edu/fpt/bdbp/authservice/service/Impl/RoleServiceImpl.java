@@ -9,6 +9,8 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.repository.PermissionRepository;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
+import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 
 import java.util.HashSet;
 import java.util.List;
@@ -30,48 +32,60 @@ public class RoleServiceImpl implements RoleService {
     private final PermissionRepository permissionRepository;
 
     @Override
-    public boolean isRoleExised(Long id) {
-        return roleRepository.existsById(id);
-    }
-
-    @Override
     public RoleEntity createRole(RoleRequest request) {
-
         RoleEntity role = new RoleEntity();
         role.setName(request.getName());
-
-        return roleRepository.save(role);
-    }
-
-    @Override
-    public Optional<RoleEntity> findById(Long id) {
-        return roleRepository.findById(id);
+        if (request.getPermissionIds() != null && !request.getPermissionIds().isEmpty()) {
+            Set<PermissionEntity> permissions =
+                    new HashSet<>(permissionRepository.findAllById(request.getPermissionIds()));
+            role.setPermissions(permissions);
+        }
+        roleRepository.save(role);
+        return role;
     }
 
     @Override
     public List<RoleEntity> getAllRoles() {
-        return roleRepository.findAll();
-    }
+        List<RoleEntity> roles = roleRepository.findAll();
 
-    @Override
-    public RoleEntity save(RoleEntity role) {
-        return roleRepository.save(role);
+        return roles;
     }
 
     @Override
     public RoleEntity updateRole(Long id, RoleRequest request) {
 
-        RoleEntity role = roleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Role not found"));
-
+        RoleEntity role = getRoleOrThrow(id);
         role.setName(request.getName());
+        if (request.getPermissionIds() != null) {
+            Set<PermissionEntity> permissions =
+                    new HashSet<>(permissionRepository.findAllById(request.getPermissionIds()));
+            role.setPermissions(permissions);
+        }
+        roleRepository.save(role);
 
-        return roleRepository.save(role);
+        return role;
     }
 
     @Override
     public void deleteRole(Long id) {
-        roleRepository.deleteById(id);
+        RoleEntity role = getRoleOrThrow(id);
+        roleRepository.delete(role);
+
     }
 
+    @Override
+    public RoleEntity assignPermissions(Long id, Set<Long> permissionIds) {
+        RoleEntity role = getRoleOrThrow(id);
+        Set<PermissionEntity> permissions =
+                new HashSet<>(permissionRepository.findAllById(permissionIds));
+        role.setPermissions(permissions);
+        roleRepository.save(role);
+
+        return role;
+    }
+
+    private RoleEntity getRoleOrThrow(Long id) {
+        return roleRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException(MessageConstants.ROLE_NOT_EXISTED));
+    }
 }

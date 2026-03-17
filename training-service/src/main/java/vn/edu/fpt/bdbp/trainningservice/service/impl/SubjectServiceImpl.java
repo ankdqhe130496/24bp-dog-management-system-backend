@@ -2,9 +2,10 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import vn.edu.fpt.bdbp.trainningservice.dto.SubjectDTO;
+import vn.edu.fpt.bdbp.common.exception.NotFoundException;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
@@ -15,52 +16,36 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SubjectServiceImpl implements SubjectService {
 
-    private final SubjectRepository subjectRepository;
+    private final SubjectRepository repository;
 
     @Override
-    public Subject getById(Integer id) {
-        return subjectRepository.findById(id)
-                .filter(Subject::getIsActive)
-                .orElseThrow(() -> new RuntimeException("Subject not found or has been deleted"));
+    public Subject create(String name, boolean isCommon) {
+        Subject s = new Subject();
+        s.setName(name);
+        s.setCommon(isCommon);
+        return repository.save(s);
     }
 
     @Override
-    public Subject create(Subject subject) {
-        if (subject.getIsActive() == null) {
-            subject.setIsActive(true);
-        }
-        return subjectRepository.save(subject);
+    public Subject update(Long id, String name, boolean isCommon) {
+        Subject s = getOrThrow(id);
+        s.setName(name);
+        s.setCommon(isCommon);
+        return repository.save(s);
     }
 
     @Override
-    public List<Subject> getAll(String keyword) {
-        if (keyword != null && !keyword.isEmpty()) {
-
-            return subjectRepository.findBySubjectNameContainingAndIsActiveTrue(keyword);
-        }
-        return subjectRepository.findAllByIsActiveTrue();
+    public void delete(Long id) {
+        repository.delete(getOrThrow(id));
     }
 
     @Override
-    public Subject update(Integer id, Subject subject) {
-        Subject existingSubject = getById(id);
-        existingSubject.setSubjectName(subject.getSubjectName());
-        existingSubject.setSubjectCode(subject.getSubjectCode());
-        existingSubject.setDescription(subject.getDescription());
-        existingSubject.setMajorCode(subject.getMajorCode());
-        existingSubject.setMajorName(subject.getMajorName());
-        existingSubject.setIsRequired(subject.getIsRequired());
-        if (subject.getIsActive() != null) {
-            existingSubject.setIsActive(subject.getIsActive());
-        }
-        return subjectRepository.save(existingSubject);
+    public List<Subject> getAll() {
+        return repository.findAll();
     }
 
-    @Override
-    public void delete(Integer id) {
-        Subject existingSubject = getById(id);
-        existingSubject.setIsActive(false);
-        subjectRepository.save(existingSubject);
+    private Subject getOrThrow(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Subject không tồn tại"));
     }
-
 }
