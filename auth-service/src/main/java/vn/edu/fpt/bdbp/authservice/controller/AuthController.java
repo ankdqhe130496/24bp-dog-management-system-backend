@@ -117,7 +117,7 @@ public class AuthController {
         String authHeader = request.getHeader(CommonConstants.AUTHORIZATION_KEY);
         String username = request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         if (authHeader == null || !authHeader.startsWith(CommonConstants.TOKEN_PREFIX)) {
-            userHistoryService.log(username != null ? username : "Không xác định", "LOGOUT", "Đăng xuất", true, CommonConstants.MESSAGE_TOKEN_INVALID);
+            userHistoryService.log(username != null ? username : "Không xác định", "LOGOUT", "Đăng xuất", false, CommonConstants.MESSAGE_TOKEN_INVALID);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(ResponseCode.UNAUTHORIZED,CommonConstants.MESSAGE_TOKEN_INVALID));
         }
         String token = authHeader.substring(7);
