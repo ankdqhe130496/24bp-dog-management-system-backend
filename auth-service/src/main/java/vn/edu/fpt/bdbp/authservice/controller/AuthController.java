@@ -24,6 +24,7 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.service.*;
 import vn.edu.fpt.bdbp.authservice.util.Constants;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
@@ -70,13 +71,7 @@ public class AuthController {
         String token = jwtService.generateToken(userDetails);
         UserHistoryLogRequest logRequest = new UserHistoryLogRequest();
 
-        logRequest.setUsername(request.getUsername());
-        logRequest.setAction("LOGIN");
-        logRequest.setDescription("Đăng nhập");
-        logRequest.setStatus(true);
-        logRequest.setMessage("Đăng nhập thành công");
-
-        userHistoryService.log(logRequest);
+        userHistoryService.log(request.getUsername(), "LOGIN", "Đăng nhập", true, "Đăng nhập thành công");
         return ResponseEntity.ok(ApiResponse.success(new AuthResponse(token)));
     }
 
@@ -91,7 +86,8 @@ public class AuthController {
     public ResponseEntity<ApiResponse<String>> register(@RequestBody RegisterRequest request) {
 
         if (userService.isExistedByUsername(request.getUsername())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,Constants.USERNAME_EXISTED));
+            userHistoryService.log(request.getUsername(), "USER_CREATE", "Đăng kí", false, MessageConstants.USERNAME_EXISTED);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,MessageConstants.USERNAME_EXISTED));
         }
         log.info("{}id", request.getRoleId());
         UserEntity user = new UserEntity();
@@ -99,13 +95,15 @@ public class AuthController {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         RoleEntity role = roleService.findById(request.getRoleId()).orElse(null);
         if(role == null){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR,Constants.MESSAGE_ROLE_NOT_EXISTED));
+            userHistoryService.log(request.getUsername(), "USER_CREATE", "Đăng kí", false, MessageConstants.ROLE_NOT_EXISTED);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.ERROR, MessageConstants.ROLE_NOT_EXISTED));
         }
         user.setRole(role);
         user.setEnabled(true);
         user.setUnitId(request.getUnitId());
         userService.save(user);
-        return ResponseEntity.ok(ApiResponse.success("Success"));
+        userHistoryService.log(request.getUsername(), "USER_CREATE", "Đăng kí", true, MessageConstants.REGISTER_SUCCESS);
+        return ResponseEntity.ok(ApiResponse.success(MessageConstants.REGISTER_SUCCESS));
     }
 
     /**
@@ -117,11 +115,14 @@ public class AuthController {
     public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request) {
 
         String authHeader = request.getHeader(CommonConstants.AUTHORIZATION_KEY);
+        String username = request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         if (authHeader == null || !authHeader.startsWith(CommonConstants.TOKEN_PREFIX)) {
+            userHistoryService.log(username != null ? username : "Không xác định", "LOGOUT", "Đăng xuất", true, CommonConstants.MESSAGE_TOKEN_INVALID);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(ResponseCode.UNAUTHORIZED,CommonConstants.MESSAGE_TOKEN_INVALID));
         }
         String token = authHeader.substring(7);
         redisTokenService.revokeToken(token);
-        return ResponseEntity.ok(ApiResponse.success(Constants.LOGOUT_SUCCESS));
+        userHistoryService.log(username , "LOGOUT", "Đăng xuất", true, MessageConstants.LOGOUT_SUCCESS);
+        return ResponseEntity.ok(ApiResponse.success(MessageConstants.LOGOUT_SUCCESS));
     }
 }

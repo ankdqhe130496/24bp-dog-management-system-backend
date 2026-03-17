@@ -14,6 +14,7 @@ import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.Constants;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
@@ -76,10 +77,10 @@ public class UserController {
             @RequestBody AssignRoleRequest request
     ) {
         if(!roleService.isRoleExised(request.getRoleId())){
-            ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.success(Constants.MESSAGE_ROLE_NOT_EXISTED));
+            ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.success(MessageConstants.ROLE_NOT_EXISTED));
         }
         userService.assignRole(id, request.getRoleId());
-        return ResponseEntity.ok(ApiResponse.success(Constants.MESSAGE_ASSIGN_ROLE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(MessageConstants.ASSIGN_ROLE_SUCCESS));
     }
 
     @PutMapping("/{id}")
@@ -91,18 +92,18 @@ public class UserController {
 
         if (!userService.isUserExisted(id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.success(Constants.MESSAGE_USER_NOT_EXISTED));
+                    .body(ApiResponse.success(MessageConstants.USER_NOT_EXISTED));
         }
 
         if (request.getRoleId() != null && !roleService.isRoleExised(request.getRoleId())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(ApiResponse.success(Constants.MESSAGE_ROLE_NOT_EXISTED));
+                    .body(ApiResponse.success(MessageConstants.ROLE_NOT_EXISTED));
         }
 
         userService.updateUser(id, request);
 
         return ResponseEntity.ok(
-                ApiResponse.success(Constants.MESSAGE_UPDATE_USER_SUCCESS)
+                ApiResponse.success(MessageConstants.UPDATE_USER_SUCCESS)
         );
     }
 
@@ -116,20 +117,12 @@ public class UserController {
 
         if (!userService.isUserExisted(id)) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.success(Constants.MESSAGE_USER_NOT_EXISTED));
+                    .body(ApiResponse.success(MessageConstants.USER_NOT_EXISTED));
         }
 
         userService.updateUserStatus(id, request.isEnabled());
-        if(!request.isEnabled()){
-            String authHeader = httpRequest.getHeader(CommonConstants.AUTHORIZATION_KEY);
-            if (authHeader == null || !authHeader.startsWith(CommonConstants.TOKEN_PREFIX)) {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(ResponseCode.UNAUTHORIZED,CommonConstants.MESSAGE_TOKEN_INVALID));
-            }
-            String token = authHeader.substring(7);
-            redisTokenService.revokeToken(token);
-        }
         return ResponseEntity.ok(
-                ApiResponse.success(Constants.MESSAGE_UPDATE_USER_STATUS_SUCCESS)
+                ApiResponse.success(MessageConstants.UPDATE_USER_STATUS_SUCCESS)
         );
     }
 }
