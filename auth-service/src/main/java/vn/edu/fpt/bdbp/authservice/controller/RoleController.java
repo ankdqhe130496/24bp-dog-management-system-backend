@@ -10,6 +10,7 @@ import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.service.PermissionService;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
+import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
@@ -24,13 +25,12 @@ public class RoleController {
 
     private final RoleService roleService;
     private final PermissionService permissionService;
+    private final UserHistoryService userHistoryService;
 
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleEntity>> createRole(@RequestBody RoleRequest request) {
-
         RoleEntity role = roleService.createRole(request);
-
         return ResponseEntity.ok(ApiResponse.success(role));
     }
 
