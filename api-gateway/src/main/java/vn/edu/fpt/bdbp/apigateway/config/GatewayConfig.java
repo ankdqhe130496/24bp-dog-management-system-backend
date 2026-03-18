@@ -53,6 +53,9 @@ public class GatewayConfig {
 
                 // END AUTH-SERVICE
 
+                .route("training-service", r -> r.path(CommonConstants.API_TRAINING + "/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
 
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
                         .filters(f -> f.filter(filter))
@@ -97,12 +100,14 @@ public class GatewayConfig {
                 .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/grade-reports/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
+
+                //START DOG-SERVICE
                 .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))
                 .build();
 
-
+                //END DOG-SERVICE
     }
     @PostConstruct
     public void init() {

@@ -5,7 +5,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.fpt.bdbp.authservice.dto.PermissionDTO;
+import vn.edu.fpt.bdbp.authservice.dto.PermissionResponse;
 import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
@@ -41,7 +41,7 @@ public class AuthServiceInitializer implements CommandLineRunner {
 
         // 1. Init permissions
         Set<PermissionEntity> adminPermissions = new HashSet<>();
-        for (PermissionDTO permissionDTO : PermissionConstants.ADMIN_PERMISSIONS) {
+        for (PermissionResponse permissionDTO : PermissionConstants.ADMIN_PERMISSIONS) {
             PermissionEntity permissionEntity = new PermissionEntity();
             permissionEntity.setName(permissionDTO.getName());
             permissionEntity.setCategory(permissionDTO.getCategory());

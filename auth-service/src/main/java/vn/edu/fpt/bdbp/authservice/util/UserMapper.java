@@ -1,13 +1,11 @@
 package vn.edu.fpt.bdbp.authservice.util;
 
-import vn.edu.fpt.bdbp.authservice.dto.PermissionDTO;
-import vn.edu.fpt.bdbp.authservice.dto.RoleDTO;
+import vn.edu.fpt.bdbp.authservice.dto.RoleResponse;
 import vn.edu.fpt.bdbp.authservice.dto.RoleDTOIgnorePermisson;
-import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
+import vn.edu.fpt.bdbp.authservice.dto.UserResponse;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 
-import java.util.stream.Collectors;
 /**
  * CREATE BY: AnKDQ
  * CREATE DATE: 25/01/2026
@@ -20,8 +18,8 @@ public class UserMapper {
      * @param user
      * @return
      */
-    public static UserDTO toDTO(UserEntity user) {
-        UserDTO dto = new UserDTO();
+    public static UserResponse toDTO(UserEntity user) {
+        UserResponse dto = new UserResponse();
         dto.setId(user.getId());
         dto.setUsername(user.getUsername());
         dto.setEnabled(user.isEnabled());
@@ -39,4 +37,5 @@ public class UserMapper {
 
         return dto;
     }
+
 }

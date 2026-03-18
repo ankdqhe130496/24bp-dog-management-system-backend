@@ -16,8 +16,8 @@ import vn.edu.fpt.bdbp.trainningservice.security.TrainingFilter;
 /**
  * CREATE BY: Hoclhhe176114
  * CREATE DATE:6/2/2026
- * UPDATE BY:
- * UPDATE DATE:
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
  */
 @Slf4j
 @Configuration

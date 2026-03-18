@@ -7,6 +7,7 @@ public enum ResponseCode {
         UNAUTHORIZED,
         USER_NOT_FOUND,
         INVALID_TOKEN,
-        FORBIDDEN
+        FORBIDDEN,
+        NOT_FOUND
 }
 

@@ -21,12 +21,8 @@ public class UserHistoryController {
     public ResponseEntity<ApiResponse<String>> log(
             @RequestBody UserHistoryLogRequest request
     ) {
-
         service.log(request);
-
-        return ResponseEntity.ok(
-                ApiResponse.success("Log success")
-        );
+        return ResponseEntity.ok(ApiResponse.success("Log success"));
     }
 
     @GetMapping
@@ -34,9 +30,6 @@ public class UserHistoryController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(service.getList(page, size))
-        );
+        return ResponseEntity.ok(ApiResponse.success(service.getList(page, size)));
     }
 }
