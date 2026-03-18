@@ -43,6 +43,19 @@ public class UserHistoryServiceImpl implements UserHistoryService {
     }
 
     @Override
+    public void log(String username, String action, String description, Boolean status, String message) {
+        UserHistoryLogRequest logRequest = new UserHistoryLogRequest();
+
+        logRequest.setUsername(username);
+        logRequest.setAction(action);
+        logRequest.setDescription(description);
+        logRequest.setStatus(status);
+        logRequest.setMessage(message);
+
+        log(logRequest);
+    }
+
+    @Override
     public Page<UserHistoryResponse> getList(int page, int size) {
 
         Pageable pageable = PageRequest.of(

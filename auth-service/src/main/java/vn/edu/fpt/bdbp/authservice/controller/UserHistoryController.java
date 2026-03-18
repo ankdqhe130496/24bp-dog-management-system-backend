@@ -11,7 +11,7 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/user-histories")
+@RequestMapping(CommonConstants.API_USER_HISTORY)
 @RequiredArgsConstructor
 public class UserHistoryController {
 
@@ -21,12 +21,8 @@ public class UserHistoryController {
     public ResponseEntity<ApiResponse<String>> log(
             @RequestBody UserHistoryLogRequest request
     ) {
-
         service.log(request);
-
-        return ResponseEntity.ok(
-                ApiResponse.success("Log success")
-        );
+        return ResponseEntity.ok(ApiResponse.success("Log success"));
     }
 
     @GetMapping
@@ -34,9 +30,6 @@ public class UserHistoryController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-
-        return ResponseEntity.ok(
-                ApiResponse.success(service.getList(page, size))
-        );
+        return ResponseEntity.ok(ApiResponse.success(service.getList(page, size)));
     }
 }

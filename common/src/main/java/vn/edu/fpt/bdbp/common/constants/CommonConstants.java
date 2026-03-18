@@ -23,6 +23,15 @@ public class CommonConstants {
     //API
     public final static String API_PREFIX = "/api/v1";
 
+    public final static String API_USER = API_PREFIX + "/users";
+    public final static String API_AUTH = API_PREFIX + "/auth";
+    public final static String API_USER_ROLE = API_USER + "/roles";
+    public final static String API_USER_PERMISSION = API_USER + "/permissions";
+    public final static String API_USER_HISTORY = API_USER + "/histories";
+
+    public final static String API_UNIT = API_PREFIX + "/units";
+    public final static String API_UNIT_HISTORY = API_UNIT + "/histories";
+
     //COMMON MESSAGE
     public final static String MESSAGE_TOKEN_INVALID = "Token invalid";
     public final static String MESSAGE_PERMISSIONS_DENIED = "Permission denied";
