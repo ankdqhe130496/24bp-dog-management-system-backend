@@ -12,7 +12,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.ScoreComponent;
 import vn.edu.fpt.bdbp.trainningservice.service.ScoreComponentService;
 
 @RestController
-@RequestMapping("/api/components")
+@RequestMapping(CommonConstants.API_TRAINING_COMPONENT)
 @RequiredArgsConstructor
 public class ScoreComponentController {
 

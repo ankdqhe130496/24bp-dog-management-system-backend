@@ -12,7 +12,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterService;
 
 @RestController
-@RequestMapping("/api/semesters")
+@RequestMapping(CommonConstants.API_TRAINING_SEMESTER)
 @RequiredArgsConstructor
 public class SemesterController {
 
