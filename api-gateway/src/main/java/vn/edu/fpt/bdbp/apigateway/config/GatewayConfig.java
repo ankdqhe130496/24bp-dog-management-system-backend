@@ -53,6 +53,9 @@ public class GatewayConfig {
 
                 // END AUTH-SERVICE
 
+                .route("training-service", r -> r.path(CommonConstants.API_TRAINING + "/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
 
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
                         .filters(f -> f.filter(filter))
