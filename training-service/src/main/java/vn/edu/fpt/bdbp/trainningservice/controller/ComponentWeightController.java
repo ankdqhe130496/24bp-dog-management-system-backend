@@ -12,6 +12,7 @@ import vn.edu.fpt.bdbp.trainningservice.dto.CreateComponentWeightRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.ComponentWeight;
 import vn.edu.fpt.bdbp.trainningservice.service.ComponentWeightService;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.Map;
@@ -22,7 +23,7 @@ import java.util.Map;
 public class ComponentWeightController {
 
     private final ComponentWeightService service;
-    private final UserHistoryClient historyClient;
+    private final HistoryLogService historyClient;
 
     @PostMapping
     public ResponseEntity<ApiResponse<?>> create(
@@ -37,9 +38,7 @@ public class ComponentWeightController {
                 req.getWeight()
         );
 
-        historyClient.log(new UserHistoryLogRequest(
-                username, "CREATE_WEIGHT", "Tạo trọng số", true, "SUCCESS"
-        ));
+        historyClient.log(username, "CREATE_WEIGHT", "Tạo trọng số", true, "SUCCESS");
 
         return ResponseEntity.ok(
                 ApiResponse.success(Mapper.toWeightResponse(w))

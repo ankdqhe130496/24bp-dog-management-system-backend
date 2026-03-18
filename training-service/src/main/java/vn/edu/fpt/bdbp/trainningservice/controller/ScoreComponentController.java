@@ -9,6 +9,7 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.ScoreComponent;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.ScoreComponentService;
 
 @RestController
@@ -17,7 +18,7 @@ import vn.edu.fpt.bdbp.trainningservice.service.ScoreComponentService;
 public class ScoreComponentController {
 
     private final ScoreComponentService service;
-    private final UserHistoryClient historyClient;
+    private final HistoryLogService historyClient;
 
     @PostMapping
     public ResponseEntity<ApiResponse<?>> create(@RequestBody ScoreComponent request,
@@ -25,9 +26,7 @@ public class ScoreComponentController {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         ScoreComponent c = service.create(request.getName());
-        historyClient.log(new UserHistoryLogRequest(
-                username, "CREATE_COMPONENT", "Tạo thành phần điểm", true, "SUCCESS"
-        ));
+        historyClient.log(username, "CREATE_COMPONENT", "Tạo thành phần điểm", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success(c));
     }
 

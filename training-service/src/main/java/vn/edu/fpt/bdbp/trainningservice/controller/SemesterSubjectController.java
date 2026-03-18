@@ -12,8 +12,10 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.CreateSemesterSubjectRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.SemesterSubjectBatchRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
@@ -25,27 +27,16 @@ import java.util.Map;
 public class SemesterSubjectController {
 
     private final SemesterSubjectService service;
-    private final UserHistoryClient historyClient;
+    private final HistoryLogService historyClient;
 
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> create(
-            @Valid @RequestBody CreateSemesterSubjectRequest req,
+    public ResponseEntity<ApiResponse<String>> create(
+            @Valid @RequestBody SemesterSubjectBatchRequest request,
             HttpServletRequest http) {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
-        SemesterSubject ss = service.create(
-                req.getSemesterId(),
-                req.getSubjectId(),
-                req.getMajorId()
-        );
-
-        historyClient.log(new UserHistoryLogRequest(
-                username, "CREATE_SEMESTER_SUBJECT", "Gán môn vào kỳ", true, "SUCCESS"
-        ));
-
-        return ResponseEntity.ok(
-                ApiResponse.success(Mapper.toSemesterSubjectResponse(ss))
-        );
+        service.addBatch(request);
+        historyClient.log(username, "CREATE_SEMESTER_SUBJECT", "Gán môn vào kỳ", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 }

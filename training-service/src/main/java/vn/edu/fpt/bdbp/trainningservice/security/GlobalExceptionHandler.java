@@ -54,9 +54,7 @@ public class GlobalExceptionHandler {
                                                           HttpServletRequest request) {
 
         String username = getUsername(request);
-
         log.error("Unhandled exception", ex);
-
         historyLogService.log(username, "SYSTEM_ERROR", request.getRequestURI(), false, ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

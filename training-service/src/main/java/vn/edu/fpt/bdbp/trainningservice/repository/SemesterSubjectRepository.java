@@ -7,4 +7,9 @@ import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
 
 @Repository
 public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject, Long> {
+    boolean existsBySemesterIdAndSubjectIdAndMajorId(
+            Long semesterId,
+            Long subjectId,
+            Long majorId
+    );
 }

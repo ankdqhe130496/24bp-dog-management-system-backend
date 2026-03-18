@@ -46,4 +46,7 @@ public class CommonConstants {
     public final static String MESSAGE_TOKEN_INVALID = "Token invalid";
     public final static String MESSAGE_PERMISSIONS_DENIED = "Permission denied";
     public final static String MESSAGE_DATA_WRONG = "Request data was wrong";
+
+    public final static String SECRET_KEY = "this_is_a_very_long_secret_key_at_least_32_bytes_long_ok";
+    public final static long EXPIRATION = 3600000;
 }

@@ -13,6 +13,8 @@ import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
+
 /**
  * CREATE BY: AnKDQHE130496
  * CREATE DATE:17/03/2026
@@ -25,7 +27,7 @@ import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 public class GradeController {
 
     private final GradeService gradeService;
-    private final UserHistoryClient userHistoryClient;
+    private final HistoryLogService userHistoryClient;
 
     @PostMapping
     public ResponseEntity<ApiResponse<String>> createGrade(
@@ -34,7 +36,7 @@ public class GradeController {
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         gradeService.createGrade(request.getDogCode(),request.getSemesterId());
-        userHistoryClient.log(new UserHistoryLogRequest(username, "CREATE_GRADE", "Tạo bảng điểm", true, "SUCCESS" ));
+        userHistoryClient.log(username, "CREATE_GRADE", "Tạo bảng điểm", true, "SUCCESS" );
         return ResponseEntity.ok(ApiResponse.success("Tạo bảng điểm thành công"));
     }
 
@@ -54,9 +56,7 @@ public class GradeController {
                 request.getValue()
         );
 
-        userHistoryClient.log(new UserHistoryLogRequest(
-                username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS"
-        ));
+        userHistoryClient.log(username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS");
 
         return ResponseEntity.ok(ApiResponse.success("Thêm điểm thành công"));
     }
@@ -72,9 +72,7 @@ public class GradeController {
 
         Double avg = gradeService.calculateAverage(gradeId, subjectId);
 
-        userHistoryClient.log(new UserHistoryLogRequest(
-                username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS"
-        ));
+        userHistoryClient.log(username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS");
 
         return ResponseEntity.ok(ApiResponse.success(avg));
     }

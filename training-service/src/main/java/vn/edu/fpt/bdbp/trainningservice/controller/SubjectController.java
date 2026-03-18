@@ -7,9 +7,14 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
+import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(CommonConstants.API_TRAINING_SUBJECT)
@@ -17,31 +22,31 @@ import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
 public class SubjectController {
 
     private final SubjectService subjectService;
-    private final UserHistoryClient historyClient;
+    private final HistoryLogService historyClient;
 
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> create(@RequestBody Subject request,
-                                                 HttpServletRequest http) {
+    public ResponseEntity<ApiResponse<SubjectResponse>> create(@RequestBody Subject request,
+                                                               HttpServletRequest http) {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         Subject s = subjectService.create(request.getName(), request.isCommon());
-        historyClient.log(new UserHistoryLogRequest(username, "CREATE_SUBJECT", "Tạo môn học", true, "SUCCESS"));
-        return ResponseEntity.ok(ApiResponse.success(s));
+        historyClient.log(username, "CREATE_SUBJECT", "Tạo môn học", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toSubjectResponse(s)));
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<?>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll()));
+    public ResponseEntity<ApiResponse<List<SubjectResponse>>> getAll() {
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll().stream().map(Mapper::toSubjectResponse).toList()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<?>> update(@PathVariable Long id,
+    public ResponseEntity<ApiResponse<SubjectResponse>> update(@PathVariable Long id,
                                                  @RequestBody Subject request,
                                                  HttpServletRequest http) {
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         Subject s = subjectService.update(id, request.getName(), request.isCommon());
-        historyClient.log(new UserHistoryLogRequest(username, "UPDATE_SUBJECT", "Cập nhật môn học", true, "SUCCESS"));
-        return ResponseEntity.ok(ApiResponse.success(s));
+        historyClient.log(username, "UPDATE_SUBJECT", "Cập nhật môn học", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toSubjectResponse(s)));
     }
 
     @DeleteMapping("/{id}")
@@ -49,7 +54,7 @@ public class SubjectController {
                                                  HttpServletRequest http) {
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         subjectService.delete(id);
-        historyClient.log(new UserHistoryLogRequest(username, "DELETE_SUBJECT", "Xóa môn học", true, "SUCCESS"));
+        historyClient.log(username, "DELETE_SUBJECT", "Xóa môn học", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success("Deleted"));
     }
 }
