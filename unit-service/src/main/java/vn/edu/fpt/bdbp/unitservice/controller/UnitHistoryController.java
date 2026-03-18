@@ -19,7 +19,7 @@ import java.util.List;
  * UPDATE DATE: 02/03/2026
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/unit-history")
+@RequestMapping(CommonConstants.API_UNIT_HISTORY)
 @RequiredArgsConstructor
 public class UnitHistoryController {
 

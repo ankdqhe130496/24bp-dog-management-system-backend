@@ -12,7 +12,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
 
 @RestController
-@RequestMapping("/api/subjects")
+@RequestMapping(CommonConstants.API_TRAINING_SUBJECT)
 @RequiredArgsConstructor
 public class SubjectController {
 
@@ -24,13 +24,8 @@ public class SubjectController {
                                                  HttpServletRequest http) {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
         Subject s = subjectService.create(request.getName(), request.isCommon());
-
-        historyClient.log(new UserHistoryLogRequest(
-                username, "CREATE_SUBJECT", "Tạo môn học", true, "SUCCESS"
-        ));
-
+        historyClient.log(new UserHistoryLogRequest(username, "CREATE_SUBJECT", "Tạo môn học", true, "SUCCESS"));
         return ResponseEntity.ok(ApiResponse.success(s));
     }
 
@@ -43,30 +38,18 @@ public class SubjectController {
     public ResponseEntity<ApiResponse<?>> update(@PathVariable Long id,
                                                  @RequestBody Subject request,
                                                  HttpServletRequest http) {
-
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
         Subject s = subjectService.update(id, request.getName(), request.isCommon());
-
-        historyClient.log(new UserHistoryLogRequest(
-                username, "UPDATE_SUBJECT", "Cập nhật môn học", true, "SUCCESS"
-        ));
-
+        historyClient.log(new UserHistoryLogRequest(username, "UPDATE_SUBJECT", "Cập nhật môn học", true, "SUCCESS"));
         return ResponseEntity.ok(ApiResponse.success(s));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<?>> delete(@PathVariable Long id,
                                                  HttpServletRequest http) {
-
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
         subjectService.delete(id);
-
-        historyClient.log(new UserHistoryLogRequest(
-                username, "DELETE_SUBJECT", "Xóa môn học", true, "SUCCESS"
-        ));
-
+        historyClient.log(new UserHistoryLogRequest(username, "DELETE_SUBJECT", "Xóa môn học", true, "SUCCESS"));
         return ResponseEntity.ok(ApiResponse.success("Deleted"));
     }
 }

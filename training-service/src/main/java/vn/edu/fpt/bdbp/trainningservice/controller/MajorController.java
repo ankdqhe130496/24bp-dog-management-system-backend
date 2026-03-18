@@ -12,7 +12,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Major;
 import vn.edu.fpt.bdbp.trainningservice.service.MajorService;
 
 @RestController
-@RequestMapping("/api/majors")
+@RequestMapping(CommonConstants.API_TRAINING_MAJOR)
 @RequiredArgsConstructor
 public class MajorController {
 
@@ -24,13 +24,10 @@ public class MajorController {
                                                  HttpServletRequest http) {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
         Major m = service.create(request.getName());
-
         historyClient.log(new UserHistoryLogRequest(
                 username, "CREATE_MAJOR", "Tạo chuyên ngành", true, "SUCCESS"
         ));
-
         return ResponseEntity.ok(ApiResponse.success(m));
     }
 

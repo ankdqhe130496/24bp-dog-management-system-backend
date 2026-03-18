@@ -20,7 +20,7 @@ import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/semester-subjects")
+@RequestMapping(CommonConstants.API_TRAINING_SEMESTER_SUBJECT)
 @RequiredArgsConstructor
 public class SemesterSubjectController {
 

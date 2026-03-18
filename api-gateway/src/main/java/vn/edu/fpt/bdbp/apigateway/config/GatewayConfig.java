@@ -53,6 +53,9 @@ public class GatewayConfig {
 
                 // END AUTH-SERVICE
 
+                .route("training-service", r -> r.path(CommonConstants.API_TRAINING + "/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
 
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
                         .filters(f -> f.filter(filter))
@@ -70,35 +73,7 @@ public class GatewayConfig {
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
 
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/subjects/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/term-subjects/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/semesters/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-types/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/training-schedules/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/majors/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-items/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/marks/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/grade-reports/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
 
-                //START DOG-SERVICE
                 .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))

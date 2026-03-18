@@ -17,7 +17,7 @@ import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/component-weights")
+@RequestMapping(CommonConstants.API_TRAINING_COMPONENT_WEIGHT)
 @RequiredArgsConstructor
 public class ComponentWeightController {
 
