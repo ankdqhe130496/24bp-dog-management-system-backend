@@ -11,7 +11,7 @@ import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogHistory;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
-import vn.edu.fpt.bdbp.dogservice.mapping.DogMapper;
+import vn.edu.fpt.bdbp.dogservice.mapper.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogHistoryRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;

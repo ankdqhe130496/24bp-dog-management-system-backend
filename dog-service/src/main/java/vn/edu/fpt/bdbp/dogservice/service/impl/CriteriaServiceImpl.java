@@ -3,7 +3,7 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
-import vn.edu.fpt.bdbp.dogservice.mapping.CriteriaMapper;
+import vn.edu.fpt.bdbp.dogservice.mapper.CriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
 import vn.edu.fpt.bdbp.dogservice.service.CriteriaService;
 
