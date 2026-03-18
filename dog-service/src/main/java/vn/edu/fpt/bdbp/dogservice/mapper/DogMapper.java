@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.dogservice.mapping;
+package vn.edu.fpt.bdbp.dogservice.mapper;
 
 import org.springframework.stereotype.Component;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
