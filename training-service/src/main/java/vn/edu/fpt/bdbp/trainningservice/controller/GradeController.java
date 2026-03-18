@@ -20,7 +20,7 @@ import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
  * UPDATE DATE: 17/03/2026
  */
 @RestController
-@RequestMapping("/api/grades")
+@RequestMapping(CommonConstants.API_TRAINING_GRADE)
 @RequiredArgsConstructor
 public class GradeController {
 
