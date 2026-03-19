@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
-import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;

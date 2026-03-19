@@ -18,8 +18,7 @@ public class CriteriaMapper {
         return new CriteriaResponseDto(
                 entity.getId(),
                 entity.getCriteriaName(),
-                entity.getDescription(),
-                entity.getScoreScale()
+                entity.getDescription()
         );
     }
 }

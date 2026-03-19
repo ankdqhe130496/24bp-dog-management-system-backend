@@ -9,6 +9,7 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogCriteriaService;
 
 import java.util.List;
@@ -37,6 +38,17 @@ public class DogCriteriaController {
             @Valid @RequestBody DogCriteriaCreateDto dto) {
         DogCriteriaResponseDto created = dogCriteriaService.addCriteriaToDog(dogCode, dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(created));
+    }
+
+    /** Cập nhật điểm (scoreScale) cho một bản ghi đã gán (id bảng nối). */
+    @PatchMapping("/{dogCriteriaId}")
+    public ResponseEntity<ApiResponse<DogCriteriaResponseDto>> updateScoreScale(
+            @PathVariable String dogCode,
+            @PathVariable Long dogCriteriaId,
+            @Valid @RequestBody DogCriteriaUpdateScoreDto dto) {
+        DogCriteriaResponseDto updated =
+                dogCriteriaService.updateScoreScale(dogCode, dogCriteriaId, dto);
+        return ResponseEntity.ok(ApiResponse.success(updated));
     }
 
     /** Bỏ gán tiêu chí khỏi chó (dogCriteriaId là id bản ghi bảng nối). */

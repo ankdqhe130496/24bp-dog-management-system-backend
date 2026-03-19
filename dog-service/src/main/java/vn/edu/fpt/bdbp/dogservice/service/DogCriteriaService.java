@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.dogservice.service;
 
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
 
 import java.util.List;
 
@@ -18,4 +19,7 @@ public interface DogCriteriaService {
 
     /** Bỏ gán tiêu chí khỏi chó (xóa bản ghi DogCriteria). */
     void removeCriteriaFromDog(String dogCode, Long dogCriteriaId);
+
+    /** Cập nhật điểm (scoreScale) cho một bản ghi DogCriteria đã tồn tại. */
+    DogCriteriaResponseDto updateScoreScale(String dogCode, Long dogCriteriaId, DogCriteriaUpdateScoreDto dto);
 }

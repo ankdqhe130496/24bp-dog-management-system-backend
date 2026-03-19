@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogCriteria;
@@ -44,14 +45,16 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         Criteria criteria = criteriaRepository.findById(dto.getCriteriaId())
                 .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + dto.getCriteriaId()));
 
+        //check duplicate dog and criteria existed or not
         if (dogCriteriaRepository.findByDog_DogCodeAndCriteria_Id(dogCode, dto.getCriteriaId()).isPresent()) {
             throw new RuntimeException("Criteria already assigned to this dog");
         }
 
-        DogCriteria entity = new DogCriteria();
-        entity.setDog(dog);
-        entity.setCriteria(criteria);
-        DogCriteria saved = dogCriteriaRepository.save(entity);
+        DogCriteria dogCri = new DogCriteria();
+        dogCri.setDog(dog);
+        dogCri.setCriteria(criteria);
+        dogCri.setScoreScale(dto.getScoreScale());
+        DogCriteria saved = dogCriteriaRepository.save(dogCri);
         return toDto(saved);
     }
 
@@ -65,11 +68,24 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         dogCriteriaRepository.delete(dc);
     }
 
+    @Override
+    public DogCriteriaResponseDto updateScoreScale(String dogCode, Long dogCriteriaId, DogCriteriaUpdateScoreDto dto) {
+        DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)
+                .orElseThrow(() -> new RuntimeException("DogCriteria not found with id: " + dogCriteriaId));
+        if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
+            throw new RuntimeException("DogCriteria does not belong to this dog");
+        }
+        dc.setScoreScale(dto.getScoreScale());
+        DogCriteria saved = dogCriteriaRepository.save(dc);
+        return toDto(saved);
+    }
+
     private DogCriteriaResponseDto toDto(DogCriteria dc) {
         return new DogCriteriaResponseDto(
                 dc.getId(),
                 dc.getCriteria() != null ? dc.getCriteria().getId() : null,
                 dc.getCriteria() != null ? dc.getCriteria().getCriteriaName() : null,
+                dc.getScoreScale(),
                 dc.getDog() != null ? dc.getDog().getDogCode() : null
         );
     }
