@@ -11,4 +11,5 @@ public interface  SubjectService {
     Subject update(Long id, String name, boolean isCommon);
     void delete(Long id);
     List<Subject> getAll();
+
 }

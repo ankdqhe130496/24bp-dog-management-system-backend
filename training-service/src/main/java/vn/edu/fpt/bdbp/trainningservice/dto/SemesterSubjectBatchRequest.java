@@ -6,6 +6,6 @@ import java.util.List;
 
 @Data
 public class SemesterSubjectBatchRequest {
-    private Long semesterId;
+    private Long majorId;
     private List<SemesterSubjectItemRequest> items;
 }
