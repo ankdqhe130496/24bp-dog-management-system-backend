@@ -53,6 +53,12 @@ public final class PermissionConstants {
             new PermissionDTO(++i, "VISIT_UPDATE", "VISIT", "UPDATE",   "Cập nhật lần khám"),
             new PermissionDTO(++i, "VISIT_CREATE", "VISIT", "CREATE",   "Thêm lần khám mới"),
 
+            //APPOINTMENTS
+            new PermissionDTO(++i, "APPOINTMENTS_VIEW", "APPOINTMENTS", "VIEW", "Xem danh sách lịch khám"),
+            new PermissionDTO(++i, "APPOINTMENTS_CREATE", "APPOINTMENTS", "CREATE", "Thêm lịch khám mới"),
+            new PermissionDTO(++i, "APPOINTMENTS_UPDATE", "APPOINTMENTS", "UPDATE", "Cập nhật trạng thái lịch khám"),
+            new PermissionDTO(++i, "APPOINTMENTS_DELETE", "APPOINTMENTS", "DELETE", "Xoá lịch khám"),
+
             //TRAINING
             new PermissionDTO(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionDTO(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),

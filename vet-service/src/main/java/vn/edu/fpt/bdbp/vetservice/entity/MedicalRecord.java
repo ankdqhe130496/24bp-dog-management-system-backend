@@ -1,5 +1,7 @@
 package vn.edu.fpt.bdbp.vetservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -12,6 +14,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class MedicalRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,5 +35,9 @@ public class MedicalRecord {
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "medicalRecord", cascade = CascadeType.ALL)
-    private List<Visit> visits; // Hibernate sẽ tự lôi danh sách Visit ra đây
+    private List<Visit> visits;
+
+    @OneToMany(mappedBy = "medicalRecord", cascade = CascadeType.ALL)
+    @JsonIgnore // Ngăn Jackson lặp: Appointment -> MedicalRecord -> Appointments...
+    private List<Appointment> appointments;
 }

@@ -6,6 +6,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 import vn.edu.fpt.bdbp.vetservice.dto.MedicalRecordResponse; // Import DTO mới
 import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
 import vn.edu.fpt.bdbp.vetservice.service.MedicalRecordService;
@@ -80,5 +81,19 @@ public class MedicalRecordController {
             @PathVariable Integer id,
             @RequestBody MedicalRecord medicalRecord) {
         return ResponseEntity.ok(ApiResponse.success(medicalRecordService.update(id, medicalRecord)));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAuthority('MEDICAL_RECORD_UPDATE')")
+    public ResponseEntity<ApiResponse<?>> updateStatus(
+            @PathVariable Integer id,
+            @RequestParam String status
+    ) {
+        try {
+            medicalRecordService.updateStatus(id, status);
+            return ResponseEntity.ok(ApiResponse.success("Cập nhật trạng thái thành công!"));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage()));
+        }
     }
 }

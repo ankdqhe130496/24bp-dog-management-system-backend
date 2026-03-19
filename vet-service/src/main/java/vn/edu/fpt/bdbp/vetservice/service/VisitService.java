@@ -11,6 +11,7 @@ import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository; // Import thêm rep
 import vn.edu.fpt.bdbp.vetservice.repository.MedicalRecordRepository;
 import vn.edu.fpt.bdbp.vetservice.repository.VisitRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -40,7 +41,7 @@ public class VisitService {
         if (visit.getMedicalRecord() == null || visit.getMedicalRecord().getId() == null) {
             throw new RuntimeException("Lỗi: Không tìm thấy ID hồ sơ bệnh án gắn kèm!");
         }
-        if (visit.getVisitDate()== null) {
+        if (visit.getVisitDate() == null) {
             visit.setVisitDate(java.time.LocalDate.now());
         }
 
@@ -52,15 +53,18 @@ public class VisitService {
         // 3. Thiết lập mối quan hệ chính xác
         visit.setMedicalRecord(record);
 
-
         if (visit.getPrescriptions() != null && !visit.getPrescriptions().isEmpty()) {
+
+            // TẠO DANH SÁCH MỚI CHỈ CHỨA CÁC ĐƠN THUỐC HỢP LỆ (Lọc bỏ các dòng trống)
+            List<PrescriptionRecord> validPrescriptions = new ArrayList<>();
+
             for (PrescriptionRecord prescription : visit.getPrescriptions()) {
 
                 String drugCode = prescription.getDrugCode();
                 Integer quantity = prescription.getQuantity();
 
                 if (drugCode == null || drugCode.isEmpty() || quantity == null || quantity <= 0) {
-                    continue; // Bỏ qua các dòng dữ liệu không hợp lệ
+                    continue; // Bỏ qua nhưng KHÔNG add vào validPrescriptions
                 }
 
                 // Lấy thông tin thuốc từ kho
@@ -78,9 +82,17 @@ public class VisitService {
 
                 // Quan trọng: Gắn ngược lại Lượt khám (Visit) cho Đơn thuốc (Prescription)
                 prescription.setVisit(visit);
+
+                // QUAN TRỌNG: Gắn object Drug vào để Hibernate biết khóa ngoại drug_code là gì
+                prescription.setDrug(drug);
+
+                // Đưa vào danh sách hợp lệ
+                validPrescriptions.add(prescription);
             }
+
+            // Ghi đè lại bằng danh sách đã lọc sạch sẽ
+            visit.setPrescriptions(validPrescriptions);
         }
-        // ======================================================================
 
         // 4. Lưu visit (Lúc này nhờ CascadeType.ALL, danh sách thuốc cũng tự động lưu)
         Visit savedVisit = repository.save(visit);

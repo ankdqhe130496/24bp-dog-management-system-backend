@@ -98,9 +98,7 @@ public class MedicalRecordService {
                 .toList();
     }
 
-    /**
-     * 🔥 HÀM MAPPER CHUẨN: Chuyển đổi Entity sang DTO lồng nhau
-     */
+
     private MedicalRecordResponse mapToResponse(MedicalRecord record) {
         // 1. Map List Visits
         List<VisitResponse> visitResponses = record.getVisits() != null ? record.getVisits().stream().map(v -> {
@@ -139,4 +137,12 @@ public class MedicalRecordService {
                 .visits(visitResponses)
                 .build();
     }
+    @Transactional
+    public void updateStatus(Integer id, String newStatus) {
+        MedicalRecord record = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy hồ sơ số: " + id));
+        record.setCurrentHealthStatus(newStatus);
+        repository.save(record);
+    }
+
 }
