@@ -1,9 +1,15 @@
 package vn.edu.fpt.bdbp.trainningservice.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import vn.edu.fpt.bdbp.trainningservice.entity.Major;
 import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
 import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
+import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+
+import java.util.List;
 
 @Repository
 public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject, Long> {
@@ -11,5 +17,31 @@ public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject
             Long semesterId,
             Long subjectId,
             Long majorId
+    );
+
+    @Query("SELECT DISTINCT ss.major FROM SemesterSubject ss WHERE ss.semester.id = :semesterId")
+    List<Major> findMajorsBySemesterId(@Param("semesterId") Long semesterId);
+
+    @Query("SELECT DISTINCT ss.subject FROM SemesterSubject ss WHERE ss.semester.id = :semesterId AND ss.subject IS NOT NULL")
+    List<Subject> findSubjectsBySemesterId(@Param("semesterId") Long semesterId);
+
+    boolean existsBySemesterIdAndMajorId(Long semesterId, Long majorId);
+
+    void deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(Long semesterId, Long majorId);
+
+    List<SemesterSubject> findBySemesterIdAndMajorIdAndSubjectIsNotNull(Long semesterId, Long majorId);
+
+    List<SemesterSubject> findBySemesterIdAndMajorIsNullAndSubjectIsNotNull(Long semesterId);
+
+    @Query("""
+        SELECT DISTINCT ss.subject 
+        FROM SemesterSubject ss
+        WHERE ss.semester.id = :semesterId
+          AND (ss.major.id = :majorId OR ss.major IS NULL)
+          AND ss.subject IS NOT NULL
+        """)
+    List<Subject> findSubjectsBySemesterIdAndMajorIncludingCommon(
+            @Param("semesterId") Long semesterId,
+            @Param("majorId") Long majorId
     );
 }
