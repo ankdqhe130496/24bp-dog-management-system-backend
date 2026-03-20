@@ -13,5 +13,6 @@ public class DogCriteriaResponseDto {
     private Long id;
     private Long criteriaId;
     private String criteriaName;
+    private Integer scoreScale;
     private String dogCode;
 }

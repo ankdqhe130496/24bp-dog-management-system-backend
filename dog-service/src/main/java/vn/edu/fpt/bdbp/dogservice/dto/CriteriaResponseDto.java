@@ -13,5 +13,4 @@ public class CriteriaResponseDto {
     private Long id;
     private String criteriaName;
     private String description;
-    private Integer scoreScale;
 }

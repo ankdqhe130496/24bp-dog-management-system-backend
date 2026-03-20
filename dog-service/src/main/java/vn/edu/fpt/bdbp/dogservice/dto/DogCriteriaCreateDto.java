@@ -14,4 +14,7 @@ public class DogCriteriaCreateDto {
 
     @NotNull(message = "criteriaId is required")
     private Long criteriaId;
+
+    @NotNull(message = "scoreScale is required")
+    private Integer scoreScale;
 }

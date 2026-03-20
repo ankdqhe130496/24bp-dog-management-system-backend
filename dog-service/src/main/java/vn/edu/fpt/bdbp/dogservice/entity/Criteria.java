@@ -22,8 +22,5 @@ public class Criteria {
 
     @Column(name = "description")
     private String description;
-
-    @Column(name = "score_scale")
-    private Integer scoreScale;
 }
 

@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -26,5 +24,8 @@ public class DogCriteria {
     @ManyToOne
     @JoinColumn(name = "dog_code", referencedColumnName = "dog_code")
     private Dog dog;
+
+    @Column(name = "score_scale")
+    private Integer scoreScale;
 }
 
