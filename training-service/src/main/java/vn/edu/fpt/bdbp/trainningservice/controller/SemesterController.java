@@ -9,10 +9,8 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
-import vn.edu.fpt.bdbp.trainningservice.entity.Major;
-import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
-import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
-import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
+import vn.edu.fpt.bdbp.trainningservice.service.ComponentWeightService;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterService;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
@@ -28,6 +26,7 @@ public class SemesterController {
     private final SemesterService semesterService;
     private final HistoryLogService historyClient;
     private final SemesterSubjectService semesterSubjectService;
+    private final ComponentWeightService componentWeightService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<SemesterResponse>> create(@RequestBody SemesterRequest request,
@@ -102,4 +101,20 @@ public class SemesterController {
         return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSubjectResponse).toList()));
     }
 
+    @GetMapping("/{semesterId}/components")
+    public ResponseEntity<ApiResponse<List<ComponentWeight>>> getBySemester(@PathVariable Long semesterId) {
+        return ResponseEntity.ok(ApiResponse.success(componentWeightService.getBySemester(semesterId)));
+    }
+
+    @PostMapping("/{semesterId}/components")
+    public ResponseEntity<ApiResponse<String>> createComponentWeights(
+            @PathVariable Long semesterId,
+            @RequestBody List<CreateComponentWeightRequest> req,
+            HttpServletRequest http) {
+
+        String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        componentWeightService.createBatch(semesterId,req);
+        historyClient.log(username, "CREATE_WEIGHT", "Tạo trọng số", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
 }

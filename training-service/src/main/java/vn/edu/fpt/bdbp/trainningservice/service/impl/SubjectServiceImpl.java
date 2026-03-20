@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
@@ -46,7 +47,7 @@ public class SubjectServiceImpl implements SubjectService {
 
     private Subject getOrThrow(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
 
 

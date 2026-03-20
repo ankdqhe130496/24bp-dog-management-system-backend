@@ -1,12 +1,13 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
+import vn.edu.fpt.bdbp.trainningservice.dto.CreateComponentWeightRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.ComponentWeight;
 
 import java.util.List;
 
 public interface ComponentWeightService {
 
-    ComponentWeight create(Long semesterId, Long componentId, int weight);
+    public List<ComponentWeight> createBatch(Long semesterId, List<CreateComponentWeightRequest> requests);
 
     List<ComponentWeight> getBySemester(Long semesterId);
 }

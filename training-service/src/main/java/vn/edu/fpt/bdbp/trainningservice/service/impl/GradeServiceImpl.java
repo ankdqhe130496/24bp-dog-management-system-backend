@@ -42,10 +42,10 @@ public class GradeServiceImpl implements GradeService {
     public void createGrades(List<Long> dogIds, Long majorId, Long semesterId) {
 
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new RuntimeException("Semester not found"));
+                .orElseThrow(() -> new BadRequestException("Semester not found"));
 
         Major major = majorRepository.findById(majorId)
-                .orElseThrow(() -> new RuntimeException("Major not found"));
+                .orElseThrow(() -> new BadRequestException("Major not found"));
         List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId,majorId);
         for (Long dogId : dogIds) {
             Grade grade = new Grade();
@@ -120,17 +120,17 @@ public class GradeServiceImpl implements GradeService {
 
     private Grade getGradeOrThrow(Long id) {
         return gradeRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Grade không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
     }
 
     private Subject getSubjectOrThrow(Long id) {
         return subjectRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
 
     private ScoreComponent getComponentOrThrow(Long id) {
         return componentRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Component không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Component không tồn tại"));
     }
 
     private GradeDetail getOrCreateDetail(Grade grade, Subject subject) {
