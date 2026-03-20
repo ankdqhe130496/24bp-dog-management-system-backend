@@ -16,9 +16,8 @@ public interface SemesterSubjectService {
 
     void addSubjectsToMajor(Long semesterId, Long majorId, List<Long> subjectIds);
 
-    List<Subject> getSubjectsByMajor(Long semesterId, Long majorId);
     List<Subject> getSubjectsBySemesterId(Long semesterId);
-    void addCommonSubjectsToSemester(Long semesterId, List<Long> subjectIds);
+
     List<Subject> getSubjectsIncludingCommon(Long semesterId, Long majorId);
 
 }

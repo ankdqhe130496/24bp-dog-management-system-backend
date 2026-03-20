@@ -49,4 +49,5 @@ public class GradeDetail {
         scores.remove(score);
         score.setGradeDetail(null);
     }
+    private int weight;
 }

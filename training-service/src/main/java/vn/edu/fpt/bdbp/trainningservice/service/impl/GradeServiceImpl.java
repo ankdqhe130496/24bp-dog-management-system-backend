@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
@@ -11,7 +12,9 @@ import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
+import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -30,19 +33,38 @@ public class GradeServiceImpl implements GradeService {
     private final ScoreComponentRepository componentRepository;
     private final SemesterRepository semesterRepository;
     private final ComponentWeightRepository weightRepository;
+    private final MajorRepository majorRepository;
+    private final GradeDetailRepository gradeDetailRepository;
+    private final SemesterSubjectService semesterSubjectService;
 
-    // ================= CREATE =================
     @Override
-    public Grade createGrade(String dogCode, Long semesterId) {
+    @Transactional
+    public void createGrades(List<Long> dogIds, Long majorId, Long semesterId) {
 
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new NotFoundException("Semester không tồn tại"));
+                .orElseThrow(() -> new RuntimeException("Semester not found"));
 
-        Grade grade = new Grade();
-        grade.setDogCode(dogCode);
-        grade.setSemester(semester);
-
-        return gradeRepository.save(grade);
+        Major major = majorRepository.findById(majorId)
+                .orElseThrow(() -> new RuntimeException("Major not found"));
+        List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId,majorId);
+        for (Long dogId : dogIds) {
+            Grade grade = new Grade();
+            grade.setDogId(dogId);
+            grade.setMajor(major);
+            grade.setSemester(semester);
+            List<GradeDetail> gradeDetails = new ArrayList<>();
+            for(Subject s: subjects){
+                GradeDetail gradeDetail = new GradeDetail();
+                gradeDetail.setGrade(grade);
+                gradeDetail.setSubject(s);
+                gradeDetail.setWeight(s.getWeight());
+                gradeDetails.add(gradeDetail);
+            }
+            if (!gradeDetails.isEmpty()){
+                grade.setDetails(gradeDetails);
+            }
+            gradeRepository.save(grade);
+        }
     }
 
     // ================= ADD SCORE =================
@@ -84,6 +106,16 @@ public class GradeServiceImpl implements GradeService {
         return result;
     }
 
+    @Override
+    public List<Grade> getAllGrades() {
+        return gradeRepository.findAll();
+    }
+
+    @Override
+    public List<GradeDetail> getDetailByGradeId(Long gradeId) {
+        return getGradeOrThrow(gradeId).getDetails();
+    }
+
     // ================= PRIVATE METHODS =================
 
     private Grade getGradeOrThrow(Long id) {
@@ -119,7 +151,7 @@ public class GradeServiceImpl implements GradeService {
         List<ComponentWeight> weights =
                 weightRepository.findBySemester_Id(grade.getSemester().getId());
 
-        Map<Long, Double> weightMap = weights.stream()
+        Map<Long, Integer> weightMap = weights.stream()
                 .collect(Collectors.toMap(
                         w -> w.getComponent().getId(),
                         ComponentWeight::getWeight
@@ -132,7 +164,8 @@ public class GradeServiceImpl implements GradeService {
                         ));
 
         double total = 0;
-
+        double totalAvg = 0;
+        int totalWeight = 0;
         for (Map.Entry<Long, List<Score>> entry : grouped.entrySet()) {
 
             double avg = entry.getValue().stream()
@@ -140,11 +173,11 @@ public class GradeServiceImpl implements GradeService {
                     .average()
                     .orElse(0);
 
-            double weight = weightMap.getOrDefault(entry.getKey(), 0.0);
-
-            total += avg * weight;
+            int weight = weightMap.getOrDefault(entry.getKey(), 0);
+            totalWeight += weight;
+            totalAvg += avg * weight;
         }
-
+        total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
         detail.setAverageScore(total);
 
         return total;

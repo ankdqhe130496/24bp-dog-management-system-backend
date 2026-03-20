@@ -31,5 +31,5 @@ public class ComponentWeight {
     @JoinColumn(name = "component_id")
     private ScoreComponent component;
 
-    private Double weight;
+    private int weight;
 }

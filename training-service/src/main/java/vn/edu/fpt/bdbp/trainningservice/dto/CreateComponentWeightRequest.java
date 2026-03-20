@@ -15,7 +15,6 @@ public class CreateComponentWeightRequest {
     private Long componentId;
 
     @NotNull
-    @Min(0)
-    @Max(1)
-    private Double weight;
+    @Min(1)
+    private int weight;
 }

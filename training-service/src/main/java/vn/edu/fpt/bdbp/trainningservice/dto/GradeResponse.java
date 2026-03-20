@@ -9,7 +9,8 @@ import java.util.List;
 @Builder
 public class GradeResponse {
     private Long id;
-    private String dogCode;
+    private Long dogId;
     private Long semesterId;
+    private Long majorId;
     private List<GradeDetailResponse> details;
 }

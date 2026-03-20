@@ -17,7 +17,9 @@ public class Mapper {
         return SubjectResponse.builder()
                 .id(s.getId())
                 .name(s.getName())
-                .isCommon(s.isCommon())
+                .active(s.isActive())
+                .description(s.getDescription())
+                .weight(s.getWeight())
                 .build();
     }
 
@@ -61,8 +63,9 @@ public class Mapper {
     public static GradeResponse toGradeResponse(Grade g) {
         return GradeResponse.builder()
                 .id(g.getId())
-                .dogCode(g.getDogCode())
+                .dogId(g.getDogId())
                 .semesterId(g.getSemester().getId())
+                .majorId(g.getMajor().getId())
                 .details(g.getDetails()
                         .stream()
                         .map(Mapper::toDetailResponse)

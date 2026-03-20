@@ -8,5 +8,7 @@ import lombok.Data;
 public class SubjectResponse {
     private Long id;
     private String name;
-    private boolean isCommon;
+    private String description;
+    private int weight;
+    private boolean active;
 }

@@ -90,7 +90,7 @@ public class SemesterController {
             @PathVariable Long semesterId,
             @RequestBody List<Long> subjectIds
     ) {
-        semesterSubjectService.addCommonSubjectsToSemester(semesterId, subjectIds);
+        semesterSubjectService.addSubjectsToMajor(semesterId, null, subjectIds);
         return ResponseEntity.ok(ApiResponse.success("Common subjects added"));
     }
 
@@ -101,4 +101,5 @@ public class SemesterController {
         List<Subject> subjects = semesterSubjectService.getSubjectsBySemesterId(semesterId);
         return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSubjectResponse).toList()));
     }
+
 }

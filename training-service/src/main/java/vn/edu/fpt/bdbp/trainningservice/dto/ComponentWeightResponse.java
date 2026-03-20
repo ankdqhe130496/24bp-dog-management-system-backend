@@ -9,5 +9,5 @@ public class ComponentWeightResponse {
     private Long id;
     private Long semesterId;
     private Long componentId;
-    private Double weight;
+    private int weight;
 }

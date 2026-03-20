@@ -9,11 +9,16 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.AddScoreRequest;
-import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeRequest;
-import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeBatchRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.GradeDetailResponse;
+import vn.edu.fpt.bdbp.trainningservice.dto.GradeResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
+import vn.edu.fpt.bdbp.trainningservice.entity.GradeDetail;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
+import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+
+import java.util.List;
 
 /**
  * CREATE BY: AnKDQHE130496
@@ -29,15 +34,35 @@ public class GradeController {
     private final GradeService gradeService;
     private final HistoryLogService userHistoryClient;
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<String>> createGrade(
-            @RequestBody CreateGradeRequest request,
+    @PostMapping()
+    public ResponseEntity<ApiResponse<String>> createGrades(
+            @RequestBody CreateGradeBatchRequest request,
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.createGrade(request.getDogCode(),request.getSemesterId());
-        userHistoryClient.log(username, "CREATE_GRADE", "Tạo bảng điểm", true, "SUCCESS" );
+
+        gradeService.createGrades(
+                request.getDogIds(),
+                request.getMajorId(),
+                request.getSemesterId()
+        );
+        userHistoryClient.log(username, "CREATE_GRADE", "Tạo bảng điểm hàng loạt", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success("Tạo bảng điểm thành công"));
+    }
+
+    @GetMapping()
+    public ResponseEntity<ApiResponse<List<GradeResponse>>> getGrades(
+    ) {
+        List<Grade> gradeList = gradeService.getAllGrades();
+        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+    }
+
+    @GetMapping("/{gradeId}/details")
+    public ResponseEntity<ApiResponse<List<GradeDetailResponse>>> getDetail(
+            @PathVariable Long gradeId
+    ) {
+        List<GradeDetail> detailList = gradeService.getDetailByGradeId(gradeId);
+        return ResponseEntity.ok(ApiResponse.success(detailList.stream().map(Mapper::toDetailResponse).toList()));
     }
 
     @PostMapping("/{gradeId}/scores")

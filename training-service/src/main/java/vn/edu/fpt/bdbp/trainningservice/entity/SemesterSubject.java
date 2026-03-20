@@ -38,4 +38,6 @@ public class SemesterSubject {
     @ManyToOne
     @JoinColumn(name = "major_id")
     private Major major; // null = môn chung
+
+    private int weight;
 }

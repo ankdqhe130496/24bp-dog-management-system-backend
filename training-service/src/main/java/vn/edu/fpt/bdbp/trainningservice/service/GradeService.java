@@ -1,6 +1,10 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
+import vn.edu.fpt.bdbp.trainningservice.entity.GradeDetail;
+
+import java.util.List;
+
 /**
  * CREATE BY: AnKDQHE130496
  * CREATE DATE:17/03/2026
@@ -8,9 +12,12 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
  * UPDATE DATE: 17/03/2026
  */
 public interface GradeService {
-    Grade createGrade(String dogCode, Long semesterId);
+    void createGrades(List<Long> dogIds, Long majorId, Long semesterId);
 
     void addScore(Long gradeId, Long subjectId, Long componentId, Double value);
 
     Double calculateAverage(Long gradeId, Long subjectId);
+
+    List<Grade> getAllGrades();
+    List<GradeDetail> getDetailByGradeId(Long gradeId);
 }

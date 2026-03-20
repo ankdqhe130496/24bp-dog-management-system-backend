@@ -22,7 +22,7 @@ public class ComponentWeightServiceImpl implements ComponentWeightService {
     private final ScoreComponentRepository componentRepository;
 
     @Override
-    public ComponentWeight create(Long semesterId, Long componentId, Double weight) {
+    public ComponentWeight create(Long semesterId, Long componentId, int weight) {
 
         Semester semester = semesterRepository.findById(semesterId)
                 .orElseThrow(() -> new NotFoundException("Semester không tồn tại"));

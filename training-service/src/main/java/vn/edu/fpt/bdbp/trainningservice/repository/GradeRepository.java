@@ -15,5 +15,4 @@ import java.util.Optional;
 @Repository
 public interface GradeRepository extends JpaRepository<Grade, Long> {
 
-    Optional<Grade> findByDogCodeAndSemester_Id(String dogCode, Long semesterId);
 }

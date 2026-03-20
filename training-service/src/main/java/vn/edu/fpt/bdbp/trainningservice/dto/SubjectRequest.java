@@ -4,6 +4,8 @@ import lombok.Data;
 
 @Data
 public class SubjectRequest {
+    private Long id;
+    private int weight;
     private String name;
-    private boolean isCommon;
+    private String description;
 }
