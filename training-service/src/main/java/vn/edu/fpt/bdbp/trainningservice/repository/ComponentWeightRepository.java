@@ -5,6 +5,8 @@ import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.trainningservice.entity.ComponentWeight;
 
 import java.util.List;
+import java.util.Optional;
+
 /**
  * CREATE BY: AnKDQHE130496
  * CREATE DATE:17/03/2026
@@ -14,4 +16,5 @@ import java.util.List;
 @Repository
 public interface ComponentWeightRepository extends JpaRepository<ComponentWeight, Long> {
     List<ComponentWeight> findBySemester_Id(Long semesterId);
+    Optional<ComponentWeight> findBySemester_IdAndComponent_Id(Long semesterId, Long componentId);
 }

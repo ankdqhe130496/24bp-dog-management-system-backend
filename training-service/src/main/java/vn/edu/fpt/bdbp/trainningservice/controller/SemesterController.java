@@ -3,8 +3,10 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
@@ -122,5 +124,16 @@ public class SemesterController {
         componentWeightService.createBatch(semesterId,req);
         historyClient.log(username, "CREATE_WEIGHT", "Tạo trọng số", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
+
+    @PostMapping(value = "/{semesterId}/subjects/{subjectId}/components/{componentId}/import-score", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<String>> importScore(
+            @RequestPart("file") MultipartFile file,
+            @PathVariable Long componentId,
+            @PathVariable Long semesterId,
+            @PathVariable Long subjectId
+    ) {
+        gradeService.importScore(file, componentId, semesterId, subjectId);
+        return ResponseEntity.ok(ApiResponse.success("Import thành công"));
     }
 }
