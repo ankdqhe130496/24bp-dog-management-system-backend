@@ -24,11 +24,21 @@ public class Grade {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "dog_id")
+    private Long dogId;
+    @Column(name = "dog_code")
     private String dogCode;
+    @Column(name = "dog_name")
+    private String dogName;
+
 
     @ManyToOne
     @JoinColumn(name = "semester_id")
     private Semester semester;
+
+    @ManyToOne
+    @JoinColumn(name = "major_id")
+    private Major major;
 
     @OneToMany(mappedBy = "grade", cascade = CascadeType.ALL)
     private List<GradeDetail> details;

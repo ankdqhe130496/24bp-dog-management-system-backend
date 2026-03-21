@@ -23,5 +23,8 @@ public class Subject {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
-    private boolean isCommon;
+    private String description;
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+    private int weight;
 }

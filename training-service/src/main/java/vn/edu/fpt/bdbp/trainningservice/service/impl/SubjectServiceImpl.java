@@ -1,9 +1,8 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
@@ -19,18 +18,20 @@ public class SubjectServiceImpl implements SubjectService {
     private final SubjectRepository repository;
 
     @Override
-    public Subject create(String name, boolean isCommon) {
+    public Subject create(SubjectRequest request) {
         Subject s = new Subject();
-        s.setName(name);
-        s.setCommon(isCommon);
+        s.setName(request.getName());
+        s.setWeight(request.getWeight());
+        s.setDescription(request.getDescription());
         return repository.save(s);
     }
 
     @Override
-    public Subject update(Long id, String name, boolean isCommon) {
-        Subject s = getOrThrow(id);
-        s.setName(name);
-        s.setCommon(isCommon);
+    public Subject update(Long subjectId, SubjectRequest request) {
+        Subject s = getOrThrow(subjectId);
+        s.setName(request.getName());
+        s.setDescription(request.getDescription());
+        s.setWeight(request.getWeight());
         return repository.save(s);
     }
 
@@ -46,7 +47,7 @@ public class SubjectServiceImpl implements SubjectService {
 
     private Subject getOrThrow(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
 
 

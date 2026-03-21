@@ -34,13 +34,12 @@ public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject
     List<SemesterSubject> findBySemesterIdAndMajorIsNullAndSubjectIsNotNull(Long semesterId);
 
     @Query("""
-        SELECT DISTINCT ss.subject 
-        FROM SemesterSubject ss
-        WHERE ss.semester.id = :semesterId
-          AND (ss.major.id = :majorId OR ss.major IS NULL)
-          AND ss.subject IS NOT NULL
-        """)
-    List<Subject> findSubjectsBySemesterIdAndMajorIncludingCommon(
+        SELECT s FROM SemesterSubject s
+        WHERE s.semester.id = :semesterId
+        AND s.subject IS NOT NULL
+        AND (s.major.id = :majorId OR s.major IS NULL)
+    """)
+    List<SemesterSubject> findBySemesterAndMajorOrDefault(
             @Param("semesterId") Long semesterId,
             @Param("majorId") Long majorId
     );

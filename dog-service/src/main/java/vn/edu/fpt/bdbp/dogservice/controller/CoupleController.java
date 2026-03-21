@@ -38,8 +38,8 @@ public class CoupleController {
         return ResponseEntity.ok(ApiResponse.success(couple));
     }
 
-    /** Danh sách chó con thuộc cặp đôi (id là coupleId). */
-    @GetMapping("/{id}/dogs")
+    /** Danh sách chó con thuộc cặp đôi (id là coupleId).  */
+    @GetMapping("/{id}/children")
     public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long id) {
         CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(id);
         return ResponseEntity.ok(ApiResponse.success(result));

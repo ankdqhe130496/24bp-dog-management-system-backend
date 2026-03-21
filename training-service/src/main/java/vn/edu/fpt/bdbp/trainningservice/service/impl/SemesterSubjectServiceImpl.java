@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.trainningservice.dto.SemesterSubjectBatchRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SemesterSubjectItemRequest;
@@ -9,10 +10,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Major;
 import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
 import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
-import vn.edu.fpt.bdbp.trainningservice.repository.MajorRepository;
-import vn.edu.fpt.bdbp.trainningservice.repository.SemesterRepository;
-import vn.edu.fpt.bdbp.trainningservice.repository.SemesterSubjectRepository;
-import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
+import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,19 +27,20 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     private final MajorRepository majorRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
 
+
     @Override
     public SemesterSubject create(Long semesterId, Long subjectId, Long majorId) {
 
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new NotFoundException("Semester không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Semester không tồn tại"));
 
         Subject subject = subjectRepository.findById(subjectId)
-                .orElseThrow(() -> new NotFoundException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
 
         Major major = null;
         if (majorId != null) {
             major = majorRepository.findById(majorId)
-                    .orElseThrow(() -> new NotFoundException("Major không tồn tại"));
+                    .orElseThrow(() -> new BadRequestException("Major không tồn tại"));
         }
 
         SemesterSubject ss = new SemesterSubject();
@@ -66,11 +65,11 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     @Transactional
     public void addMajorsToSemester(Long semesterId, List<Long> majorIds) {
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new RuntimeException("Semester not found"));
+                .orElseThrow(() -> new BadRequestException("Semester not found"));
 
         for (Long majorId : majorIds) {
             Major major = majorRepository.findById(majorId)
-                    .orElseThrow(() -> new RuntimeException("Major not found"));
+                    .orElseThrow(() -> new BadRequestException("Major not found"));
 
             boolean exists = semesterSubjectRepository.existsBySemesterIdAndMajorId(semesterId, majorId);
             if (!exists) {
@@ -87,13 +86,15 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     @Transactional
     public void addSubjectsToMajor(Long semesterId, Long majorId, List<Long> subjectIds) {
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new RuntimeException("Semester not found"));
-        Major major = majorRepository.findById(majorId)
-                .orElseThrow(() -> new RuntimeException("Major not found"));
-
-        boolean majorExists = semesterSubjectRepository.existsBySemesterIdAndMajorId(semesterId, majorId);
-        if (!majorExists) {
-            throw new RuntimeException("Major chưa tồn tại trong kỳ");
+                .orElseThrow(() -> new BadRequestException("Semester not found"));
+        Major major = null;
+        if(majorId != null){
+            major = majorRepository.findById(majorId)
+                    .orElseThrow(() -> new BadRequestException("Major not found"));
+            boolean majorExists = semesterSubjectRepository.existsBySemesterIdAndMajorId(semesterId, majorId);
+            if (!majorExists) {
+                throw new BadRequestException("Major chưa tồn tại trong kỳ");
+            }
         }
 
         for (Long subjectId : subjectIds) {
@@ -103,41 +104,11 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             ss.setSemester(semester);
             ss.setMajor(major);
             ss.setSubject(subject);
+            ss.setWeight(subject.getWeight());
             semesterSubjectRepository.save(ss);
         }
-
         // xóa record subject = null
         semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
-    }
-
-
-    @Override
-    public List<Subject> getSubjectsByMajor(Long semesterId, Long majorId) {
-        List<SemesterSubject> semesterSubjects = semesterSubjectRepository
-                .findBySemesterIdAndMajorIdAndSubjectIsNotNull(semesterId, majorId);
-
-        return semesterSubjects.stream()
-                .map(SemesterSubject::getSubject)
-                .toList();
-    }
-
-    @Override
-    @Transactional
-    public void addCommonSubjectsToSemester(Long semesterId, List<Long> subjectIds) {
-        Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new RuntimeException("Semester not found"));
-
-        for (Long subjectId : subjectIds) {
-            Subject subject = subjectRepository.findById(subjectId)
-                    .orElseThrow(() -> new RuntimeException("Subject not found"));
-
-            SemesterSubject ss = new SemesterSubject();
-            ss.setSemester(semester);
-            ss.setMajor(null); // môn chung
-            ss.setSubject(subject);
-
-            semesterSubjectRepository.save(ss);
-        }
     }
 
     @Override

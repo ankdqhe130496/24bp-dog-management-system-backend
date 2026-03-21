@@ -2,7 +2,10 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
+import vn.edu.fpt.bdbp.trainningservice.dto.CreateComponentWeightRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.ComponentWeight;
 import vn.edu.fpt.bdbp.trainningservice.entity.ScoreComponent;
 import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
@@ -11,6 +14,7 @@ import vn.edu.fpt.bdbp.trainningservice.repository.ScoreComponentRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SemesterRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.ComponentWeightService;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -21,21 +25,29 @@ public class ComponentWeightServiceImpl implements ComponentWeightService {
     private final SemesterRepository semesterRepository;
     private final ScoreComponentRepository componentRepository;
 
+    @Transactional
     @Override
-    public ComponentWeight create(Long semesterId, Long componentId, Double weight) {
+    public List<ComponentWeight> createBatch(Long semesterId, List<CreateComponentWeightRequest> requests) {
 
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new NotFoundException("Semester không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Semester không tồn tại"));
 
-        ScoreComponent component = componentRepository.findById(componentId)
-                .orElseThrow(() -> new NotFoundException("Component không tồn tại"));
+        List<ComponentWeight> weights = new ArrayList<>();
 
-        ComponentWeight w = new ComponentWeight();
-        w.setSemester(semester);
-        w.setComponent(component);
-        w.setWeight(weight);
+        for (CreateComponentWeightRequest req : requests) {
 
-        return repository.save(w);
+            ScoreComponent component = componentRepository.findById(req.getComponentId())
+                    .orElseThrow(() -> new BadRequestException("Component không tồn tại"));
+
+            ComponentWeight w = new ComponentWeight();
+            w.setSemester(semester);
+            w.setComponent(component);
+            w.setWeight(req.getWeight());
+
+            weights.add(w);
+        }
+
+        return repository.saveAll(weights);
     }
 
     @Override

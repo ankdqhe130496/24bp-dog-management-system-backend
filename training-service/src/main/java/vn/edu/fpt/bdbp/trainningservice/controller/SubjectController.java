@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
@@ -25,11 +26,11 @@ public class SubjectController {
     private final HistoryLogService historyClient;
 
     @PostMapping
-    public ResponseEntity<ApiResponse<SubjectResponse>> create(@RequestBody Subject request,
+    public ResponseEntity<ApiResponse<SubjectResponse>> create(@RequestBody SubjectRequest request,
                                                                HttpServletRequest http) {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        Subject s = subjectService.create(request.getName(), request.isCommon());
+        Subject s = subjectService.create(request);
         historyClient.log(username, "CREATE_SUBJECT", "Tạo môn học", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success(Mapper.toSubjectResponse(s)));
     }
@@ -41,10 +42,10 @@ public class SubjectController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<SubjectResponse>> update(@PathVariable Long id,
-                                                 @RequestBody Subject request,
+                                                 @RequestBody SubjectRequest request,
                                                  HttpServletRequest http) {
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        Subject s = subjectService.update(id, request.getName(), request.isCommon());
+        Subject s = subjectService.update(id, request);
         historyClient.log(username, "UPDATE_SUBJECT", "Cập nhật môn học", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success(Mapper.toSubjectResponse(s)));
     }

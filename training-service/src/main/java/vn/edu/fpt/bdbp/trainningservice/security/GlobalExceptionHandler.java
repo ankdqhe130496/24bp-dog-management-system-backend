@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
 
         historyLogService.log(username, "NOT_FOUND", request.getRequestURI(), false, ex.getMessage());
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ResponseCode.NOT_FOUND, ex.getMessage()));
     }
 
