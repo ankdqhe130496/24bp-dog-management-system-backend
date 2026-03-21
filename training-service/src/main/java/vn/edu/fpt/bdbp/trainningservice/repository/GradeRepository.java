@@ -23,4 +23,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
           AND (g.major.id = :majorId OR g.major IS NULL)
         """)
     List<Grade> findAllWithDetails(Long semesterId, Long majorId);
+
+    List<Grade> findByDogCodeInAndSemesterId(List<String> dogCodes, Long semesterId);
 }

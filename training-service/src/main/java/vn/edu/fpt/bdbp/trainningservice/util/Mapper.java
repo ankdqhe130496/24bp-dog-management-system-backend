@@ -42,8 +42,8 @@ public class Mapper {
     public static ScoreResponse toScoreResponse(Score s) {
         return ScoreResponse.builder()
                 .id(s.getId())
-                .componentId(s.getComponent().getId())
-                .componentName(s.getComponent().getName())
+                .componentWeightId(s.getComponentWeight().getId())
+                .componentName(s.getComponentWeight().getComponent().getName())
                 .value(s.getValue())
                 .build();
     }

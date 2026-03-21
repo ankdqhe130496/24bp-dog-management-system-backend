@@ -9,7 +9,5 @@ import lombok.Data;
  */
 @Data
 public class AddScoreRequest {
-    private Long subjectId;
-    private Long componentId;
     private Double value;
 }

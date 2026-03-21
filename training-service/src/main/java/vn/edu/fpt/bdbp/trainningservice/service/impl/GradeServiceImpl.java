@@ -2,8 +2,13 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
@@ -15,10 +20,7 @@ import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 /**
  * CREATE BY: AnKDQHE130496
@@ -74,16 +76,16 @@ public class GradeServiceImpl implements GradeService {
 
     // ================= ADD SCORE =================
     @Override
-    public void addScore(Long gradeId, Long subjectId, Long componentId, Double value) {
+    public void addScore(Long gradeId, Long subjectId, Long componentWeightId, Double value) {
 
         Grade grade = getGradeOrThrow(gradeId);
         Subject subject = getSubjectOrThrow(subjectId);
-        ScoreComponent component = getComponentOrThrow(componentId);
+        ComponentWeight componentWeight = getComponentWeightOrThrow(componentWeightId);
 
         GradeDetail detail = getOrCreateDetail(grade, subject);
 
         Score score = new Score();
-        score.setComponent(component);
+        score.setComponentWeight(componentWeight);
         score.setValue(value);
 
         detail.addScore(score);
@@ -138,6 +140,11 @@ public class GradeServiceImpl implements GradeService {
                 .orElseThrow(() -> new BadRequestException("Component không tồn tại"));
     }
 
+    private ComponentWeight getComponentWeightOrThrow(Long id) {
+        return weightRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("ComponentWeight không tồn tại"));
+    }
+
     private GradeDetail getOrCreateDetail(Grade grade, Subject subject) {
 
         return grade.getDetails().stream()
@@ -165,7 +172,7 @@ public class GradeServiceImpl implements GradeService {
         Map<Long, List<Score>> grouped =
                 detail.getScores().stream()
                         .collect(Collectors.groupingBy(
-                                s -> s.getComponent().getId()
+                                s -> s.getComponentWeight().getId()
                         ));
 
         double total = 0;
@@ -225,5 +232,80 @@ public class GradeServiceImpl implements GradeService {
             }
         }
         return new ArrayList<>(subjectMap.values());
+    }
+
+    @Override
+    @Transactional
+    public void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId) {
+
+        List<String> errors = new ArrayList<>();
+
+        try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            // 🔥 load component + subject
+            ComponentWeight componentWeight = weightRepository.findById(componentId)
+                    .orElseThrow(() -> new RuntimeException("ComponentWeight không tồn tại"));
+            // 🔥 đọc dogCode trước
+            List<String> dogCodes = new ArrayList<>();
+            Map<Integer, Double> scoreMap = new HashMap<>();
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                try {
+                    String dogCode = row.getCell(0).getStringCellValue().trim();
+                    Double score = row.getCell(1).getNumericCellValue();
+
+                    dogCodes.add(dogCode);
+                    scoreMap.put(i, score);
+
+                } catch (Exception e) {
+                    errors.add("Row " + i + " invalid format");
+                }
+            }
+            // 🔥 query grade 1 lần
+            List<Grade> grades = gradeRepository
+                    .findByDogCodeInAndSemesterId(dogCodes, semesterId);
+
+            Map<String, Grade> gradeMap = grades.stream()
+                    .collect(Collectors.toMap(Grade::getDogCode, g -> g));
+            // 🔥 xử lý từng dòng
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+                try {
+                    String dogCode = row.getCell(0).getStringCellValue().trim();
+                    Double scoreValue = scoreMap.get(i);
+
+                    Grade grade = gradeMap.get(dogCode);
+                    if (grade == null) {
+                        errors.add("Row " + i + ": không tìm thấy grade " + dogCode);
+                        continue;
+                    }
+                    // 🔥 tìm GradeDetail theo subject
+                    GradeDetail detail = grade.getDetails().stream()
+                            .filter(d -> d.getSubject().getId().equals(subjectId))
+                            .findFirst()
+                            .orElseThrow(() -> new BadRequestException("Grade detail không tồn tại"));
+                        Score newScore = new Score();
+                        newScore.setComponentWeight(componentWeight);
+                        newScore.setValue(scoreValue);
+                        detail.addScore(newScore);
+
+                } catch (Exception e) {
+                    errors.add("Row " + i + ": lỗi xử lý");
+                }
+            }
+
+            if (!errors.isEmpty()) {
+                throw new RuntimeException("Import lỗi: " + errors);
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("Import failed: " + e.getMessage());
+        }
     }
 }
