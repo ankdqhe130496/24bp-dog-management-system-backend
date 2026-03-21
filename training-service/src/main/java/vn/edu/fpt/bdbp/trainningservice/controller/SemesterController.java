@@ -10,10 +10,7 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
-import vn.edu.fpt.bdbp.trainningservice.service.ComponentWeightService;
-import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
-import vn.edu.fpt.bdbp.trainningservice.service.SemesterService;
-import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
+import vn.edu.fpt.bdbp.trainningservice.service.*;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.List;
@@ -27,6 +24,7 @@ public class SemesterController {
     private final HistoryLogService historyClient;
     private final SemesterSubjectService semesterSubjectService;
     private final ComponentWeightService componentWeightService;
+    private final GradeService gradeService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<SemesterResponse>> create(@RequestBody SemesterRequest request,
@@ -82,6 +80,14 @@ public class SemesterController {
     ) {
         List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId, majorId);
         return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSubjectResponse).toList()));
+    }
+
+    @GetMapping("/{semesterId}/majors/{majorId}/subjects-dogs")
+    public ResponseEntity<ApiResponse<List<SubjectWithDogsResponse>>> getSubjectsWithDogs(
+            @PathVariable Long semesterId,
+            @PathVariable Long majorId
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(gradeService.getSubjectsWithDogs(semesterId, majorId)));
     }
 
     @PostMapping("/{semesterId}/subjects")

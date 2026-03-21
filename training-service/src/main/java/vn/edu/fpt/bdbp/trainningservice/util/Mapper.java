@@ -64,12 +64,12 @@ public class Mapper {
         return GradeResponse.builder()
                 .id(g.getId())
                 .dogId(g.getDogId())
+                .dogCode(g.getDogCode())
+                .dogName(g.getDogName())
                 .semesterId(g.getSemester().getId())
+                .semesterName(g.getSemester().getName())
                 .majorId(g.getMajor().getId())
-                .details(g.getDetails()
-                        .stream()
-                        .map(Mapper::toDetailResponse)
-                        .toList())
+                .majorName(g.getMajor().getName())
                 .build();
     }
 

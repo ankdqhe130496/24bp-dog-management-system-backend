@@ -6,7 +6,7 @@ import java.util.List;
 
 @Data
 public class CreateGradeBatchRequest {
-    private List<Long> dogIds;   // list chó
+    private List<DogGradeRequest> dogs;   // list chó
     private Long majorId;
     private Long semesterId;
 }

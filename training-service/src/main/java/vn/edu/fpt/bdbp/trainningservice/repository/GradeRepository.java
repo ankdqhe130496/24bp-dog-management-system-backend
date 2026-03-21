@@ -1,9 +1,11 @@
 package vn.edu.fpt.bdbp.trainningservice.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -14,5 +16,11 @@ import java.util.Optional;
  */
 @Repository
 public interface GradeRepository extends JpaRepository<Grade, Long> {
-
+    @Query("""
+        SELECT g FROM Grade g
+        LEFT JOIN FETCH g.details d
+        WHERE g.semester.id = :semesterId
+          AND (g.major.id = :majorId OR g.major IS NULL)
+        """)
+    List<Grade> findAllWithDetails(Long semesterId, Long majorId);
 }

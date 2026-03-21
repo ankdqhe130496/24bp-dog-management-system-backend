@@ -42,7 +42,7 @@ public class GradeController {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
 
         gradeService.createGrades(
-                request.getDogIds(),
+                request.getDogs(),
                 request.getMajorId(),
                 request.getSemesterId()
         );

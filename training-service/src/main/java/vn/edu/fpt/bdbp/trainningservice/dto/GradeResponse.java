@@ -10,7 +10,10 @@ import java.util.List;
 public class GradeResponse {
     private Long id;
     private Long dogId;
+    private String dogCode;
+    private String dogName;
     private Long semesterId;
+    private String semesterName;
     private Long majorId;
-    private List<GradeDetailResponse> details;
+    private String majorName;
 }
