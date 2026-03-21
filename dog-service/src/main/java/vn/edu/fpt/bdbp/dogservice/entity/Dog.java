@@ -63,6 +63,10 @@ public class Dog {
     @JoinColumn(name = "couple_id")
     private Couple couple;
 
+    @ManyToOne
+    @JoinColumn(name = "feeding_level_id")
+    private FeedingLevel feedingLevel;
+
     @Column(name = "unit_code")
     private String unitCode;
 
