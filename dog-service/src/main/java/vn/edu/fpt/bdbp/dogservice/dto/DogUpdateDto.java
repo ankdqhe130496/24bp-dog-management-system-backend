@@ -17,6 +17,7 @@ public class DogUpdateDto {
     @NotNull
     private Long dogStatusId;
     private Long coupleId;
+    private Long feedingLevelId;
 
     private String unitCode;
     private String unitName;
