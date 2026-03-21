@@ -57,7 +57,7 @@ public class GradeController {
         return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
     }
 
-    @GetMapping("/{gradeId}/details")
+    @GetMapping("/{gradeId}")
     public ResponseEntity<ApiResponse<List<GradeDetailResponse>>> getDetail(
             @PathVariable Long gradeId
     ) {
@@ -65,10 +65,12 @@ public class GradeController {
         return ResponseEntity.ok(ApiResponse.success(detailList.stream().map(Mapper::toDetailResponse).toList()));
     }
 
-    @PostMapping("/{gradeId}/scores")
+    @PostMapping("/{gradeId}/subjects/{subjectId}/components/{componentWeightId}/scores")
     public ResponseEntity<ApiResponse<String>> addScore(
             @PathVariable Long gradeId,
-            @RequestBody AddScoreRequest request,
+            @PathVariable Long subjectId,
+            @PathVariable Long componentWeightId,
+            @RequestBody Double value,
             HttpServletRequest httpRequest
     ) {
 
@@ -76,9 +78,9 @@ public class GradeController {
 
         gradeService.addScore(
                 gradeId,
-                request.getSubjectId(),
-                request.getComponentId(),
-                request.getValue()
+                subjectId,
+                componentWeightId,
+                value
         );
 
         userHistoryClient.log(username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS");

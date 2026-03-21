@@ -7,7 +7,7 @@ import lombok.Data;
 @Builder
 public class ScoreResponse {
     private Long id;
-    private Long componentId;
+    private Long componentWeightId;
     private String componentName;
     private Double value;
 }

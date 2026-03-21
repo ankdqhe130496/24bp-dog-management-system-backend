@@ -28,8 +28,8 @@ public class Score {
     private GradeDetail gradeDetail;
 
     @ManyToOne
-    @JoinColumn(name = "component_id")
-    private ScoreComponent component;
+    @JoinColumn(name = "component_weight_id")
+    private ComponentWeight componentWeight;
 
     private Double value;
 }

@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
+import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.trainningservice.dto.DogGradeRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectWithDogsResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
@@ -23,4 +24,5 @@ public interface GradeService {
     List<Grade> getAllGrades();
     List<GradeDetail> getDetailByGradeId(Long gradeId);
     List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId);
+    void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId);
 }
