@@ -25,4 +25,6 @@ public interface GradeService {
     List<GradeDetail> getDetailByGradeId(Long gradeId);
     List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId);
     void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId);
+    void updateSatus(Long gradeId, int status);
+    List<Grade> findByStatus(int status);
 }

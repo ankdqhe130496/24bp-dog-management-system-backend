@@ -52,4 +52,7 @@ public class Grade {
         details.remove(detail);
         detail.setGrade(null);
     }
+
+    private double average = 0;
+    private int status = 0;
 }

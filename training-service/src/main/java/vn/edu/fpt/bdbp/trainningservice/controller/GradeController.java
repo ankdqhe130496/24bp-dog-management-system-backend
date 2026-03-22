@@ -50,10 +50,17 @@ public class GradeController {
         return ResponseEntity.ok(ApiResponse.success("Tạo bảng điểm thành công"));
     }
 
-    @GetMapping()
+    @GetMapping("/requests")
     public ResponseEntity<ApiResponse<List<GradeResponse>>> getGrades(
     ) {
         List<Grade> gradeList = gradeService.getAllGrades();
+        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+    }
+
+    @GetMapping()
+    public ResponseEntity<ApiResponse<List<GradeResponse>>> getApprovedGrades(
+    ) {
+        List<Grade> gradeList = gradeService.findByStatus(2);
         return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
     }
 
@@ -63,6 +70,30 @@ public class GradeController {
     ) {
         List<GradeDetail> detailList = gradeService.getDetailByGradeId(gradeId);
         return ResponseEntity.ok(ApiResponse.success(detailList.stream().map(Mapper::toDetailResponse).toList()));
+    }
+
+    @PatchMapping("/{gradeId}/cofirm")
+    public ResponseEntity<ApiResponse<String>> confirm(
+            @PathVariable Long gradeId
+    ) {
+        gradeService.updateSatus(gradeId, 1);
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
+
+    @PatchMapping("/{gradeId}/approve")
+    public ResponseEntity<ApiResponse<String>> approve(
+            @PathVariable Long gradeId
+    ) {
+        gradeService.updateSatus(gradeId, 2);
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
+
+    @PatchMapping("/{gradeId}/reject")
+    public ResponseEntity<ApiResponse<String>> reject(
+            @PathVariable Long gradeId
+    ) {
+        gradeService.updateSatus(gradeId, -1);
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
     @PostMapping("/{gradeId}/subjects/{subjectId}/components/{componentWeightId}/scores")

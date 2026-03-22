@@ -35,7 +35,7 @@ public class GradeDetail {
     @JoinColumn(name = "subject_id")
     private Subject subject;
 
-    private Double averageScore;
+    private double averageScore = 0;
 
     @OneToMany(mappedBy = "gradeDetail", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Score> scores = new ArrayList<>();
@@ -49,5 +49,7 @@ public class GradeDetail {
         scores.remove(score);
         score.setGradeDetail(null);
     }
+
     private int weight;
+
 }

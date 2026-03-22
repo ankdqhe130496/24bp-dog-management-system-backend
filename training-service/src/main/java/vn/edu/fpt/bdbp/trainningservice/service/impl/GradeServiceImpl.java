@@ -59,17 +59,7 @@ public class GradeServiceImpl implements GradeService {
 
             grade.setMajor(major);
             grade.setSemester(semester);
-            List<GradeDetail> gradeDetails = new ArrayList<>();
-            for(Subject s: subjects){
-                GradeDetail gradeDetail = new GradeDetail();
-                gradeDetail.setGrade(grade);
-                gradeDetail.setSubject(s);
-                gradeDetail.setWeight(s.getWeight());
-                gradeDetails.add(gradeDetail);
-            }
-            if (!gradeDetails.isEmpty()){
-                grade.setDetails(gradeDetails);
-            }
+
             gradeRepository.save(grade);
         }
     }
@@ -89,9 +79,8 @@ public class GradeServiceImpl implements GradeService {
         score.setValue(value);
 
         detail.addScore(score);
-
-        calculateAverageInternal(grade, detail);
-
+        calculateAverageGradeDetail(detail);
+        calculateGrade(grade);
         gradeRepository.save(grade);
     }
 
@@ -106,7 +95,7 @@ public class GradeServiceImpl implements GradeService {
                 .findFirst()
                 .orElseThrow(() -> new BadRequestException("Subject không thuộc grade"));
 
-        double result = calculateAverageInternal(grade, detail);
+        double result = calculateAverageGradeDetail(detail);
 
         gradeRepository.save(grade);
 
@@ -158,39 +147,37 @@ public class GradeServiceImpl implements GradeService {
                 });
     }
 
-    private double calculateAverageInternal(Grade grade, GradeDetail detail) {
+    private double calculateAverageGradeDetail(GradeDetail detail) {
 
-        List<ComponentWeight> weights =
-                weightRepository.findBySemester_Id(grade.getSemester().getId());
-
-        Map<Long, Integer> weightMap = weights.stream()
-                .collect(Collectors.toMap(
-                        w -> w.getComponent().getId(),
-                        ComponentWeight::getWeight
-                ));
-
-        Map<Long, List<Score>> grouped =
-                detail.getScores().stream()
-                        .collect(Collectors.groupingBy(
-                                s -> s.getComponentWeight().getId()
-                        ));
-
-        double total = 0;
+        double total;
         double totalAvg = 0;
         int totalWeight = 0;
-        for (Map.Entry<Long, List<Score>> entry : grouped.entrySet()) {
+        for (Score score: detail.getScores()) {
 
-            double avg = entry.getValue().stream()
-                    .mapToDouble(Score::getValue)
-                    .average()
-                    .orElse(0);
-
-            int weight = weightMap.getOrDefault(entry.getKey(), 0);
+            double value = score.getValue();
+            int weight = score.getComponentWeight().getWeight();
             totalWeight += weight;
-            totalAvg += avg * weight;
+            totalAvg += value * weight;
         }
         total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
         detail.setAverageScore(total);
+
+        return total;
+    }
+
+    private double calculateGrade(Grade grade){
+        double total;
+        double totalAvg = 0;
+        int totalWeight = 0;
+        for (GradeDetail gradeDetail: grade.getDetails()) {
+
+            double value = gradeDetail.getAverageScore();
+            int weight = gradeDetail.getWeight();
+            totalWeight += weight;
+            totalAvg += value * weight;
+        }
+        total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
+        grade.setAverage(total);
 
         return total;
     }
@@ -268,7 +255,7 @@ public class GradeServiceImpl implements GradeService {
             }
             // 🔥 query grade 1 lần
             List<Grade> grades = gradeRepository
-                    .findByDogCodeInAndSemesterId(dogCodes, semesterId);
+                    .findByDogCodeInAndSemesterIdAndStatus(dogCodes, semesterId, 2);
 
             Map<String, Grade> gradeMap = grades.stream()
                     .collect(Collectors.toMap(Grade::getDogCode, g -> g));
@@ -290,14 +277,16 @@ public class GradeServiceImpl implements GradeService {
                             .filter(d -> d.getSubject().getId().equals(subjectId))
                             .findFirst()
                             .orElseThrow(() -> new BadRequestException("Grade detail không tồn tại"));
-                        Score newScore = new Score();
-                        newScore.setComponentWeight(componentWeight);
-                        newScore.setValue(scoreValue);
-                        detail.addScore(newScore);
-
+                    Score newScore = new Score();
+                    newScore.setComponentWeight(componentWeight);
+                    newScore.setValue(scoreValue);
+                    detail.addScore(newScore);
+                    calculateAverageGradeDetail(detail);;
+                    calculateGrade(grade);
                 } catch (Exception e) {
                     errors.add("Row " + i + ": lỗi xử lý");
                 }
+
             }
 
             if (!errors.isEmpty()) {
@@ -307,5 +296,51 @@ public class GradeServiceImpl implements GradeService {
         } catch (Exception e) {
             throw new RuntimeException("Import failed: " + e.getMessage());
         }
+    }
+
+    @Override
+    public void updateSatus(Long gradeId, int status) {
+        Grade grade = gradeRepository.findById(gradeId)
+                .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
+        int currentStatus = grade.getStatus();
+        switch (status) {
+            case 1: // confirm
+                if (currentStatus != 0) {
+                    throw new BadRequestException("Chỉ status 0 mới có thể confirm");
+                }
+                grade.setStatus(1);
+                break;
+
+            case 2: // approved
+                if (currentStatus != 1) {
+                    throw new BadRequestException("Chỉ status 1 mới có thể approved");
+                }
+                grade.setStatus(2);
+                List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(grade.getSemester().getId(),grade.getMajor().getId());
+                List<GradeDetail> gradeDetails = new ArrayList<>();
+                for(Subject s: subjects){
+                    GradeDetail gradeDetail = new GradeDetail();
+                    gradeDetail.setGrade(grade);
+                    gradeDetail.setSubject(s);
+                    gradeDetail.setWeight(s.getWeight());
+                    gradeDetails.add(gradeDetail);
+                }
+                if (!gradeDetails.isEmpty()){
+                    grade.setDetails(gradeDetails);
+                }
+                break;
+            case -1: // rejected
+                if(currentStatus != -1)
+                    grade.setStatus(-1);
+                break;
+            default:
+                throw new BadRequestException("Status vô hiệu");
+        }
+        gradeRepository.save(grade);
+    }
+
+    @Override
+    public List<Grade> findByStatus(int status) {
+        return gradeRepository.findByStatus(status);
     }
 }

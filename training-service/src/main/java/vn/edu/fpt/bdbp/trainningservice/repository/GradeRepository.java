@@ -25,4 +25,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
     List<Grade> findAllWithDetails(Long semesterId, Long majorId);
 
     List<Grade> findByDogCodeInAndSemesterId(List<String> dogCodes, Long semesterId);
+    List<Grade> findByDogCodeInAndSemesterIdAndStatus(List<String> dogCodes, Long semesterId, int status);
+    List<Grade> findByStatus(int status);
 }
