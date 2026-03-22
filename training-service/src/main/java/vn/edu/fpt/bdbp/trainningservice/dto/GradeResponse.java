@@ -16,4 +16,6 @@ public class GradeResponse {
     private String semesterName;
     private Long majorId;
     private String majorName;
+    private double average;
+    private int status;
 }

@@ -70,6 +70,8 @@ public class Mapper {
                 .semesterName(g.getSemester().getName())
                 .majorId(g.getMajor().getId())
                 .majorName(g.getMajor().getName())
+                .average(g.getAverage())
+                .status(g.getStatus())
                 .build();
     }
 
