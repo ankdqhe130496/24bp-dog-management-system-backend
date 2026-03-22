@@ -3,6 +3,8 @@ package vn.edu.fpt.bdbp.trainningservice.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -54,5 +56,25 @@ public class Grade {
     }
 
     private double average = 0;
+
     private int status = 0;
+
+    @Column(name = "create_by")
+    private String createBy;
+
+    @Column(name = "create_at")
+    private LocalDateTime createAt;
+
+    @Column(name = "confirm_by")
+    private String confirmBy;
+
+    @Column(name = "confirm_at")
+    private LocalDateTime confirmAt;
+
+    @Column(name = "approve_by")
+    private String approveBy;
+
+    @Column(name = "approve_at")
+    private LocalDateTime approveAt;
+
 }

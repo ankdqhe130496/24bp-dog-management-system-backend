@@ -2,13 +2,10 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
-import vn.edu.fpt.bdbp.trainningservice.dto.AddScoreRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeBatchRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.GradeDetailResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.GradeResponse;
@@ -44,7 +41,8 @@ public class GradeController {
         gradeService.createGrades(
                 request.getDogs(),
                 request.getMajorId(),
-                request.getSemesterId()
+                request.getSemesterId(),
+                username
         );
         userHistoryClient.log(username, "CREATE_GRADE", "Tạo bảng điểm hàng loạt", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success("Tạo bảng điểm thành công"));
@@ -72,27 +70,33 @@ public class GradeController {
         return ResponseEntity.ok(ApiResponse.success(detailList.stream().map(Mapper::toDetailResponse).toList()));
     }
 
-    @PatchMapping("/{gradeId}/cofirm")
+    @PatchMapping("/{gradeId}/confirm")
     public ResponseEntity<ApiResponse<String>> confirm(
-            @PathVariable Long gradeId
+            @PathVariable Long gradeId,
+            HttpServletRequest httpRequest
     ) {
-        gradeService.updateSatus(gradeId, 1);
+        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        gradeService.updateSatus(gradeId, 1, username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
     @PatchMapping("/{gradeId}/approve")
     public ResponseEntity<ApiResponse<String>> approve(
-            @PathVariable Long gradeId
+            @PathVariable Long gradeId,
+            HttpServletRequest httpRequest
     ) {
-        gradeService.updateSatus(gradeId, 2);
+        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        gradeService.updateSatus(gradeId, 2, username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
     @PatchMapping("/{gradeId}/reject")
     public ResponseEntity<ApiResponse<String>> reject(
-            @PathVariable Long gradeId
+            @PathVariable Long gradeId,
+            HttpServletRequest httpRequest
     ) {
-        gradeService.updateSatus(gradeId, -1);
+        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        gradeService.updateSatus(gradeId, -1, username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 

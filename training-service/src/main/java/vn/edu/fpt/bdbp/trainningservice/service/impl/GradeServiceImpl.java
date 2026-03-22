@@ -1,7 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -9,14 +8,12 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
-import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
-import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
@@ -43,7 +40,7 @@ public class GradeServiceImpl implements GradeService {
 
     @Override
     @Transactional
-    public void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId) {
+    public void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId, String username) {
 
         Semester semester = semesterRepository.findById(semesterId)
                 .orElseThrow(() -> new BadRequestException("Semester not found"));
@@ -52,6 +49,9 @@ public class GradeServiceImpl implements GradeService {
                 .orElseThrow(() -> new BadRequestException("Major not found"));
         List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId,majorId);
         for (DogGradeRequest dog : dogs) {
+            if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(dog.getDogCode(), semesterId, 2)){
+                throw new BadRequestException("Mã chó " + dog.getDogCode() + "đã phân chuyên ngaành");
+            }
             Grade grade = new Grade();
             grade.setDogId(dog.getDogId());
             grade.setDogCode(dog.getDogCode());
@@ -59,7 +59,8 @@ public class GradeServiceImpl implements GradeService {
 
             grade.setMajor(major);
             grade.setSemester(semester);
-
+            grade.setCreateAt(DateUtil.now());
+            grade.setCreateBy(username);
             gradeRepository.save(grade);
         }
     }
@@ -299,7 +300,7 @@ public class GradeServiceImpl implements GradeService {
     }
 
     @Override
-    public void updateSatus(Long gradeId, int status) {
+    public void updateSatus(Long gradeId, int status, String username) {
         Grade grade = gradeRepository.findById(gradeId)
                 .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
         int currentStatus = grade.getStatus();
@@ -308,6 +309,8 @@ public class GradeServiceImpl implements GradeService {
                 if (currentStatus != 0) {
                     throw new BadRequestException("Chỉ status 0 mới có thể confirm");
                 }
+                grade.setConfirmBy(username);
+                grade.setConfirmAt(DateUtil.now());
                 grade.setStatus(1);
                 break;
 
@@ -328,10 +331,14 @@ public class GradeServiceImpl implements GradeService {
                 if (!gradeDetails.isEmpty()){
                     grade.setDetails(gradeDetails);
                 }
+                grade.setApproveBy(username);
+                grade.setApproveAt(DateUtil.now());
                 break;
             case -1: // rejected
                 if(currentStatus != -1)
                     grade.setStatus(-1);
+                grade.setApproveBy(username);
+                grade.setApproveAt(DateUtil.now());
                 break;
             default:
                 throw new BadRequestException("Status vô hiệu");

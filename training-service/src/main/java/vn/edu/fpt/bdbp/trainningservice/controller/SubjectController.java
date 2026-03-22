@@ -1,15 +1,14 @@
 package vn.edu.fpt.bdbp.trainningservice.controller;
 
+import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectResponse;
-import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
@@ -27,7 +26,7 @@ public class SubjectController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<SubjectResponse>> create(@RequestBody SubjectRequest request,
-                                                               HttpServletRequest http) {
+                                                               @Nonnull HttpServletRequest http) {
 
         String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         Subject s = subjectService.create(request);
