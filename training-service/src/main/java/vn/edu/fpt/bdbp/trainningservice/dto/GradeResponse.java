@@ -3,7 +3,7 @@ package vn.edu.fpt.bdbp.trainningservice.dto;
 import lombok.Builder;
 import lombok.Data;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -18,4 +18,10 @@ public class GradeResponse {
     private String majorName;
     private double average;
     private int status;
+    private String createBy;
+    private LocalDateTime createAt;
+    private String confirmBy;
+    private LocalDateTime confirmAt;
+    private String approveBy;
+    private LocalDateTime approveAt;
 }

@@ -6,8 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
-import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.ScoreComponent;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.ScoreComponentService;

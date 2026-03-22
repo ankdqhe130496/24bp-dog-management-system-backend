@@ -6,7 +6,6 @@ import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * CREATE BY: AnKDQHE130496
@@ -23,7 +22,7 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
           AND (g.major.id = :majorId OR g.major IS NULL)
         """)
     List<Grade> findAllWithDetails(Long semesterId, Long majorId);
-
+    boolean existsByDogCodeAndSemesterIdAndStatus (String dogCode, Long semesterId, int status);
     List<Grade> findByDogCodeInAndSemesterId(List<String> dogCodes, Long semesterId);
     List<Grade> findByDogCodeInAndSemesterIdAndStatus(List<String> dogCodes, Long semesterId, int status);
     List<Grade> findByStatus(int status);

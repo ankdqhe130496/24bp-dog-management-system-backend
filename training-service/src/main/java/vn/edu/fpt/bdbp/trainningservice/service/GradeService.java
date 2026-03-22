@@ -15,7 +15,7 @@ import java.util.List;
  * UPDATE DATE: 17/03/2026
  */
 public interface GradeService {
-    void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId);
+    void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId, String username);
 
     void addScore(Long gradeId, Long subjectId, Long componentId, Double value);
 
@@ -25,6 +25,6 @@ public interface GradeService {
     List<GradeDetail> getDetailByGradeId(Long gradeId);
     List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId);
     void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId);
-    void updateSatus(Long gradeId, int status);
+    void updateSatus(Long gradeId, int status, String username);
     List<Grade> findByStatus(int status);
 }

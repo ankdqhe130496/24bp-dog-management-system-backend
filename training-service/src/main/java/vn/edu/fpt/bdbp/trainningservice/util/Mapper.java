@@ -72,6 +72,12 @@ public class Mapper {
                 .majorName(g.getMajor().getName())
                 .average(g.getAverage())
                 .status(g.getStatus())
+                .createBy(g.getCreateBy())
+                .createAt(g.getCreateAt())
+                .confirmBy(g.getConfirmBy())
+                .confirmAt(g.getConfirmAt())
+                .approveBy(g.getApproveBy())
+                .approveAt(g.getApproveAt())
                 .build();
     }
 
