@@ -1,10 +1,10 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import vn.edu.fpt.bdbp.trainningservice.dto.SubjectDTO;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
+import vn.edu.fpt.bdbp.common.exception.NotFoundException;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
@@ -18,11 +18,26 @@ public class SubjectServiceImpl implements SubjectService {
     private final SubjectRepository repository;
 
     @Override
-    public Subject create(Subject subject) {
-        if (subject.getIsActive() == null) {
-            subject.setIsActive(true);
-        }
-        return repository.save(subject);
+    public Subject create(SubjectRequest request) {
+        Subject s = new Subject();
+        s.setName(request.getName());
+        s.setWeight(request.getWeight());
+        s.setDescription(request.getDescription());
+        return repository.save(s);
+    }
+
+    @Override
+    public Subject update(Long subjectId, SubjectRequest request) {
+        Subject s = getOrThrow(subjectId);
+        s.setName(request.getName());
+        s.setDescription(request.getDescription());
+        s.setWeight(request.getWeight());
+        return repository.save(s);
+    }
+
+    @Override
+    public void delete(Long id) {
+        repository.delete(getOrThrow(id));
     }
 
     @Override
@@ -31,38 +46,13 @@ public class SubjectServiceImpl implements SubjectService {
     }
 
     @Override
-    public Subject getById(Integer id) {
+    public Subject findById(Long id) {
+        return getOrThrow(id);
+    }
+
+    private Subject getOrThrow(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy môn học với ID: " + id));
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
 
-    @Override
-    public Subject update(Integer id, Subject subject) {
-        Subject existingSubject = getById(id);
-        existingSubject.setSubjectName(subject.getSubjectName());
-        existingSubject.setSubjectCode(subject.getSubjectCode());
-        existingSubject.setDescription(subject.getDescription());
-        existingSubject.setMajorCode(subject.getMajorCode());
-        existingSubject.setMajorName(subject.getMajorName());
-        existingSubject.setIsRequired(subject.getIsRequired());
-        if (subject.getIsActive() != null) {
-            existingSubject.setIsActive(subject.getIsActive());
-        }
-        return repository.save(existingSubject);
-    }
-
-    @Override
-    public void delete(Integer id) {
-        Subject existingSubject = getById(id);
-        existingSubject.setIsActive(false);
-        repository.save(existingSubject);
-    }
-    @Override
-    public Page<Subject> search(String keyword, Pageable pageable) {
-        if (keyword == null || keyword.trim().isEmpty()) {
-            return repository.findAll(pageable);
-        }
-        return repository.findBySubjectCodeContainingIgnoreCaseOrSubjectNameContainingIgnoreCase(
-                keyword, keyword, pageable);
-    }
 }

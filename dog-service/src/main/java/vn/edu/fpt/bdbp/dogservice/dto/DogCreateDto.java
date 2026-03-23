@@ -21,6 +21,7 @@ public class DogCreateDto {
     private Long dogStatusId;
 
     private Long coupleId;
+    private Long feedingLevelId;
     private String unitCode;
     private String unitName;
     private String birthPlace;

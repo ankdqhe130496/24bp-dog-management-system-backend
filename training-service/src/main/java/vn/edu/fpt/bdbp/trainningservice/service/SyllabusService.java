@@ -1,0 +1,18 @@
+package vn.edu.fpt.bdbp.trainningservice.service;
+
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
+import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
+import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusComponent;
+
+import java.util.List;
+
+public interface SyllabusService {
+    void createSyllabus(SyllabusRequest request, String username);
+    List<Syllabus> getBySubject(Long subjectId);
+    Syllabus getById(Long id);
+    void updateSyllabus(Long id, Syllabus syllabus, String username);
+    void deleteSyllabus(Long id, String username);
+    void activateSyllabus(Long id, String username);
+    List<Syllabus> getBySubjectId(Long subjectId);
+    List<SyllabusComponent> getBySyllabusId(Long syllabusId);
+}

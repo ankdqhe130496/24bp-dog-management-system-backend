@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.config;
 
+import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -10,14 +11,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import vn.edu.fpt.bdbp.trainningservice.security.TrainingAccessDeniedHandler;
 import vn.edu.fpt.bdbp.trainningservice.security.TrainingFilter;
-import vn.edu.fpt.bdbp.trainningservice.security.TrainingAccessDeniedHandler;
-import vn.edu.fpt.bdbp.trainningservice.security.TrainingFilter;
 
 /**
  * CREATE BY: Hoclhhe176114
  * CREATE DATE:6/2/2026
- * UPDATE BY:
- * UPDATE DATE:
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
  */
 @Slf4j
 @Configuration
@@ -35,7 +34,7 @@ public class SecurityConfig {
      * @throws Exception
      */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(@Nonnull HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth

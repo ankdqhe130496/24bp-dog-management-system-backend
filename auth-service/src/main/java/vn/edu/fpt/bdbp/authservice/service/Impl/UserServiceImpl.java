@@ -2,82 +2,73 @@ package vn.edu.fpt.bdbp.authservice.service.Impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.client.UnitClient;
+import vn.edu.fpt.bdbp.authservice.dto.DashboardResponse;
 import vn.edu.fpt.bdbp.authservice.dto.UnitDTO;
-import vn.edu.fpt.bdbp.authservice.dto.UserDTO;
+import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
+import vn.edu.fpt.bdbp.authservice.dto.UserResponse;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
+import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
 
-import java.util.ArrayList;
-import java.util.List;
 /**
  * CREATE BY: AnKDQ
  * CREATE DATE: 25/01/2026
  * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
+ * UPDATE DATE: 17/03/2026
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class UserServiceImpl implements UserService {
+
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
-    /**
-     *
-     * @return
-     */
+    private final UserHistoryService historyLogService;
+
     @Override
-    public List<UserDTO> getAllUsers() {
-        List<UserEntity> userEntities = userRepository.findAll();
-        List<UserDTO> userDatas = new ArrayList<>();
-        for (UserEntity user : userEntities) {
-            UserDTO userDTO = UserMapper.toDTO(user);
-            if (user.getUnitId() != null) {
+    public Page<UserResponse> getAllUsers(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<UserResponse> result = userRepository.findAll(pageable)
+                .map(user -> {
+                    UserResponse dto = UserMapper.toDTO(user);
 
-                UnitDTO unit = unitClient
-                        .getUnitById(user.getUnitId())
-                        .data();
-
-                userDTO.setUnit(unit);
-            }
-            userDatas.add(userDTO);
-        }
-        return userDatas;
+                    if (user.getUnitId() != null) {
+                        UnitDTO unit = unitClient.getUnitById(user.getUnitId()).data();
+                        dto.setUnit(unit);
+                    }
+                    return dto;
+                });
+        return result;
     }
 
-
-
-    /**
-     *
-     * @param id
-     * @param dto
-     * @return
-     */
     @Override
-    public UserDTO updateUser(Long id, UserDTO dto) {
+    public UserResponse updateUser(Long id, UpdateUserRequest request) {
         UserEntity user = getUserOrThrow(id);
-
-        user.setFullName(dto.getFullName());
-        user.setPhone(dto.getPhone());
-        UserEntity saved = userRepository.save(user);
-        return UserMapper.toDTO(saved);
+        user.setFullName(request.getFullName());
+        user.setPhone(request.getPhone());
+        user.setUnitId(request.getUnitId());
+        if (request.getRoleId() != null) {
+            RoleEntity role = roleRepository.findById(request.getRoleId())
+                    .orElseThrow(() -> new RuntimeException("Role không tồn tại"));
+            user.setRole(role);
+        }
+        userRepository.save(user);
+        return UserMapper.toDTO(user);
     }
 
-    /**
-     *
-     * @param userId
-     * @param newPassword
-     */
     @Override
     public void changePassword(Long userId, String newPassword) {
         UserEntity user = getUserOrThrow(userId);
@@ -85,76 +76,64 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
     }
 
-    /**
-     *
-     * @param oldPassword
-     * @param newPassword
-     */
     @Override
-    public void changeMyPassword(String oldPassword, String newPassword) {
-        UserEntity user = getCurrentUser();
+    public void assignRole(Long userId, Long roleId) {
+        UserEntity user = getUserOrThrow(userId);
 
-        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            throw new IllegalArgumentException("Old password incorrect");
-        }
+        RoleEntity role = roleRepository.findById(roleId)
+                .orElseThrow(() -> new RuntimeException("Role không tồn tại"));
 
-        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setRole(role);
         userRepository.save(user);
     }
 
-    /**
-     *
-     * @param userId
-     * @param roles
-     * @param permissions
-     */
     @Override
-    public void assignRoles(Long userId, List<String> roles, List<String> permissions) {
-
-    }
-
-    /**
-     *
-     * @param userId
-     * @param enabled
-     */
-    @Override
-    public void changeStatus(Long userId, boolean enabled) {
+    public void updateStatus(Long userId, boolean enabled) {
         UserEntity user = getUserOrThrow(userId);
         user.setEnabled(enabled);
         userRepository.save(user);
     }
 
     @Override
-    public void assignRole(Long userId, Long roleId) {
-        UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        RoleEntity role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new RuntimeException("Role not found"));
-        user.setRole(role);
+    public boolean existsById(Long userId) {
+        return userRepository.existsById(userId);
+    }
+
+    @Override
+    public boolean existsByUsername(String targetUsername) {
+        return userRepository.existsByUsername(targetUsername);
+    }
+
+    @Override
+    public void save(UserEntity user) {
         userRepository.save(user);
     }
 
+    @Override
+    public DashboardResponse getDashboard() {
 
-    /**
-     *
-     * @param id
-     * @return
-     */
-    private UserEntity getUserOrThrow(Long id) {
-        return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        long totalUsers = userRepository.countUsers(null, null);
+        long activeUsers = userRepository.countUsers(true, null);
+        long inactiveUsers = userRepository.countUsers(false, null);
+        long adminUsers = userRepository.countUsers(null, "ADMIN");
+
+        long totalRoles = roleRepository.countRoles(null);
+
+        DashboardResponse response = DashboardResponse.builder()
+                .totalUsers(totalUsers)
+                .activeUsers(activeUsers)
+                .inactiveUsers(inactiveUsers)
+                .adminUsers(adminUsers)
+                .totalRoles(totalRoles)
+                .build();
+
+        return response;
     }
 
-    /**
-     *
-     * @return
-     */
-    private UserEntity getCurrentUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = auth.getName();
+    // ================= PRIVATE =================
 
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Current user not found"));
+    private UserEntity getUserOrThrow(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User không tồn tại"));
     }
 }

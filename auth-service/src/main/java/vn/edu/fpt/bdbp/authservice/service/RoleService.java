@@ -18,18 +18,9 @@ import java.util.Set;
 @Service
 public interface RoleService {
 
-    boolean isRoleExised(Long id);
-
     RoleEntity createRole(RoleRequest request);
-
-    RoleEntity updateRole(Long id, RoleRequest request);
-
-    Optional<RoleEntity> findById(Long id);
-
     List<RoleEntity> getAllRoles();
-
-    RoleEntity save(RoleEntity role);
-
+    RoleEntity updateRole(Long id, RoleRequest request);
     void deleteRole(Long id);
-
+    RoleEntity assignPermissions(Long id, Set<Long> permissionIds);
 }

@@ -1,15 +1,14 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
-
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
-import java.util.List;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
-public interface SubjectService {
-    Subject create(Subject subject);
+import java.util.List;
+
+public interface  SubjectService {
+    Subject create(SubjectRequest request);
+    Subject update(Long id, SubjectRequest request);
+    void delete(Long id);
     List<Subject> getAll();
-    Subject getById(Integer id);
-    Subject update(Integer id, Subject subject);
-    void delete(Integer id);
-    Page<Subject> search(String keyword, Pageable pageable);
+    Subject findById(Long id);
+
 }

@@ -1,0 +1,356 @@
+package vn.edu.fpt.bdbp.trainningservice.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.trainningservice.dto.*;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
+import vn.edu.fpt.bdbp.trainningservice.repository.*;
+import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
+import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
+import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+
+import java.util.*;
+import java.util.stream.Collectors;
+/**
+ * CREATE BY: AnKDQHE130496
+ * CREATE DATE:17/03/2026
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
+ */
+@Service
+@RequiredArgsConstructor
+public class GradeServiceImpl implements GradeService {
+
+    private final GradeRepository gradeRepository;
+    private final SubjectRepository subjectRepository;
+    private final SemesterRepository semesterRepository;
+    private final MajorRepository majorRepository;
+    private final GradeDetailRepository gradeDetailRepository;
+    private final SemesterSubjectRepository semesterSubjectRepository;
+    private final SyllabusComponentRepository syllabusComponentRepository;
+
+    @Override
+    @Transactional
+    public void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId, String username) {
+
+        Semester semester = semesterRepository.findById(semesterId)
+                .orElseThrow(() -> new BadRequestException("Semester not found"));
+
+        Major major = majorRepository.findById(majorId)
+                .orElseThrow(() -> new BadRequestException("Major not found"));
+        for (DogGradeRequest dog : dogs) {
+            if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(dog.getDogCode(), semesterId, 2)){
+                throw new BadRequestException("Mã chó " + dog.getDogCode() + "đã phân chuyên ngaành");
+            }
+            Grade grade = new Grade();
+            grade.setDogId(dog.getDogId());
+            grade.setDogCode(dog.getDogCode());
+            grade.setDogName(dog.getDogName());
+
+            grade.setMajor(major);
+            grade.setSemester(semester);
+            grade.setCreateAt(DateUtil.now());
+            grade.setCreateBy(username);
+            gradeRepository.save(grade);
+        }
+    }
+
+    // ================= ADD SCORE =================
+    @Override
+    public void addScore(Long gradeId, Long subjectId, Long componentWeightId, Double value) {
+
+        Grade grade = getGradeOrThrow(gradeId);
+        Subject subject = getSubjectOrThrow(subjectId);
+        SyllabusComponent syllabusComponent = getSyllabusComponentOrThrow(componentWeightId);
+
+        GradeDetail detail = getOrCreateDetail(grade, subject);
+
+        Score score = new Score();
+        score.setSyllabusComponent(syllabusComponent);
+        score.setValue(value);
+
+        detail.addScore(score);
+        calculateAverageGradeDetail(detail);
+        calculateGrade(grade);
+        gradeRepository.save(grade);
+    }
+
+    // ================= CALCULATE =================
+    @Override
+    public Double calculateAverage(Long gradeId, Long subjectId) {
+
+        Grade grade = getGradeOrThrow(gradeId);
+
+        GradeDetail detail = grade.getDetails().stream()
+                .filter(d -> d.getSubject().getId().equals(subjectId))
+                .findFirst()
+                .orElseThrow(() -> new BadRequestException("Subject không thuộc grade"));
+
+        double result = calculateAverageGradeDetail(detail);
+
+        gradeRepository.save(grade);
+
+        return result;
+    }
+
+    @Override
+    public List<Grade> getAllGrades() {
+        return gradeRepository.findAll();
+    }
+
+    @Override
+    public List<GradeDetail> getDetailByGradeId(Long gradeId) {
+        return getGradeOrThrow(gradeId).getDetails();
+    }
+
+    // ================= PRIVATE METHODS =================
+
+    private Grade getGradeOrThrow(Long id) {
+        return gradeRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
+    }
+
+    private Subject getSubjectOrThrow(Long id) {
+        return subjectRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
+    }
+
+    private SyllabusComponent getSyllabusComponentOrThrow(Long id) {
+        return syllabusComponentRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("ComponentWeight không tồn tại"));
+    }
+
+    private GradeDetail getOrCreateDetail(Grade grade, Subject subject) {
+
+        return grade.getDetails().stream()
+                .filter(d -> d.getSubject().getId().equals(subject.getId()))
+                .findFirst()
+                .orElseGet(() -> {
+                    GradeDetail newDetail = new GradeDetail();
+                    newDetail.setSubject(subject);
+                    grade.addDetail(newDetail);
+                    return newDetail;
+                });
+    }
+
+    private double calculateAverageGradeDetail(GradeDetail detail) {
+
+        double total = 0;
+
+        Map<Long, List<Score>> grouped = detail.getScores().stream()
+                .collect(Collectors.groupingBy(s -> s.getSyllabusComponent().getId()));
+
+        for (List<Score> scores : grouped.values()) {
+
+            double avg = scores.stream()
+                    .mapToDouble(Score::getValue)
+                    .average()
+                    .orElse(0);
+
+            double weight = scores.get(0).getSyllabusComponent().getWeight();
+
+            total += avg * weight;
+        }
+
+        detail.setAverageScore(total);
+
+        return total;
+    }
+
+    private double calculateGrade(Grade grade){
+        double total;
+        double totalAvg = 0;
+        int totalWeight = 0;
+        for (GradeDetail gradeDetail: grade.getDetails()) {
+
+            double value = gradeDetail.getAverageScore();
+            int weight = gradeDetail.getWeight();
+            totalWeight += weight;
+            totalAvg += value * weight;
+        }
+        total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
+        grade.setAverage(total);
+
+        return total;
+    }
+
+    @Override
+    public List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId) {
+
+        List<Grade> grades = gradeRepository.findAllWithDetails(semesterId, majorId);
+        // Map: subjectId -> SubjectWithDogsResponse
+        Map<Long, SubjectWithDogsResponse> subjectMap = new HashMap<>();
+        for (Grade grade : grades) {
+            Long dogId = grade.getDogId();
+            String dogCode = grade.getDogCode();
+            String dogName = grade.getDogName();
+            for (GradeDetail detail : grade.getDetails()) {
+                Long subjectId = detail.getSubject().getId();
+                String subjectName = detail.getSubject().getName();
+                // Lấy hoặc tạo subject
+                SubjectWithDogsResponse subjectRes = subjectMap.computeIfAbsent(
+                        subjectId,
+                        id -> new SubjectWithDogsResponse(id, subjectName, new ArrayList<>())
+                );
+                // Tìm dog trong subject chưa
+                DogGradeResponse dogRes = subjectRes.getDogs().stream()
+                        .filter(d -> d.getDogId().equals(dogId))
+                        .findFirst()
+                        .orElseGet(() -> {
+                            DogGradeResponse newDog = new DogGradeResponse();
+                            newDog.setDogId(dogId);
+                            newDog.setDogCode(dogCode);
+                            newDog.setDogName(dogName);
+                            newDog.setScore(new ArrayList<>());
+                            subjectRes.getDogs().add(newDog);
+                            return newDog;
+                        });
+
+                // Add score
+                dogRes.setScore(detail.getScores().stream().map(Mapper::toScoreResponse).toList());
+            }
+        }
+        return new ArrayList<>(subjectMap.values());
+    }
+
+    @Override
+    @Transactional
+    public void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId) {
+
+        List<String> errors = new ArrayList<>();
+
+        try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            // 🔥 load component + subject
+            SyllabusComponent componentWeight = syllabusComponentRepository.findById(componentId)
+                    .orElseThrow(() -> new RuntimeException("ComponentWeight không tồn tại"));
+            // 🔥 đọc dogCode trước
+            List<String> dogCodes = new ArrayList<>();
+            Map<Integer, Double> scoreMap = new HashMap<>();
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+
+                try {
+                    String dogCode = row.getCell(0).getStringCellValue().trim();
+                    Double score = row.getCell(1).getNumericCellValue();
+
+                    dogCodes.add(dogCode);
+                    scoreMap.put(i, score);
+
+                } catch (Exception e) {
+                    errors.add("Row " + i + " invalid format");
+                }
+            }
+            // 🔥 query grade 1 lần
+            List<Grade> grades = gradeRepository
+                    .findByDogCodeInAndSemesterIdAndStatus(dogCodes, semesterId, 2);
+
+            Map<String, Grade> gradeMap = grades.stream()
+                    .collect(Collectors.toMap(Grade::getDogCode, g -> g));
+            // 🔥 xử lý từng dòng
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) continue;
+                try {
+                    String dogCode = row.getCell(0).getStringCellValue().trim();
+                    Double scoreValue = scoreMap.get(i);
+
+                    Grade grade = gradeMap.get(dogCode);
+                    if (grade == null) {
+                        errors.add("Row " + i + ": không tìm thấy grade " + dogCode);
+                        continue;
+                    }
+                    // 🔥 tìm GradeDetail theo subject
+                    GradeDetail detail = grade.getDetails().stream()
+                            .filter(d -> d.getSubject().getId().equals(subjectId))
+                            .findFirst()
+                            .orElseThrow(() -> new BadRequestException("Grade detail không tồn tại"));
+                    Score newScore = new Score();
+                    newScore.setSyllabusComponent(componentWeight);
+                    newScore.setValue(scoreValue);
+                    detail.addScore(newScore);
+                    calculateAverageGradeDetail(detail);;
+                    calculateGrade(grade);
+                } catch (Exception e) {
+                    errors.add("Row " + i + ": lỗi xử lý");
+                }
+
+            }
+
+            if (!errors.isEmpty()) {
+                throw new RuntimeException("Import lỗi: " + errors);
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("Import failed: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void updateSatus(Long gradeId, int status, String username) {
+        Grade grade = gradeRepository.findById(gradeId)
+                .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
+        int currentStatus = grade.getStatus();
+        if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(grade.getDogCode(), grade.getSemester().getId(), 2) && status != -1){
+            throw new BadRequestException("Kì này đã phân ngành");
+        }
+        switch (status) {
+            case 1: // confirm
+                if (currentStatus != 0) {
+                    throw new BadRequestException("Chỉ status 0 mới có thể confirm");
+                }
+                grade.setConfirmBy(username);
+                grade.setConfirmAt(DateUtil.now());
+                grade.setStatus(1);
+                break;
+
+            case 2: // approved
+                if (currentStatus != 1) {
+                    throw new BadRequestException("Chỉ status 1 mới có thể approved");
+                }
+                grade.setStatus(2);
+                List<SemesterSubject> subjects = semesterSubjectRepository.findBySemesterAndMajorOrDefault(grade.getSemester().getId(),grade.getMajor().getId());
+                List<GradeDetail> gradeDetails = new ArrayList<>();
+                for(SemesterSubject s: subjects){
+                    GradeDetail gradeDetail = new GradeDetail();
+                    gradeDetail.setGrade(grade);
+                    gradeDetail.setSubject(s.getSubject());
+                    gradeDetail.setWeight(s.getWeight());
+                    gradeDetail.setSyllabus(s.getSyllabus());
+                    gradeDetails.add(gradeDetail);
+                }
+                if (!gradeDetails.isEmpty()){
+                    grade.setDetails(gradeDetails);
+                }
+                grade.setApproveBy(username);
+                grade.setApproveAt(DateUtil.now());
+                break;
+            case -1: // rejected
+                if(currentStatus != -1)
+                    grade.setStatus(-1);
+                grade.setApproveBy(username);
+                grade.setApproveAt(DateUtil.now());
+                break;
+            default:
+                throw new BadRequestException("Status vô hiệu");
+        }
+        gradeRepository.save(grade);
+    }
+
+    @Override
+    public List<Grade> findByStatus(int status) {
+        return gradeRepository.findByStatus(status);
+    }
+}

@@ -34,7 +34,7 @@ public class UnitServiceImpl implements UnitService {
 
     @Override
     public Unit create(Unit unit) {
-        if (unitRepository.existsByUnitCode(unit.getUnitCode())) {
+        if (unitRepository.existsByCode(unit.getCode())) {
             throw new RuntimeException("Unit code already exists");
         }
         return unitRepository.save(unit);

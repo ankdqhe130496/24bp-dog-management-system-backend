@@ -7,6 +7,8 @@ import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.repository.PermissionRepository;
 import vn.edu.fpt.bdbp.authservice.service.PermissionService;
+import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 
 import java.util.HashSet;
 import java.util.List;
@@ -22,20 +24,12 @@ import java.util.Set;
 @RequiredArgsConstructor
 @Slf4j
 public class PermissionServiceImpl implements PermissionService {
+
     private final PermissionRepository permissionRepository;
 
     @Override
-    public Set<PermissionEntity> findByIds(Set<Long> ids) {
-
-        if (ids == null || ids.isEmpty()) {
-            return new HashSet<>();
-        }
-
-        return new HashSet<>(permissionRepository.findAllById(ids));
-    }
-
-    @Override
     public List<PermissionEntity> getAllPermissions() {
-        return permissionRepository.findAll();
+        List<PermissionEntity> permissions = permissionRepository.findAll();
+        return permissions;
     }
 }

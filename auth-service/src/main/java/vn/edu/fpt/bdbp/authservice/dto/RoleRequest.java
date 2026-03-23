@@ -6,8 +6,6 @@ import java.util.Set;
 
 @Data
 public class RoleRequest {
-
     private String name;
-
     private Set<Long> permissionIds;
 }

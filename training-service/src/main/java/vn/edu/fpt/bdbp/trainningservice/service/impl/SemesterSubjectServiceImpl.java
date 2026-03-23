@@ -1,0 +1,161 @@
+package vn.edu.fpt.bdbp.trainningservice.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
+import vn.edu.fpt.bdbp.trainningservice.repository.*;
+import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+@Service
+@RequiredArgsConstructor
+public class SemesterSubjectServiceImpl implements SemesterSubjectService {
+
+    private static final Logger log = LoggerFactory.getLogger(SemesterSubjectServiceImpl.class);
+    private final SemesterSubjectRepository repository;
+    private final SemesterRepository semesterRepository;
+    private final SubjectRepository subjectRepository;
+    private final MajorRepository majorRepository;
+    private final SemesterSubjectRepository semesterSubjectRepository;
+    private final SyllabusRepository syllabusRepository;
+
+    @Override
+    public SemesterSubject create(Long semesterId, Long subjectId, Long majorId) {
+
+        Semester semester = semesterRepository.findById(semesterId)
+                .orElseThrow(() -> new BadRequestException("Semester không tồn tại"));
+
+        Subject subject = subjectRepository.findById(subjectId)
+                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
+
+        Major major = null;
+        if (majorId != null) {
+            major = majorRepository.findById(majorId)
+                    .orElseThrow(() -> new BadRequestException("Major không tồn tại"));
+        }
+
+        SemesterSubject ss = new SemesterSubject();
+        ss.setSemester(semester);
+        ss.setSubject(subject);
+        ss.setMajor(major);
+
+        return repository.save(ss);
+    }
+
+    @Override
+    public List<Major> getMajorsBySemesterId(Long semesterId) {
+        return semesterSubjectRepository.findMajorsBySemesterId(semesterId);
+    }
+
+    @Override
+    public List<SemesterSubject> getSubjectsBySemesterId(Long semesterId) {
+        return semesterSubjectRepository.findBySemesterIdAndSubjectIsNotNull(semesterId);
+    }
+
+    @Override
+    @Transactional
+    public void addMajorsToSemester(Long semesterId, List<Long> majorIds) {
+        Semester semester = semesterRepository.findById(semesterId)
+                .orElseThrow(() -> new BadRequestException("Semester not found"));
+
+        for (Long majorId : majorIds) {
+            Major major = majorRepository.findById(majorId)
+                    .orElseThrow(() -> new BadRequestException("Major not found"));
+
+            boolean exists = semesterSubjectRepository.existsBySemesterIdAndMajorId(semesterId, majorId);
+            if (!exists) {
+                SemesterSubject ss = new SemesterSubject();
+                ss.setSemester(semester);
+                ss.setMajor(major);
+                ss.setSubject(null); // đánh dấu major tồn tại
+                semesterSubjectRepository.save(ss);
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects) {
+        Semester semester = semesterRepository.findById(semesterId)
+                .orElseThrow(() -> new BadRequestException("Semester not found"));
+        Major major = null;
+        if(majorId != null){
+            major = majorRepository.findById(majorId)
+                    .orElseThrow(() -> new BadRequestException("Major not found"));
+            boolean majorExists = semesterSubjectRepository.existsBySemesterIdAndMajorId(semesterId, majorId);
+            if (!majorExists) {
+                throw new BadRequestException("Major chưa tồn tại trong kỳ");
+            }
+        }
+
+        for (SubjectRequest request : subjects) {
+            Subject subject = subjectRepository.findById(request.getId())
+                    .orElseThrow(() -> new RuntimeException("Subject not found"));
+            if(!semesterSubjectRepository.existsBySemesterIdAndSubjectId(semesterId, subject.getId())){
+                SemesterSubject ss = new SemesterSubject();
+                ss.setSemester(semester);
+                ss.setMajor(major);
+                ss.setSubject(subject);
+                ss.setWeight(request.getWeight());
+                log.info("syllabus id " + request.getSyllabusId());
+                if(request.getSyllabusId() !=null){
+                    Syllabus syllabus = syllabusRepository.findById(request.getSyllabusId())
+                            .orElseThrow(() -> new RuntimeException("Syllabus not found"));
+                    ss.setSyllabus(syllabus);
+                    syllabus.setSubject(ss.getSubject());
+
+                }
+                semesterSubjectRepository.save(ss);
+            }
+        }
+        // xóa record subject = null
+        semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
+    }
+
+    @Override
+    public List<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId) {
+        // Môn của major
+        List<SemesterSubject> majorSubjects = semesterSubjectRepository
+                .findBySemesterIdAndMajorIdAndSubjectIsNotNull(semesterId, majorId);
+
+        // Môn chung của kỳ
+        List<SemesterSubject> commonSubjects = semesterSubjectRepository
+                .findBySemesterIdAndMajorIsNullAndSubjectIsNotNull(semesterId);
+
+        // Gộp 2 list
+        return Stream.concat(
+                        commonSubjects.stream(),
+                        majorSubjects.stream()
+                )
+                .filter(s -> s.getSubject() != null)
+                .distinct()
+                .toList();
+    }
+
+    @Override
+    public void assignSyllabus(Long semesterId, Long subjectId, Long syllabusId) {
+        SemesterSubject semesterSubject = semesterSubjectRepository.findBySemesterIdAndSubjectId(semesterId, subjectId)
+                .orElseThrow(() -> new BadRequestException("subject không tồn tại"));
+        Syllabus syllabus = syllabusRepository.findById(syllabusId)
+                .orElseThrow(() -> new BadRequestException("Syllabus không tồn tại"));
+        semesterSubject.setSyllabus(syllabus);
+        semesterSubjectRepository.save(semesterSubject);
+    }
+
+    @Override
+    public List<SyllabusComponent> getSyllabusesBySemesterAndSubject(Long semesterId, Long subjectId) {
+        SemesterSubject semesterSubject = semesterSubjectRepository.findBySemesterIdAndSubjectId(semesterId, subjectId)
+                .orElseThrow(() -> new BadRequestException("subject không tồn tại"));
+        if(semesterSubject.getSyllabus() == null){
+            throw new BadRequestException("Chưa có giáo trình");
+        }
+        return semesterSubject.getSyllabus().getSyllabusComponents();
+    }
+}

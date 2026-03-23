@@ -1,67 +1,71 @@
 package vn.edu.fpt.bdbp.trainningservice.controller;
 
+import jakarta.annotation.Nonnull;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectResponse;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusSubjectResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
+import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
+import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.List;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/subjects")
+@RequestMapping(CommonConstants.API_TRAINING_SUBJECT)
 @RequiredArgsConstructor
 public class SubjectController {
 
     private final SubjectService subjectService;
+    private final HistoryLogService historyClient;
+    private final SyllabusService syllabusService;
 
     @PostMapping
-    @PreAuthorize("hasAuthority('SUBJECT_CREATE')")
-    public ResponseEntity<ApiResponse<Subject>> create(@RequestBody Subject subject) {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.create(subject)));
+    public ResponseEntity<ApiResponse<SubjectResponse>> create(@RequestBody SubjectRequest request,
+                                                               @Nonnull HttpServletRequest http) {
+
+        String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        Subject s = subjectService.create(request);
+        historyClient.log(username, "CREATE_SUBJECT", "Tạo môn học", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toSubjectResponse(s)));
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<List<Subject>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll()));
-    }
-
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<Subject>> getById(@PathVariable Integer id) {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.getById(id)));
+    public ResponseEntity<ApiResponse<List<SubjectResponse>>> getAll() {
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll().stream().map(Mapper::toSubjectResponse).toList()));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('SUBJECT_UPDATE')")
-    public ResponseEntity<ApiResponse<Subject>> update(
-            @PathVariable Integer id,
-            @RequestBody Subject subject
-    ) {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.update(id, subject)));
+    public ResponseEntity<ApiResponse<SubjectResponse>> update(@PathVariable Long id,
+                                                 @RequestBody SubjectRequest request,
+                                                 HttpServletRequest http) {
+        String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        Subject s = subjectService.update(id, request);
+        historyClient.log(username, "UPDATE_SUBJECT", "Cập nhật môn học", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toSubjectResponse(s)));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('SUBJECT_DELETE')")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<?>> delete(@PathVariable Long id,
+                                                 HttpServletRequest http) {
+        String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
         subjectService.delete(id);
-        return ResponseEntity.ok(ApiResponse.success(null));
+        historyClient.log(username, "DELETE_SUBJECT", "Xóa môn học", true, "SUCCESS");
+        return ResponseEntity.ok(ApiResponse.success("Deleted"));
     }
-    @GetMapping("/search")
-    @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
-    public ResponseEntity<ApiResponse<Page<Subject>>> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(ApiResponse.success(subjectService.search(keyword, pageable)));
+
+    @GetMapping("/{id}/syllabuses")
+    public ResponseEntity<ApiResponse<List<SyllabusSubjectResponse>>> getSyllabuses(@PathVariable Long id,
+                                                                                    HttpServletRequest http) {
+        List<Syllabus> syllabusList = syllabusService.getBySubjectId(id);
+        return ResponseEntity.ok(ApiResponse.success(syllabusList.stream().map(Mapper::toSyllabusSubjectResponse).toList()));
     }
 }

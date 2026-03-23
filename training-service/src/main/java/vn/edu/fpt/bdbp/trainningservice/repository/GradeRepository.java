@@ -1,0 +1,29 @@
+package vn.edu.fpt.bdbp.trainningservice.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
+
+import java.util.List;
+
+/**
+ * CREATE BY: AnKDQHE130496
+ * CREATE DATE:17/03/2026
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
+ */
+@Repository
+public interface GradeRepository extends JpaRepository<Grade, Long> {
+    @Query("""
+        SELECT g FROM Grade g
+        LEFT JOIN FETCH g.details d
+        WHERE g.semester.id = :semesterId
+          AND (g.major.id = :majorId OR g.major IS NULL)
+        """)
+    List<Grade> findAllWithDetails(Long semesterId, Long majorId);
+    boolean existsByDogCodeAndSemesterIdAndStatus (String dogCode, Long semesterId, int status);
+    List<Grade> findByDogCodeInAndSemesterId(List<String> dogCodes, Long semesterId);
+    List<Grade> findByDogCodeInAndSemesterIdAndStatus(List<String> dogCodes, Long semesterId, int status);
+    List<Grade> findByStatus(int status);
+}

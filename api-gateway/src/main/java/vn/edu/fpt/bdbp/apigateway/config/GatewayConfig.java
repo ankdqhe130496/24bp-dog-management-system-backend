@@ -10,9 +10,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 
+
 /**
  * Config gateway
- * * CREATE BY: AnKDQ
+ *  *
+ *  *
+ *  * CREATE BY: AnKDQ
+ *  * CREATE DATE: 25/01/2026
+ *  * UPDATE BY: ANKDQ
+ *  * UPDATE DATE: 06/02/2026
  */
 @Configuration
 @EnableHystrix
@@ -21,28 +27,35 @@ public class GatewayConfig {
     @Autowired
     private GateWayFilter filter;
 
+    /**
+     * Config router
+     *
+     * @param builder
+     * @return
+     *
+     */
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
-        log.info("RouteLocator loading...");
+        log.info(RouterValidator.class.getName());
         return builder.routes()
-                .route("unit-service", r -> r.path(CommonConstants.API_PREFIX + "/units/**")
+                .route("unit-service", r -> r.path(CommonConstants.API_UNIT + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://unit-service"))
 
-                // AUTH-SERVICE
-                .route("auth-service", r -> r.path(CommonConstants.API_PREFIX + "/auth/**")
+                // AUTH-SERVICE : AnKDQ
+                .route("auth-service", r -> r.path(CommonConstants.API_AUTH + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/users/**")
+
+                .route("user-service", r -> r.path(CommonConstants.API_USER + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/roles/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://auth-service"))
-                .route("user-service", r -> r.path(CommonConstants.API_PREFIX + "/permissions/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://auth-service"))
+
                 // END AUTH-SERVICE
+
+                .route("training-service", r -> r.path(CommonConstants.API_TRAINING + "/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://training-service"))
 
                 // VET-SERVICE
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
@@ -65,25 +78,12 @@ public class GatewayConfig {
                         .uri("lb://vet-service"))
                 // END VET-SERVICE
 
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/subjects/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/term-subjects/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/semesters/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/mark-types/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-                .route("training-service", r -> r.path(CommonConstants.API_PREFIX + "/training-schedules/**")
-                        .filters(f -> f.filter(filter))
-                        .uri("lb://training-service"))
-
-                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/api/dogs/**")
+                //START DOG-SERVICE
+                .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))
+                //END DOG-SERVICE
+
 
                 .route("notification-service", r -> r.path(CommonConstants.API_PREFIX + "/notifications/**")
                         .filters(f -> f.filter(filter))
@@ -95,8 +95,11 @@ public class GatewayConfig {
 
 
                 .build();
-    }
 
+
+
+
+    }
     @PostConstruct
     public void init() {
         log.info("AuthenticationFilter bean loaded: {}", this);

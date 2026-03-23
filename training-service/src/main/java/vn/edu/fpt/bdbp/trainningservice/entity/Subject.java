@@ -6,6 +6,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * CREATE BY: Hoclhhe176114
+ * CREATE DATE:06/02/2026
+ * UPDATE BY: AnKDQHE130496
+ * UPDATE DATE: 17/03/2026
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,26 +24,12 @@ import lombok.Setter;
 public class Subject {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-
-    @Column(name = "subject_code", unique = true)
-    private String subjectCode;
-
-    @Column(name = "subject_name")
-    private String subjectName;
-
-    @Column(name = "is_required")
-    private Boolean isRequired;
-
-    @Column(name = "description", columnDefinition = "TEXT")
+    private Long id;
+    private String name;
     private String description;
-
-    @Column(name = "is_active")
-    private Boolean isActive;
-
-    @Column(name = "major_code")
-    private String majorCode;
-
-    @Column(name = "major_name")
-    private String majorName;
+    @Column(name = "active", nullable = false)
+    private boolean active = true;
+    @OneToMany(mappedBy = "subject", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Syllabus> syllabuses = new ArrayList<>();
+    private int weight;
 }
