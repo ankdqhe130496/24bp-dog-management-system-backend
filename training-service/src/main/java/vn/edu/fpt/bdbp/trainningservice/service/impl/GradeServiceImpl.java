@@ -31,12 +31,11 @@ public class GradeServiceImpl implements GradeService {
 
     private final GradeRepository gradeRepository;
     private final SubjectRepository subjectRepository;
-    private final ScoreComponentRepository componentRepository;
     private final SemesterRepository semesterRepository;
-    private final ComponentWeightRepository weightRepository;
     private final MajorRepository majorRepository;
     private final GradeDetailRepository gradeDetailRepository;
-    private final SemesterSubjectService semesterSubjectService;
+    private final SemesterSubjectRepository semesterSubjectRepository;
+    private final SyllabusComponentRepository syllabusComponentRepository;
 
     @Override
     @Transactional
@@ -47,7 +46,6 @@ public class GradeServiceImpl implements GradeService {
 
         Major major = majorRepository.findById(majorId)
                 .orElseThrow(() -> new BadRequestException("Major not found"));
-        List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId,majorId);
         for (DogGradeRequest dog : dogs) {
             if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(dog.getDogCode(), semesterId, 2)){
                 throw new BadRequestException("Mã chó " + dog.getDogCode() + "đã phân chuyên ngaành");
@@ -71,12 +69,12 @@ public class GradeServiceImpl implements GradeService {
 
         Grade grade = getGradeOrThrow(gradeId);
         Subject subject = getSubjectOrThrow(subjectId);
-        ComponentWeight componentWeight = getComponentWeightOrThrow(componentWeightId);
+        SyllabusComponent syllabusComponent = getSyllabusComponentOrThrow(componentWeightId);
 
         GradeDetail detail = getOrCreateDetail(grade, subject);
 
         Score score = new Score();
-        score.setComponentWeight(componentWeight);
+        score.setSyllabusComponent(syllabusComponent);
         score.setValue(value);
 
         detail.addScore(score);
@@ -125,13 +123,8 @@ public class GradeServiceImpl implements GradeService {
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
 
-    private ScoreComponent getComponentOrThrow(Long id) {
-        return componentRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Component không tồn tại"));
-    }
-
-    private ComponentWeight getComponentWeightOrThrow(Long id) {
-        return weightRepository.findById(id)
+    private SyllabusComponent getSyllabusComponentOrThrow(Long id) {
+        return syllabusComponentRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("ComponentWeight không tồn tại"));
     }
 
@@ -150,17 +143,23 @@ public class GradeServiceImpl implements GradeService {
 
     private double calculateAverageGradeDetail(GradeDetail detail) {
 
-        double total;
-        double totalAvg = 0;
-        int totalWeight = 0;
-        for (Score score: detail.getScores()) {
+        double total = 0;
 
-            double value = score.getValue();
-            int weight = score.getComponentWeight().getWeight();
-            totalWeight += weight;
-            totalAvg += value * weight;
+        Map<Long, List<Score>> grouped = detail.getScores().stream()
+                .collect(Collectors.groupingBy(s -> s.getSyllabusComponent().getId()));
+
+        for (List<Score> scores : grouped.values()) {
+
+            double avg = scores.stream()
+                    .mapToDouble(Score::getValue)
+                    .average()
+                    .orElse(0);
+
+            double weight = scores.get(0).getSyllabusComponent().getWeight();
+
+            total += avg * weight;
         }
-        total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
+
         detail.setAverageScore(total);
 
         return total;
@@ -233,7 +232,7 @@ public class GradeServiceImpl implements GradeService {
             Sheet sheet = workbook.getSheetAt(0);
 
             // 🔥 load component + subject
-            ComponentWeight componentWeight = weightRepository.findById(componentId)
+            SyllabusComponent componentWeight = syllabusComponentRepository.findById(componentId)
                     .orElseThrow(() -> new RuntimeException("ComponentWeight không tồn tại"));
             // 🔥 đọc dogCode trước
             List<String> dogCodes = new ArrayList<>();
@@ -279,7 +278,7 @@ public class GradeServiceImpl implements GradeService {
                             .findFirst()
                             .orElseThrow(() -> new BadRequestException("Grade detail không tồn tại"));
                     Score newScore = new Score();
-                    newScore.setComponentWeight(componentWeight);
+                    newScore.setSyllabusComponent(componentWeight);
                     newScore.setValue(scoreValue);
                     detail.addScore(newScore);
                     calculateAverageGradeDetail(detail);;
@@ -304,6 +303,9 @@ public class GradeServiceImpl implements GradeService {
         Grade grade = gradeRepository.findById(gradeId)
                 .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
         int currentStatus = grade.getStatus();
+        if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(grade.getDogCode(), grade.getSemester().getId(), 2) && status != -1){
+            throw new BadRequestException("Kì này đã phân ngành");
+        }
         switch (status) {
             case 1: // confirm
                 if (currentStatus != 0) {
@@ -319,13 +321,14 @@ public class GradeServiceImpl implements GradeService {
                     throw new BadRequestException("Chỉ status 1 mới có thể approved");
                 }
                 grade.setStatus(2);
-                List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(grade.getSemester().getId(),grade.getMajor().getId());
+                List<SemesterSubject> subjects = semesterSubjectRepository.findBySemesterAndMajorOrDefault(grade.getSemester().getId(),grade.getMajor().getId());
                 List<GradeDetail> gradeDetails = new ArrayList<>();
-                for(Subject s: subjects){
+                for(SemesterSubject s: subjects){
                     GradeDetail gradeDetail = new GradeDetail();
                     gradeDetail.setGrade(grade);
-                    gradeDetail.setSubject(s);
+                    gradeDetail.setSubject(s.getSubject());
                     gradeDetail.setWeight(s.getWeight());
+                    gradeDetail.setSyllabus(s.getSyllabus());
                     gradeDetails.add(gradeDetail);
                 }
                 if (!gradeDetails.isEmpty()){

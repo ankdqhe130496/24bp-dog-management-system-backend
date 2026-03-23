@@ -35,6 +35,10 @@ public class GradeDetail {
     @JoinColumn(name = "subject_id")
     private Subject subject;
 
+    @ManyToOne
+    @JoinColumn(name = "syllabus_id")
+    private Syllabus syllabus;
+
     private double averageScore = 0;
 
     @OneToMany(mappedBy = "gradeDetail", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -51,5 +55,4 @@ public class GradeDetail {
     }
 
     private int weight;
-
 }

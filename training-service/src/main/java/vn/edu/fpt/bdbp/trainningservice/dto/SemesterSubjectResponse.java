@@ -9,5 +9,8 @@ public class SemesterSubjectResponse {
     private Long id;
     private Long semesterId;
     private Long subjectId;
-    private Long majorId;
+    private String subjectName;
+    private Long syllabusId;
+    private String syllabusName;
+    private int subjectWeight;
 }

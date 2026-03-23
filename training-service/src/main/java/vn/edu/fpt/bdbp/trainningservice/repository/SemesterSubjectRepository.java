@@ -10,6 +10,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject, Long> {
@@ -43,4 +44,9 @@ public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject
             @Param("semesterId") Long semesterId,
             @Param("majorId") Long majorId
     );
+
+    Optional<SemesterSubject> findBySemesterIdAndSubjectId(Long semesterId, Long subjectId);
+
+    List<SemesterSubject> findBySemesterIdAndSubjectIsNotNull(Long semesterId);
+    boolean existsBySemesterIdAndSubjectId(Long semesterId, Long subjectId);
 }

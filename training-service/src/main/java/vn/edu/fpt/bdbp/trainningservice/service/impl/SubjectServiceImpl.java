@@ -45,10 +45,14 @@ public class SubjectServiceImpl implements SubjectService {
         return repository.findAll();
     }
 
+    @Override
+    public Subject findById(Long id) {
+        return getOrThrow(id);
+    }
+
     private Subject getOrThrow(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
-
 
 }

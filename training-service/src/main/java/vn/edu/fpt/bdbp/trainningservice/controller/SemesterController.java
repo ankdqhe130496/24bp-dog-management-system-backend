@@ -23,7 +23,6 @@ public class SemesterController {
     private final SemesterService semesterService;
     private final HistoryLogService historyClient;
     private final SemesterSubjectService semesterSubjectService;
-    private final ComponentWeightService componentWeightService;
     private final GradeService gradeService;
 
     @PostMapping
@@ -67,19 +66,19 @@ public class SemesterController {
     public ResponseEntity<ApiResponse<String>> addSubjects(
             @PathVariable Long semesterId,
             @PathVariable Long majorId,
-            @RequestBody List<Long> subjectIds
+            @RequestBody List<SubjectRequest> subjects
     ) {
-        semesterSubjectService.addSubjectsToMajor(semesterId, majorId, subjectIds);
+        semesterSubjectService.addSubjectsToMajor(semesterId, majorId, subjects);
         return ResponseEntity.ok(ApiResponse.success("Subjects added to major"));
     }
 
     @GetMapping("/{semesterId}/majors/{majorId}/subjects")
-    public ResponseEntity<ApiResponse<List<SubjectResponse>>> getSubjects(
+    public ResponseEntity<ApiResponse<List<SemesterSubjectResponse>>> getSubjects(
             @PathVariable Long semesterId,
             @PathVariable Long majorId
     ) {
-        List<Subject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId, majorId);
-        return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSubjectResponse).toList()));
+        List<SemesterSubject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId, majorId);
+        return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSemesterSubjectResponse).toList()));
     }
 
     @GetMapping("/{semesterId}/majors/{majorId}/subjects-dogs")
@@ -93,34 +92,27 @@ public class SemesterController {
     @PostMapping("/{semesterId}/subjects")
     public ResponseEntity<ApiResponse<String>> addCommonSubjects(
             @PathVariable Long semesterId,
-            @RequestBody List<Long> subjectIds
+            @RequestBody List<SubjectRequest> subjects
     ) {
-        semesterSubjectService.addSubjectsToMajor(semesterId, null, subjectIds);
+        semesterSubjectService.addSubjectsToMajor(semesterId, null, subjects);
         return ResponseEntity.ok(ApiResponse.success("Common subjects added"));
     }
 
     @GetMapping("/{semesterId}/subjects")
-    public ResponseEntity<ApiResponse<List<SubjectResponse>>> getSubjectsBySemeterId(
+    public ResponseEntity<ApiResponse<List<SemesterSubjectResponse>>> getSubjectsBySemeterId(
             @PathVariable Long semesterId
     ) {
-        List<Subject> subjects = semesterSubjectService.getSubjectsBySemesterId(semesterId);
-        return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSubjectResponse).toList()));
+        List<SemesterSubject> subjects = semesterSubjectService.getSubjectsBySemesterId(semesterId);
+        return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSemesterSubjectResponse).toList()));
     }
 
-    @GetMapping("/{semesterId}/components")
-    public ResponseEntity<ApiResponse<List<ComponentWeight>>> getBySemester(@PathVariable Long semesterId) {
-        return ResponseEntity.ok(ApiResponse.success(componentWeightService.getBySemester(semesterId)));
-    }
-
-    @PostMapping("/{semesterId}/components")
-    public ResponseEntity<ApiResponse<String>> createComponentWeights(
+    @PostMapping("/{semesterId}/subjects/{subjectId}/syllabuses")
+    public ResponseEntity<ApiResponse<String>> selectSyllabus(
             @PathVariable Long semesterId,
-            @RequestBody List<CreateComponentWeightRequest> req,
-            HttpServletRequest http) {
-
-        String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        componentWeightService.createBatch(semesterId,req);
-        historyClient.log(username, "CREATE_WEIGHT", "Tạo trọng số", true, "SUCCESS");
+            @PathVariable Long subjectId,
+            @RequestBody Long syllabusId
+    ) {
+        semesterSubjectService.assignSyllabus(semesterId, subjectId, syllabusId);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 

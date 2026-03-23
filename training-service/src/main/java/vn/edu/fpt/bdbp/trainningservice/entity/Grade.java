@@ -33,7 +33,6 @@ public class Grade {
     @Column(name = "dog_name")
     private String dogName;
 
-
     @ManyToOne
     @JoinColumn(name = "semester_id")
     private Semester semester;
