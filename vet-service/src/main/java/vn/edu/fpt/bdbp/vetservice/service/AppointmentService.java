@@ -2,7 +2,6 @@ package vn.edu.fpt.bdbp.vetservice.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.vetservice.dto.AppointmentRequest;
@@ -10,25 +9,24 @@ import vn.edu.fpt.bdbp.vetservice.entity.*;
 import vn.edu.fpt.bdbp.vetservice.repository.*;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j // Dùng log thay cho System.err
+@Slf4j
 public class AppointmentService {
 
     private final AppointmentRepository appointmentRepository;
     private final MedicalRecordRepository medicalRecordRepository;
-    private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final NotificationKafkaProducer notificationKafkaProducer; // Đã tiêm chuẩn
 
-    // --- 1. LẤY TẤT CẢ (READ ALL) ---
+    // --- 1. LẤY TẤT CẢ ---
     public List<Appointment> getAllAppointments() {
         return appointmentRepository.findAll();
     }
 
-    // --- 2. LẤY CHI TIẾT (READ ONE) ---
+    // --- 2. LẤY CHI TIẾT ---
     public Appointment getAppointmentById(Long id) {
         return appointmentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch hẹn với ID: " + id));
@@ -51,28 +49,69 @@ public class AppointmentService {
 
         appointmentRepository.save(appointment);
 
-        // Bắn tin nhắn tạo mới sang Kafka
-        sendNotification("📅 Lịch khám mới",
-                "Bé " + request.getDogCode() + " có lịch hẹn vào lúc " + request.getTime());
+        // BẮN KAFKA CHO TẠO MỚI
+        try {
+            notificationKafkaProducer.sendNotification(
+                    "📅 Lịch khám mới",
+                    "Bé " + request.getDogCode() + " có lịch hẹn vào lúc " +
+                            request.getTime().format(DateTimeFormatter.ofPattern("HH:mm dd/MM")),
+                    "APPOINTMENT_CREATE"
+            );
+            log.info("🚀 Đã gọi Producer gửi thông báo TẠO MỚI cho bé {}", request.getDogCode());
+        } catch (Exception e) {
+            log.error("❌ Lỗi khi gọi Producer (Tạo mới): {}", e.getMessage());
+        }
 
         return "Đặt lịch thành công cho mã chó: " + request.getDogCode();
     }
 
-    // --- 4. CẬP NHẬT TRẠNG THÁI (UPDATE STATUS) ---
+    // --- 4. CẬP NHẬT (UPDATE) ---
     @Transactional
-    public Appointment updateStatus(Long id, AppointmentStatus newStatus) {
+    public Appointment update(Long id, AppointmentRequest request) {
         Appointment appointment = getAppointmentById(id);
-        AppointmentStatus oldStatus = appointment.getStatus();
+        StringBuilder changeLog = new StringBuilder();
 
-        appointment.setStatus(newStatus);
+        if (request.getStatus() != null && !request.getStatus().equals(appointment.getStatus())) {
+            changeLog.append("đổi trạng thái sang ").append(getStatusVN(request.getStatus()));
+            appointment.setStatus(request.getStatus());
+        }
+
+        if (request.getTime() != null && !request.getTime().equals(appointment.getAppointmentTime())) {
+            if (changeLog.length() > 0) changeLog.append(" và ");
+            changeLog.append("đổi giờ khám sang ").append(request.getTime().format(DateTimeFormatter.ofPattern("HH:mm dd/MM")));
+            appointment.setAppointmentTime(request.getTime());
+        }
+
         Appointment updated = appointmentRepository.save(appointment);
 
-        // Bắn tin nhắn cập nhật sang Kafka
-        sendNotification("🔄 Cập nhật lịch khám",
-                "Lịch khám của bé " + appointment.getMedicalRecord().getDogCode() +
-                        " đã chuyển từ " + oldStatus + " sang " + newStatus);
+        // BẮN KAFKA CHO CẬP NHẬT
+        if (changeLog.length() > 0) {
+            String message = String.format("Lịch khám của bé %s đã được %s",
+                    appointment.getMedicalRecord().getDogCode(), changeLog.toString());
+
+            try {
+                notificationKafkaProducer.sendNotification(
+                        "Cập nhật lịch khám",
+                        message,
+                        "APPOINTMENT_UPDATE"
+                );
+                log.info("🚀 Đã gọi Producer gửi thông báo CẬP NHẬT cho bé {}", appointment.getMedicalRecord().getDogCode());
+            } catch (Exception e) {
+                log.error("❌ Lỗi khi gọi Producer (Cập nhật): {}", e.getMessage());
+            }
+        }
 
         return updated;
+    }
+
+    private String getStatusVN(AppointmentStatus status) {
+        if (status == null) return "N/A";
+        switch(status) {
+            case SCHEDULED: return "Chờ khám";
+            case COMPLETED: return "Đã khám xong";
+            case CANCELLED: return "Hủy khám";
+            default: return status.toString();
+        }
     }
 
     // --- 5. XÓA (DELETE) ---
@@ -81,23 +120,12 @@ public class AppointmentService {
         Appointment appointment = getAppointmentById(id);
         appointmentRepository.delete(appointment);
 
+        // (Tùy chọn) Bắn thông báo xóa
+        notificationKafkaProducer.sendNotification(
+                "🗑️ Hủy lịch khám",
+                "Lịch khám của bé " + appointment.getMedicalRecord().getDogCode() + " đã bị xóa khỏi hệ thống",
+                "APPOINTMENT_DELETE"
+        );
         log.info("🗑️ Đã xóa lịch hẹn ID: {}", id);
-    }
-
-    /**
-     * Hàm phụ trợ bắn tin nhắn Kafka
-     */
-    private void sendNotification(String title, String message) {
-        try {
-            Map<String, Object> payload = new HashMap<>();
-            payload.put("title", title);
-            payload.put("message", message);
-            payload.put("createdAt", LocalDateTime.now());
-
-            kafkaTemplate.send("notification-topic", payload);
-            log.info("🚀 Đã bắn tin nhắn Kafka: {}", title);
-        } catch (Exception e) {
-            log.error("❌ Lỗi gửi Kafka (Hệ thống vẫn hoạt động): {}", e.getMessage());
-        }
     }
 }

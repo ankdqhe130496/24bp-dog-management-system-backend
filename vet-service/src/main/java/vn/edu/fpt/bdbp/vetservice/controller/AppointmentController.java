@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.vetservice.entity.Appointment;
 import vn.edu.fpt.bdbp.vetservice.entity.AppointmentStatus;
 import vn.edu.fpt.bdbp.vetservice.service.AppointmentService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -37,11 +38,11 @@ public class AppointmentController {
     }
 
     // --- 4. CẬP NHẬT TRẠNG THÁI (Đã hẹn -> Hoàn thành/Hủy) ---
-    @PutMapping("/{id}/status")
-    public ResponseEntity<Appointment> updateStatus(
+    @PutMapping("/{id}")
+    public ResponseEntity<Appointment> update(
             @PathVariable Long id,
-            @RequestParam AppointmentStatus status) {
-        return ResponseEntity.ok(appointmentService.updateStatus(id, status));
+            @RequestBody AppointmentRequest request) {
+        return ResponseEntity.ok(appointmentService.update(id, request));
     }
 
     // --- 5. XÓA LỊCH KHÁM ---

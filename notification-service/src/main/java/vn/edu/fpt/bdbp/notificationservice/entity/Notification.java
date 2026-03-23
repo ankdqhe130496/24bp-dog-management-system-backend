@@ -21,7 +21,11 @@ public class Notification {
     @Column(length = 500)
     private String message;
 
+
+    @Column(name = "is_read")
     private Boolean isRead;
 
+
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 }
