@@ -1,9 +1,7 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
-import vn.edu.fpt.bdbp.trainningservice.dto.SemesterSubjectBatchRequest;
-import vn.edu.fpt.bdbp.trainningservice.entity.Major;
-import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
-import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
 
 import java.util.List;
 
@@ -14,10 +12,13 @@ public interface SemesterSubjectService {
 
     void addMajorsToSemester(Long semesterId, List<Long> majorIds);
 
-    void addSubjectsToMajor(Long semesterId, Long majorId, List<Long> subjectIds);
+    void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects);
 
-    List<Subject> getSubjectsBySemesterId(Long semesterId);
+    List<SemesterSubject> getSubjectsBySemesterId(Long semesterId);
 
-    List<Subject> getSubjectsIncludingCommon(Long semesterId, Long majorId);
+    List<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId);
 
+    void assignSyllabus(Long semesterId, Long subjectId, Long syllabusId);
+
+    List<SyllabusComponent> getSyllabusesBySemesterAndSubject(Long semesterId, Long subjectId);
 }

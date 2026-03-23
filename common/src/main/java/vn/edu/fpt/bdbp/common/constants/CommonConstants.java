@@ -40,6 +40,7 @@ public class CommonConstants {
     public final static String API_TRAINING_SEMESTER = API_TRAINING + "/semesters";
     public final static String API_TRAINING_SEMESTER_SUBJECT = API_TRAINING_SEMESTER + "/subjects";
     public final static String API_TRAINING_SUBJECT = API_TRAINING + "/subjects";
+    public final static String API_TRAINING_SYLLABUS = API_TRAINING + "/syllabuses";
 
 
     //COMMON MESSAGE

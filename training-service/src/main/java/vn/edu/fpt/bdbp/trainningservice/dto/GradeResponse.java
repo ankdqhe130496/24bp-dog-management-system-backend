@@ -19,9 +19,9 @@ public class GradeResponse {
     private double average;
     private int status;
     private String createBy;
-    private LocalDateTime createAt;
+    private String createAt;
     private String confirmBy;
-    private LocalDateTime confirmAt;
+    private String confirmAt;
     private String approveBy;
-    private LocalDateTime approveAt;
+    private String approveAt;
 }

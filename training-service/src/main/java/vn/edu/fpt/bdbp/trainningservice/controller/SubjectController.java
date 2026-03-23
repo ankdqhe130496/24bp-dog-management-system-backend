@@ -9,9 +9,12 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectResponse;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusSubjectResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
+import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.List;
@@ -23,6 +26,7 @@ public class SubjectController {
 
     private final SubjectService subjectService;
     private final HistoryLogService historyClient;
+    private final SyllabusService syllabusService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<SubjectResponse>> create(@RequestBody SubjectRequest request,
@@ -56,5 +60,12 @@ public class SubjectController {
         subjectService.delete(id);
         historyClient.log(username, "DELETE_SUBJECT", "Xóa môn học", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success("Deleted"));
+    }
+
+    @GetMapping("/{id}/syllabuses")
+    public ResponseEntity<ApiResponse<List<SyllabusSubjectResponse>>> getSyllabuses(@PathVariable Long id,
+                                                                                    HttpServletRequest http) {
+        List<Syllabus> syllabusList = syllabusService.getBySubjectId(id);
+        return ResponseEntity.ok(ApiResponse.success(syllabusList.stream().map(Mapper::toSyllabusSubjectResponse).toList()));
     }
 }

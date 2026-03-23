@@ -9,5 +9,6 @@ public interface  SubjectService {
     Subject update(Long id, SubjectRequest request);
     void delete(Long id);
     List<Subject> getAll();
+    Subject findById(Long id);
 
 }

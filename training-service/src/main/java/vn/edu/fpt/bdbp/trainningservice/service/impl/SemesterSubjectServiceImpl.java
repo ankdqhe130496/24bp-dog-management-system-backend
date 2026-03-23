@@ -1,15 +1,12 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
-import vn.edu.fpt.bdbp.common.exception.NotFoundException;
-import vn.edu.fpt.bdbp.trainningservice.dto.SemesterSubjectBatchRequest;
-import vn.edu.fpt.bdbp.trainningservice.dto.SemesterSubjectItemRequest;
-import vn.edu.fpt.bdbp.trainningservice.entity.Major;
-import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
-import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
-import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
+import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +18,13 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class SemesterSubjectServiceImpl implements SemesterSubjectService {
 
+    private static final Logger log = LoggerFactory.getLogger(SemesterSubjectServiceImpl.class);
     private final SemesterSubjectRepository repository;
     private final SemesterRepository semesterRepository;
     private final SubjectRepository subjectRepository;
     private final MajorRepository majorRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
-
+    private final SyllabusRepository syllabusRepository;
 
     @Override
     public SemesterSubject create(Long semesterId, Long subjectId, Long majorId) {
@@ -57,8 +55,8 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     }
 
     @Override
-    public List<Subject> getSubjectsBySemesterId(Long semesterId) {
-        return semesterSubjectRepository.findSubjectsBySemesterId(semesterId);
+    public List<SemesterSubject> getSubjectsBySemesterId(Long semesterId) {
+        return semesterSubjectRepository.findBySemesterIdAndSubjectIsNotNull(semesterId);
     }
 
     @Override
@@ -84,7 +82,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
 
     @Override
     @Transactional
-    public void addSubjectsToMajor(Long semesterId, Long majorId, List<Long> subjectIds) {
+    public void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects) {
         Semester semester = semesterRepository.findById(semesterId)
                 .orElseThrow(() -> new BadRequestException("Semester not found"));
         Major major = null;
@@ -97,22 +95,32 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             }
         }
 
-        for (Long subjectId : subjectIds) {
-            Subject subject = subjectRepository.findById(subjectId)
+        for (SubjectRequest request : subjects) {
+            Subject subject = subjectRepository.findById(request.getId())
                     .orElseThrow(() -> new RuntimeException("Subject not found"));
-            SemesterSubject ss = new SemesterSubject();
-            ss.setSemester(semester);
-            ss.setMajor(major);
-            ss.setSubject(subject);
-            ss.setWeight(subject.getWeight());
-            semesterSubjectRepository.save(ss);
+            if(!semesterSubjectRepository.existsBySemesterIdAndSubjectId(semesterId, subject.getId())){
+                SemesterSubject ss = new SemesterSubject();
+                ss.setSemester(semester);
+                ss.setMajor(major);
+                ss.setSubject(subject);
+                ss.setWeight(request.getWeight());
+                log.info("syllabus id " + request.getSyllabusId());
+                if(request.getSyllabusId() !=null){
+                    Syllabus syllabus = syllabusRepository.findById(request.getSyllabusId())
+                            .orElseThrow(() -> new RuntimeException("Syllabus not found"));
+                    ss.setSyllabus(syllabus);
+                    syllabus.setSubject(ss.getSubject());
+
+                }
+                semesterSubjectRepository.save(ss);
+            }
         }
         // xóa record subject = null
         semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
     }
 
     @Override
-    public List<Subject> getSubjectsIncludingCommon(Long semesterId, Long majorId) {
+    public List<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId) {
         // Môn của major
         List<SemesterSubject> majorSubjects = semesterSubjectRepository
                 .findBySemesterIdAndMajorIdAndSubjectIsNotNull(semesterId, majorId);
@@ -126,8 +134,28 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
                         commonSubjects.stream(),
                         majorSubjects.stream()
                 )
-                .map(SemesterSubject::getSubject)
+                .filter(s -> s.getSubject() != null)
                 .distinct()
                 .toList();
+    }
+
+    @Override
+    public void assignSyllabus(Long semesterId, Long subjectId, Long syllabusId) {
+        SemesterSubject semesterSubject = semesterSubjectRepository.findBySemesterIdAndSubjectId(semesterId, subjectId)
+                .orElseThrow(() -> new BadRequestException("subject không tồn tại"));
+        Syllabus syllabus = syllabusRepository.findById(syllabusId)
+                .orElseThrow(() -> new BadRequestException("Syllabus không tồn tại"));
+        semesterSubject.setSyllabus(syllabus);
+        semesterSubjectRepository.save(semesterSubject);
+    }
+
+    @Override
+    public List<SyllabusComponent> getSyllabusesBySemesterAndSubject(Long semesterId, Long subjectId) {
+        SemesterSubject semesterSubject = semesterSubjectRepository.findBySemesterIdAndSubjectId(semesterId, subjectId)
+                .orElseThrow(() -> new BadRequestException("subject không tồn tại"));
+        if(semesterSubject.getSyllabus() == null){
+            throw new BadRequestException("Chưa có giáo trình");
+        }
+        return semesterSubject.getSyllabus().getSyllabusComponents();
     }
 }

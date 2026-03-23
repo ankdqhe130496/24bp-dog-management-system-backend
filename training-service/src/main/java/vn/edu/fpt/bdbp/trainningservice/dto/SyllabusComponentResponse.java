@@ -5,9 +5,11 @@ import lombok.Data;
 
 @Data
 @Builder
-public class ComponentWeightResponse {
+public class SyllabusComponentResponse {
+
     private Long id;
-    private Long semesterId;
-    private Long componentId;
-    private int weight;
+
+    private String name;
+
+    private Double weight;
 }
