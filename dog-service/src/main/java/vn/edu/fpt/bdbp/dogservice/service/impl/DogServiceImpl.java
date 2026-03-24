@@ -12,6 +12,7 @@ import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogHistory;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
 import vn.edu.fpt.bdbp.dogservice.entity.FeedingLevel;
+import vn.edu.fpt.bdbp.dogservice.mapper.DogHistoryMapper;
 import vn.edu.fpt.bdbp.dogservice.mapper.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogHistoryRepository;
@@ -32,18 +33,21 @@ public class DogServiceImpl implements DogService {
     private final DogHistoryRepository dogHistoryRepository;
     private final FeedingLevelRepository feedingLevelRepository;
     private final DogMapper dogMapper;
+    private final DogHistoryMapper dogHistoryMapper;
 
     public DogServiceImpl(DogRepository dogRepository, CoupleRepository coupleRepository,
                           DogStatusRepository dogStatusRepository,
                           DogHistoryRepository dogHistoryRepository,
                           FeedingLevelRepository feedingLevelRepository,
-                          DogMapper dogMapper) {
+                          DogMapper dogMapper,
+                          DogHistoryMapper dogHistoryMapper) {
         this.dogRepository = dogRepository;
         this.coupleRepository = coupleRepository;
         this.dogStatusRepository = dogStatusRepository;
         this.dogHistoryRepository = dogHistoryRepository;
         this.feedingLevelRepository = feedingLevelRepository;
         this.dogMapper = dogMapper;
+        this.dogHistoryMapper = dogHistoryMapper;
     }
 
     /**
@@ -167,16 +171,8 @@ public class DogServiceImpl implements DogService {
     @Override
     public List<DogHistoryResponseDto> getDogHistory(Long dogId) {
         return dogHistoryRepository.findByDog_IdOrderByCreatedDateDesc(dogId).stream()
-                .map(h -> new DogHistoryResponseDto(
-                        h.getId(),
-                        h.getDog() != null ? h.getDog().getDogCode() : null,
-                        h.getDogStatus() != null ? h.getDogStatus().getId() : null,
-                        h.getNote(),
-                        h.getCreatedBy(),
-                        h.getApproveBy(),
-                        h.getCreatedDate(),
-                        h.getApproveDate()
-                )).collect(Collectors.toList());
+                .map(dogHistoryMapper::entityToResponseDto)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -189,16 +185,7 @@ public class DogServiceImpl implements DogService {
             username = auth.getName();
         }
 
-        DogHistory history = new DogHistory();
-        history.setDog(dog);
-        history.setDogStatus(status);
-        history.setNote(note);
-        history.setCreatedBy(username);
-        history.setCreatedDate(LocalDateTime.now());
-
-        history.setApproveBy(null);
-        history.setApproveDate(null);
-
+        DogHistory history = dogHistoryMapper.createHistoryEntity(dog, status, note, username);
         dogHistoryRepository.save(history);
     }
 }

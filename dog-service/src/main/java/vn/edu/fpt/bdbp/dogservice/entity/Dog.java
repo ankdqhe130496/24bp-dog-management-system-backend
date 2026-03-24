@@ -28,6 +28,10 @@ public class Dog {
     @Column(name = "dog_code", unique = true)
     private String dogCode;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gender")
+    private Gender gender;
+
     @ManyToOne
     @JoinColumn(name = "dog_status_id", nullable = false)
     private DogStatus dogStatus;

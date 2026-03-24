@@ -22,6 +22,7 @@ public class DogMapper {
                 entity.getId(),
                 entity.getName(),
                 entity.getDogCode(),
+                entity.getGender(),
                 entity.getBirthDate(),
                 entity.getDogStatus() != null ? entity.getDogStatus().getId() : null,
                 entity.getCouple() != null ? entity.getCouple().getId() : null,
@@ -43,6 +44,7 @@ public class DogMapper {
         entity.setName(dto.getName());
         entity.setBirthDate(dto.getBirthDate());
         entity.setDogCode(dto.getDogCode());
+        entity.setGender(dto.getGender());
         entity.setDogStatus(dogStatus);
         entity.setCouple(couple);
         entity.setFeedingLevel(feedingLevel);
@@ -60,6 +62,7 @@ public class DogMapper {
         if (entity == null || dto == null) return;
         entity.setName(dto.getName());
         entity.setBirthDate(dto.getBirthDate());
+        entity.setGender(dto.getGender());
         entity.setDogStatus(dogStatus);
         entity.setCouple(couple);
         entity.setFeedingLevel(feedingLevel);

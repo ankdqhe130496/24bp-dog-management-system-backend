@@ -5,6 +5,7 @@ import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.FeedingLevel;
+import vn.edu.fpt.bdbp.dogservice.mapper.FeedingLevelMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.FeedingLevelRepository;
 import vn.edu.fpt.bdbp.dogservice.service.FeedingLevelService;
 
@@ -15,15 +16,18 @@ import java.util.stream.Collectors;
 public class FeedingLevelServiceImpl implements FeedingLevelService {
 
     private final FeedingLevelRepository feedingLevelRepository;
+    private final FeedingLevelMapper feedingLevelMapper;
 
-    public FeedingLevelServiceImpl(FeedingLevelRepository feedingLevelRepository) {
+    public FeedingLevelServiceImpl(FeedingLevelRepository feedingLevelRepository,
+                                   FeedingLevelMapper feedingLevelMapper) {
         this.feedingLevelRepository = feedingLevelRepository;
+        this.feedingLevelMapper = feedingLevelMapper;
     }
 
     @Override
     public List<FeedingLevelResponseDto> getAll() {
         return feedingLevelRepository.findAll().stream()
-                .map(this::toDto)
+                .map(feedingLevelMapper::entityToResponseDto)
                 .collect(Collectors.toList());
     }
 
@@ -31,24 +35,21 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
     public FeedingLevelResponseDto getById(Long id) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Feeding level not found with id: " + id));
-        return toDto(entity);
+        return feedingLevelMapper.entityToResponseDto(entity);
     }
 
     @Override
     public FeedingLevelResponseDto create(FeedingLevelCreateDto dto) {
-        FeedingLevel entity = new FeedingLevel();
-        entity.setNameFeedingLevel(dto.getNameFeedingLevel());
-        entity.setCost(dto.getCost());
-        return toDto(feedingLevelRepository.save(entity));
+        FeedingLevel entity = feedingLevelMapper.createDtoToEntity(dto);
+        return feedingLevelMapper.entityToResponseDto(feedingLevelRepository.save(entity));
     }
 
     @Override
     public FeedingLevelResponseDto update(Long id, FeedingLevelUpdateDto dto) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Feeding level not found with id: " + id));
-        entity.setNameFeedingLevel(dto.getNameFeedingLevel());
-        entity.setCost(dto.getCost());
-        return toDto(feedingLevelRepository.save(entity));
+        feedingLevelMapper.applyUpdateDtoToEntity(entity, dto);
+        return feedingLevelMapper.entityToResponseDto(feedingLevelRepository.save(entity));
     }
 
     @Override
@@ -56,13 +57,5 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
         FeedingLevel entity = feedingLevelRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Feeding level not found with id: " + id));
         feedingLevelRepository.delete(entity);
-    }
-
-    private FeedingLevelResponseDto toDto(FeedingLevel entity) {
-        return new FeedingLevelResponseDto(
-                entity.getId(),
-                entity.getNameFeedingLevel(),
-                entity.getCost()
-        );
     }
 }

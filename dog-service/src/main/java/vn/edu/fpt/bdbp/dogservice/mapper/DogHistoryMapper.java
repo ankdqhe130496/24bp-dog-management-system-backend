@@ -1,0 +1,41 @@
+package vn.edu.fpt.bdbp.dogservice.mapper;
+
+import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
+import vn.edu.fpt.bdbp.dogservice.entity.Dog;
+import vn.edu.fpt.bdbp.dogservice.entity.DogHistory;
+import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
+
+import java.time.LocalDateTime;
+
+@Component
+public class DogHistoryMapper {
+
+    public DogHistoryResponseDto entityToResponseDto(DogHistory entity) {
+        if (entity == null) {
+            return null;
+        }
+        return new DogHistoryResponseDto(
+                entity.getId(),
+                entity.getDog() != null ? entity.getDog().getDogCode() : null,
+                entity.getDogStatus() != null ? entity.getDogStatus().getId() : null,
+                entity.getNote(),
+                entity.getCreatedBy(),
+                entity.getApproveBy(),
+                entity.getCreatedDate(),
+                entity.getApproveDate()
+        );
+    }
+
+    public DogHistory createHistoryEntity(Dog dog, DogStatus status, String note, String createdBy) {
+        DogHistory history = new DogHistory();
+        history.setDog(dog);
+        history.setDogStatus(status);
+        history.setNote(note);
+        history.setCreatedBy(createdBy);
+        history.setCreatedDate(LocalDateTime.now());
+        history.setApproveBy(null);
+        history.setApproveDate(null);
+        return history;
+    }
+}
