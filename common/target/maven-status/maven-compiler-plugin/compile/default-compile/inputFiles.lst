@@ -1,6 +1,8 @@
 D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\constants\CommonConstants.java
 D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\dto\ApiResponse.java
 D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\dto\PageResponse.java
+D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\exception\BadRequestException.java
+D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\exception\NotFoundException.java
 D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\util\DateUtil.java
 D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\util\NumberUtil.java
 D:\doan\24bp-dog-management-system-backend\common\src\main\java\vn\edu\fpt\bdbp\common\util\ResponseCode.java
