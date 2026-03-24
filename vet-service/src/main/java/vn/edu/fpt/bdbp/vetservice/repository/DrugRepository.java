@@ -20,4 +20,5 @@ public interface DrugRepository extends JpaRepository<Drug, Integer> {
 
     List<Drug> findByNameContainingIgnoreCase(String name);
 
+
 }

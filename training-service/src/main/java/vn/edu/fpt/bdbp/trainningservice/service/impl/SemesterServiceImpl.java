@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.trainningservice.dto.SemesterRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
@@ -60,6 +61,6 @@ public class SemesterServiceImpl implements SemesterService {
 
     private Semester getOrThrow(Long id) {
         return semesterRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Semester không tồn tại"));
+                .orElseThrow(() -> new BadRequestException("Semester không tồn tại"));
     }
 }

@@ -6,7 +6,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.vetservice.dto.VisitResponse;
+// Lưu ý: Bạn cần import class ResponseCode vào đây (nhấn Alt + Enter trên IDE)
+// import vn.edu.fpt.bdbp.common.enums.ResponseCode;
+import vn.edu.fpt.bdbp.common.util.ResponseCode;
 import vn.edu.fpt.bdbp.vetservice.entity.Visit;
 import vn.edu.fpt.bdbp.vetservice.service.VisitService;
 
@@ -21,7 +23,7 @@ public class VisitController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('VISIT_VIEW')")
-    public ResponseEntity<ApiResponse<List<VisitResponse>>> getAll() {
+    public ResponseEntity<ApiResponse<List<Visit>>> getAll() {
         return ResponseEntity.ok(
                 ApiResponse.success(visitService.getAll())
         );
@@ -29,7 +31,7 @@ public class VisitController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('VISIT_VIEW')")
-    public ResponseEntity<ApiResponse<VisitResponse>> getById(
+    public ResponseEntity<ApiResponse<Visit>> getById(
             @PathVariable Integer id
     ) {
         return ResponseEntity.ok(
@@ -39,23 +41,33 @@ public class VisitController {
 
     @PostMapping
     @PreAuthorize("hasAuthority('VISIT_CREATE')")
-    public ResponseEntity<ApiResponse<VisitResponse>> create(
+    public ResponseEntity<ApiResponse<?>> create(
             @RequestBody Visit visit
     ) {
-        return ResponseEntity.ok(
-                ApiResponse.success(visitService.create(visit))
-        );
+        try {
+            return ResponseEntity.ok(
+                    ApiResponse.success(visitService.create(visit))
+            );
+        } catch (RuntimeException e) {
+            // SỬA Ở ĐÂY: Truyền thêm ResponseCode (ví dụ: BAD_REQUEST hoặc ERROR tùy Enum của bạn)
+            return ResponseEntity.badRequest().body(ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage()));
+        }
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('VISIT_UPDATE')")
-    public ResponseEntity<ApiResponse<VisitResponse>> update(
+    public ResponseEntity<ApiResponse<?>> update(
             @PathVariable Integer id,
             @RequestBody Visit visit
     ) {
-        return ResponseEntity.ok(
-                ApiResponse.success(visitService.update(id, visit))
-        );
+        try {
+            return ResponseEntity.ok(
+                    ApiResponse.success(visitService.update(id, visit))
+            );
+        } catch (RuntimeException e) {
+            // SỬA Ở ĐÂY: Truyền thêm ResponseCode
+            return ResponseEntity.badRequest().body(ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage()));
+        }
     }
 
     @DeleteMapping("/{id}")
@@ -66,5 +78,4 @@ public class VisitController {
         visitService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
-
 }

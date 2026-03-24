@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
 
         historyLogService.log(username, "NOT_FOUND", request.getRequestURI(), false, ex.getMessage());
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ResponseCode.NOT_FOUND, ex.getMessage()));
     }
 
@@ -54,9 +54,7 @@ public class GlobalExceptionHandler {
                                                           HttpServletRequest request) {
 
         String username = getUsername(request);
-
         log.error("Unhandled exception", ex);
-
         historyLogService.log(username, "SYSTEM_ERROR", request.getRequestURI(), false, ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

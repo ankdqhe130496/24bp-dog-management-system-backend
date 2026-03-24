@@ -16,5 +16,6 @@ public interface MedicalRecordRepository extends JpaRepository<MedicalRecord, In
     Optional<MedicalRecord> findByCode(String code);
 
     boolean existsByCode(String code);
+    Optional<MedicalRecord> findByDogCode(String dogCode);
 
 }

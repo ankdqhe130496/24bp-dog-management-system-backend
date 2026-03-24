@@ -6,5 +6,5 @@ package vn.edu.fpt.bdbp.trainningservice.service;
  * UPDATE DATE: 17/03/2026
  */
 public interface HistoryLogService {
-    void log(String username, String action, String desc, boolean success, String message);
+    void log(String username, String action, String desc, Boolean success, String message);
 }

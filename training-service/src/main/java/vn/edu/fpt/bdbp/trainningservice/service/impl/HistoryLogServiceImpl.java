@@ -20,7 +20,7 @@ public class HistoryLogServiceImpl implements HistoryLogService {
     private final UserHistoryClient userHistoryClient;
 
     @Override
-    public void log(String username, String action, String desc, boolean success, String message) {
+    public void log(String username, String action, String desc, Boolean success, String message) {
         try {
             userHistoryClient.log(
                     new UserHistoryLogRequest(username, action, desc, success, message)

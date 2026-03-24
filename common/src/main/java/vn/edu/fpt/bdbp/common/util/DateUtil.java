@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.Date;
 
 public class DateUtil {
     public static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -37,6 +38,11 @@ public class DateUtil {
 
     public static Instant nowUtc() {
         return Instant.now();
+    }
+
+    public static Date nowDate() {
+        return Date.from(now().atZone(DEFAULT_ZONE).toInstant()
+        );
     }
 
     /* ========== PARSE ========== */

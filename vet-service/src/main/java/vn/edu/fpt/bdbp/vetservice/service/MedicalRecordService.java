@@ -2,117 +2,147 @@ package vn.edu.fpt.bdbp.vetservice.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import vn.edu.fpt.bdbp.vetservice.dto.*;
 import vn.edu.fpt.bdbp.vetservice.entity.*;
 import vn.edu.fpt.bdbp.vetservice.repository.*;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
-/**
- * CREATE BY:
- * CREATE DATE:
- * UPDATE BY:
- * UPDATE DATE:
- */
 @Service
 @RequiredArgsConstructor
 public class MedicalRecordService {
 
     private final MedicalRecordRepository repository;
-    private final PrescriptionRecordRepository prescriptionRepository;
-    private final VaccinationRepository vaccinationRepository;
-    private final DewormingRepository dewormingRepository;
 
-
-
+    /**
+     * Tạo mới bệnh án (Trả về Entity gốc hoặc DTO tùy nhu cầu, ở đây giữ Entity theo form cũ)
+     */
+    @Transactional
     public MedicalRecord create(MedicalRecord medicalRecord) {
-
         if (repository.existsByCode(medicalRecord.getCode())) {
-            throw new RuntimeException("MedicalRecord code already exists");
+            throw new RuntimeException("Mã bệnh án đã tồn tại: " + medicalRecord.getCode());
         }
-
+        if (medicalRecord.getCreatedAt() == null) {
+            medicalRecord.setCreatedAt(LocalDateTime.now());
+        }
         return repository.save(medicalRecord);
     }
 
-
-
-    public List<MedicalRecord> getAll() {
-        return repository.findAll();
+    /**
+     * Lấy danh sách bệnh án (Trả về List DTO để FE hiển thị thống nhất)
+     */
+    @Transactional(readOnly = true)
+    public List<MedicalRecordResponse> getAll() {
+        return repository.findAll().stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
-
-
-    public MedicalRecord getById(Integer id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("MedicalRecord not found"));
-    }
-
-
-
-    public MedicalRecord getByCode(String code) {
-        return repository.findByCode(code)
-                .orElseThrow(() -> new RuntimeException("MedicalRecord not found"));
-    }
-
-
-
-    public MedicalRecord update(Integer id, MedicalRecord updated) {
-
+    /**
+     * Lấy chi tiết theo ID (Dùng cho trang CaseDetail)
+     */
+    @Transactional(readOnly = true)
+    public MedicalRecordResponse getById(Integer id) {
         MedicalRecord record = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("MedicalRecord not found"));
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy bệnh án ID: " + id));
+        return mapToResponse(record);
+    }
+
+    @Transactional(readOnly = true)
+    public MedicalRecordResponse getByCode(String code) {
+        MedicalRecord record = repository.findByCode(code)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy bệnh án mã: " + code));
+        return mapToResponse(record);
+    }
+
+    @Transactional(readOnly = true)
+    public MedicalRecordResponse getByDogCode(String dogCode) {
+        MedicalRecord record = repository.findByDogCode(dogCode)
+                .orElseThrow(() -> new RuntimeException("Chó có mã " + dogCode + " chưa có hồ sơ bệnh án."));
+        return mapToResponse(record);
+    }
+
+    @Transactional
+    public MedicalRecordResponse update(Integer id, MedicalRecord updated) {
+        MedicalRecord record = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy bệnh án ID: " + id));
 
         record.setCode(updated.getCode());
-        record.setCreatedAt(updated.getCreatedAt());
         record.setDogCode(updated.getDogCode());
 
+        if (updated.getCurrentHealthStatus() != null) {
+            record.setCurrentHealthStatus(updated.getCurrentHealthStatus());
+        }
 
-        return repository.save(record);
+        if (updated.getLastVisitDate() != null) {
+            record.setLastVisitDate(updated.getLastVisitDate());
+        }
+
+        return mapToResponse(repository.save(record));
     }
 
-
-    public List<MedicalRecord> search(String keyword) {
+    /**
+     * Tìm kiếm bệnh án
+     */
+    @Transactional(readOnly = true)
+    public List<MedicalRecordResponse> search(String keyword) {
+        if (keyword == null || keyword.isBlank()) return getAll();
 
         return repository.findAll().stream()
-                .filter(r ->
-                        r.getCode().toLowerCase().contains(keyword.toLowerCase()) ||
-                                r.getDogCode().toLowerCase().contains(keyword.toLowerCase())
-                )
+                .filter(r -> r.getCode().toLowerCase().contains(keyword.toLowerCase()) ||
+                        r.getDogCode().toLowerCase().contains(keyword.toLowerCase()))
+                .map(this::mapToResponse)
                 .toList();
     }
 
 
+    private MedicalRecordResponse mapToResponse(MedicalRecord record) {
+        // 1. Map List Visits
+        List<VisitResponse> visitResponses = record.getVisits() != null ? record.getVisits().stream().map(v -> {
 
-//    public MedicalRecord getFullDetail(Integer id) {
-//
-//        MedicalRecord record = getById(id);
-//
-//        record.setPrescriptions(
-//                prescriptionRepository.findByMedicalRecordId(id)
-//        );
-//
-//        record.setVaccinations(
-//                vaccinationRepository.findByMedicalRecordId(id)
-//        );
-//
-//        record.setDewormings(
-//                dewormingRepository.findByMedicalRecordId(id)
-//        );
-//
-//        return record;
-//    }
-//
-//    // =================================================
-//    // 🔥 ADD PRESCRIPTION
-//    // =================================================
-//
-//    public PrescriptionRecord addPrescription(Integer medicalRecordId,
-//                                              PrescriptionRecord prescription) {
-//
-//        MedicalRecord record = getById(medicalRecordId);
-//
-//        prescription.setMedicalRecord(record);
-//
-//        return prescriptionRepository.save(prescription);
-//    }
+            // 2. Map List Prescriptions trong mỗi Visit
+            List<PrescriptionRecordResponse> pResponses = v.getPrescriptions() != null ? v.getPrescriptions().stream().map(p ->
+                    PrescriptionRecordResponse.builder()
+                            .id(p.getId())
+                            .drugCode(p.getDrugCode())
+                            // Lấy thông tin từ quan hệ Drug (quan trọng để có Name và Unit)
+                            .drugName(p.getDrug() != null ? p.getDrug().getName() : "Không xác định")
+                            .unit(p.getDrug() != null ? p.getDrug().getUnit() : "")
+                            .quantity(p.getQuantity())
+                            .build()
+            ).collect(Collectors.toList()) : List.of();
+
+            return VisitResponse.builder()
+                    .id(v.getId())
+                    .medicalRecordId(record.getId())
+                    .visitDate(v.getVisitDate())
+                    .veterinarianName(v.getVeterinarian()) // Map từ veterinarian (Entity)
+                    .diseaseName(v.getDiseaseName())
+                    .symptoms(v.getSymptoms())
+                    .note(v.getNote())
+                    .prescriptions(pResponses)
+                    .build();
+        }).collect(Collectors.toList()) : List.of();
+
+        // 3. Đóng gói vào MedicalRecordResponse
+        return MedicalRecordResponse.builder()
+                .id(record.getId())
+                .code(record.getCode())
+                .dogCode(record.getDogCode())
+                .currentHealthStatus(HealthStatus.valueOf(record.getCurrentHealthStatus()))
+                .lastVisitDate(record.getLastVisitDate())
+                .visits(visitResponses)
+                .build();
+    }
+    @Transactional
+    public void updateStatus(Integer id, String newStatus) {
+        MedicalRecord record = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy hồ sơ số: " + id));
+        record.setCurrentHealthStatus(newStatus);
+        repository.save(record);
+    }
 
 }

@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.apigateway.service.JwtService;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
@@ -16,21 +18,12 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class JwtServiceImpl implements JwtService {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtServiceImpl.class);
-
-    @Value("${jwt.secret}")
-    private String secret;
-
-    @Value("${jwt.expiration}")
-    private long expiration;
-
     private Key getSignKey() {
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        return Keys.hmacShaKeyFor(CommonConstants.SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 
     @Override
     public Claims extractAllClaims(String token) {
-        log.info(secret);
         return Jwts.parserBuilder()
                 .setSigningKey(getSignKey())
                 .build()
@@ -39,7 +32,7 @@ public class JwtServiceImpl implements JwtService {
     }
 
     private boolean isTokenExpired(String token) {
-        return extractAllClaims(token).getExpiration().before(new Date());
+        return extractAllClaims(token).getExpiration().before(DateUtil.nowDate());
     }
 
     @Override

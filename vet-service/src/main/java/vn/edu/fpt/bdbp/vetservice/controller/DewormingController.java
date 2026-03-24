@@ -21,12 +21,14 @@ public class DewormingController {
     @PostMapping
     @PreAuthorize("hasAuthority('DEWORMING_CREATE')")
     public ResponseEntity<ApiResponse<Deworming>> create(@RequestBody Deworming deworming) {
+        // Trả về trực tiếp Entity Deworming
         return ResponseEntity.ok(ApiResponse.success(dewormingService.create(deworming)));
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
     public ResponseEntity<ApiResponse<List<Deworming>>> getAll() {
+        // Trả về danh sách Entity
         return ResponseEntity.ok(ApiResponse.success(dewormingService.getAll()));
     }
 

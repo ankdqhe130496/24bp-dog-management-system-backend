@@ -57,6 +57,7 @@ public class GatewayConfig {
                         .filters(f -> f.filter(filter))
                         .uri("lb://training-service"))
 
+                // VET-SERVICE
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/drugs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
@@ -72,14 +73,32 @@ public class GatewayConfig {
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/vaccinations/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/appointments/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
+                // END VET-SERVICE
 
                 //START DOG-SERVICE
                 .route("dog-service", r -> r.path(CommonConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))
+                //END DOG-SERVICE
+
+
+                .route("notification-service", r -> r.path(CommonConstants.API_PREFIX + "/notifications/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://notification-service"))
+
+                //  Route WebSocket (lb:ws:// để giữ kết nối ổn định)
+                .route("notification-websocket", r -> r.path("/ws/**")
+                        .uri("lb:ws://notification-service"))
+
+
                 .build();
 
-                //END DOG-SERVICE
+
+
+
     }
     @PostConstruct
     public void init() {

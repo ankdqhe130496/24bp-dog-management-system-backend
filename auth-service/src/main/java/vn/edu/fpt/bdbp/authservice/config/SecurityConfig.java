@@ -13,7 +13,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import vn.edu.fpt.bdbp.authservice.security.JwtAccessDeniedHandler;
-import vn.edu.fpt.bdbp.authservice.security.JwtAuthEntryPoint;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationFilter;
 import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
@@ -33,7 +32,6 @@ public class SecurityConfig {
 
     private final UserDetailsServiceImpl userDetailsService;
     private final JwtAuthenticationFilter jwtAuthFilter;
-    private final JwtAuthEntryPoint jwtAuthEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
     /**
@@ -48,11 +46,9 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(CommonConstants.API_PREFIX + "/auth/**").permitAll()
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(jwtAuthEntryPoint)
                         .accessDeniedHandler(jwtAccessDeniedHandler))
                 .userDetailsService(userDetailsService)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)

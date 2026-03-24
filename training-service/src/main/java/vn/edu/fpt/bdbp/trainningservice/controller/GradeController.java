@@ -2,17 +2,21 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
-import vn.edu.fpt.bdbp.trainningservice.dto.AddScoreRequest;
-import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeRequest;
-import vn.edu.fpt.bdbp.trainningservice.dto.UserHistoryLogRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeBatchRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.GradeDetailResponse;
+import vn.edu.fpt.bdbp.trainningservice.dto.GradeResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
+import vn.edu.fpt.bdbp.trainningservice.entity.GradeDetail;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
+import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+
+import java.util.List;
+
 /**
  * CREATE BY: AnKDQHE130496
  * CREATE DATE:17/03/2026
@@ -25,23 +29,83 @@ import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 public class GradeController {
 
     private final GradeService gradeService;
-    private final UserHistoryClient userHistoryClient;
+    private final HistoryLogService userHistoryClient;
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<String>> createGrade(
-            @RequestBody CreateGradeRequest request,
+    @PostMapping()
+    public ResponseEntity<ApiResponse<String>> createGrades(
+            @RequestBody CreateGradeBatchRequest request,
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.createGrade(request.getDogCode(),request.getSemesterId());
-        userHistoryClient.log(new UserHistoryLogRequest(username, "CREATE_GRADE", "Tạo bảng điểm", true, "SUCCESS" ));
+
+        gradeService.createGrades(
+                request.getDogs(),
+                request.getMajorId(),
+                request.getSemesterId(),
+                username
+        );
+        userHistoryClient.log(username, "CREATE_GRADE", "Tạo bảng điểm hàng loạt", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success("Tạo bảng điểm thành công"));
     }
 
-    @PostMapping("/{gradeId}/scores")
+    @GetMapping("/requests")
+    public ResponseEntity<ApiResponse<List<GradeResponse>>> getGrades(
+    ) {
+        List<Grade> gradeList = gradeService.getAllGrades();
+        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+    }
+
+    @GetMapping()
+    public ResponseEntity<ApiResponse<List<GradeResponse>>> getApprovedGrades(
+    ) {
+        List<Grade> gradeList = gradeService.findByStatus(2);
+        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+    }
+
+    @GetMapping("/{gradeId}")
+    public ResponseEntity<ApiResponse<List<GradeDetailResponse>>> getDetail(
+            @PathVariable Long gradeId
+    ) {
+        List<GradeDetail> detailList = gradeService.getDetailByGradeId(gradeId);
+        return ResponseEntity.ok(ApiResponse.success(detailList.stream().map(Mapper::toDetailResponse).toList()));
+    }
+
+    @PatchMapping("/{gradeId}/confirm")
+    public ResponseEntity<ApiResponse<String>> confirm(
+            @PathVariable Long gradeId,
+            HttpServletRequest httpRequest
+    ) {
+        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        gradeService.updateSatus(gradeId, 1, username);
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
+
+    @PatchMapping("/{gradeId}/approve")
+    public ResponseEntity<ApiResponse<String>> approve(
+            @PathVariable Long gradeId,
+            HttpServletRequest httpRequest
+    ) {
+        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        gradeService.updateSatus(gradeId, 2, username);
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
+
+    @PatchMapping("/{gradeId}/reject")
+    public ResponseEntity<ApiResponse<String>> reject(
+            @PathVariable Long gradeId,
+            HttpServletRequest httpRequest
+    ) {
+        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        gradeService.updateSatus(gradeId, -1, username);
+        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+    }
+
+    @PostMapping("/{gradeId}/subjects/{subjectId}/components/{componentWeightId}/scores")
     public ResponseEntity<ApiResponse<String>> addScore(
             @PathVariable Long gradeId,
-            @RequestBody AddScoreRequest request,
+            @PathVariable Long subjectId,
+            @PathVariable Long componentWeightId,
+            @RequestBody Double value,
             HttpServletRequest httpRequest
     ) {
 
@@ -49,14 +113,12 @@ public class GradeController {
 
         gradeService.addScore(
                 gradeId,
-                request.getSubjectId(),
-                request.getComponentId(),
-                request.getValue()
+                subjectId,
+                componentWeightId,
+                value
         );
 
-        userHistoryClient.log(new UserHistoryLogRequest(
-                username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS"
-        ));
+        userHistoryClient.log(username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS");
 
         return ResponseEntity.ok(ApiResponse.success("Thêm điểm thành công"));
     }
@@ -72,9 +134,7 @@ public class GradeController {
 
         Double avg = gradeService.calculateAverage(gradeId, subjectId);
 
-        userHistoryClient.log(new UserHistoryLogRequest(
-                username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS"
-        ));
+        userHistoryClient.log(username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS");
 
         return ResponseEntity.ok(ApiResponse.success(avg));
     }

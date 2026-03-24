@@ -55,6 +55,12 @@ public final class PermissionConstants {
             new PermissionResponse(++i, "VISIT_UPDATE", "VISIT", "UPDATE",   "Cập nhật lần khám"),
             new PermissionResponse(++i, "VISIT_CREATE", "VISIT", "CREATE",   "Thêm lần khám mới"),
 
+            //APPOINTMENTS
+            new PermissionResponse(++i, "APPOINTMENTS_VIEW", "APPOINTMENTS", "VIEW", "Xem danh sách lịch khám"),
+            new PermissionResponse(++i, "APPOINTMENTS_CREATE", "APPOINTMENTS", "CREATE", "Thêm lịch khám mới"),
+            new PermissionResponse(++i, "APPOINTMENTS_UPDATE", "APPOINTMENTS", "UPDATE", "Cập nhật trạng thái lịch khám"),
+            new PermissionResponse(++i, "APPOINTMENTS_DELETE", "APPOINTMENTS", "DELETE", "Xoá lịch khám"),
+
             //TRAINING-SUBJECT
             new PermissionResponse(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionResponse(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),

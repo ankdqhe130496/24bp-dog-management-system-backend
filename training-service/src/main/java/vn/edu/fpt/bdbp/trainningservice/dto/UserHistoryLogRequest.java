@@ -14,6 +14,6 @@ public class UserHistoryLogRequest {
     private String username;
     private String action;
     private String description;
-    private boolean success;
+    private Boolean status;
     private String message;
 }

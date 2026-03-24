@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.config;
 
+import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
@@ -8,8 +9,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
-import vn.edu.fpt.bdbp.trainningservice.security.TrainingAccessDeniedHandler;
-import vn.edu.fpt.bdbp.trainningservice.security.TrainingFilter;
 import vn.edu.fpt.bdbp.trainningservice.security.TrainingAccessDeniedHandler;
 import vn.edu.fpt.bdbp.trainningservice.security.TrainingFilter;
 
@@ -35,7 +34,7 @@ public class SecurityConfig {
      * @throws Exception
      */
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(@Nonnull HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth

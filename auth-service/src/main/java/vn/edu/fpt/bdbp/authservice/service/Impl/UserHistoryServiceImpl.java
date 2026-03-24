@@ -13,6 +13,8 @@ import vn.edu.fpt.bdbp.authservice.repository.UserHistoryRepository;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
 /**
  * CREATE BY: AnKDQ
  * CREATE DATE: 15/03/2026
@@ -36,7 +38,7 @@ public class UserHistoryServiceImpl implements UserHistoryService {
                 .description(request.getDescription())
                 .status(request.getStatus())
                 .message(request.getMessage())
-                .createdAt(LocalDateTime.now())
+                .createdAt(LocalDateTime.now(ZoneOffset.UTC))
                 .build();
 
         repository.save(history);

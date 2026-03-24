@@ -36,6 +36,12 @@ public class SemesterSubject {
     private Subject subject;
 
     @ManyToOne
+    @JoinColumn(name = "syllabus_id")
+    private Syllabus syllabus;
+
+    @ManyToOne
     @JoinColumn(name = "major_id")
     private Major major; // null = môn chung
+
+    private int weight;
 }
