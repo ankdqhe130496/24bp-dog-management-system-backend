@@ -61,15 +61,6 @@ public class DogServiceImpl implements DogService {
     }
 
     /**
-     * Lấy chó theo id
-     **/
-    @Override
-    public DogResponseDto getByDogId(Long id) {
-        Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
-        return dogMapper.entityToResponseDto(dog);
-    }
-
-    /**
      * Lấy chó theo dogCode
      **/
     @Override
@@ -106,11 +97,14 @@ public class DogServiceImpl implements DogService {
     }
 
     /**
-     * Cập nhật chó: resolve status và couple, áp dụng DTO lên entity, lưu và trả DTO.
+     * Cập nhật chó theo dogCode: resolve status và couple, áp dụng DTO lên entity, lưu và trả DTO.
      **/
     @Override
-    public DogResponseDto updateDog(Long id, DogUpdateDto dto) {
-        Dog dog = dogRepository.findById(id).orElseThrow(() -> new RuntimeException("Dog not found"));
+    public DogResponseDto updateDog(String dogCode, DogUpdateDto dto) {
+        Dog dog = dogRepository.findByDogCode(dogCode);
+        if (dog == null) {
+            throw new RuntimeException("Dog not found");
+        }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
         Couple couple = dto.getCoupleId() != null
@@ -130,8 +124,11 @@ public class DogServiceImpl implements DogService {
      * Cập nhật chỉ trạng thái chó (dog_status_id).
      **/
     @Override
-    public DogResponseDto updateDogStatus(Long dogId, Long statusId) {
-        Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));
+    public DogResponseDto updateDogStatus(String dogCode, Long statusId) {
+        Dog dog = dogRepository.findByDogCode(dogCode);
+        if (dog == null) {
+            throw new RuntimeException("Dog not found");
+        }
         
         if (dog.getDogStatus() != null && dog.getDogStatus().getId().equals(statusId)) {
             return dogMapper.entityToResponseDto(dog); // Trạng thái không đổi
@@ -155,8 +152,11 @@ public class DogServiceImpl implements DogService {
      * null thì set couple = null.
      **/
     @Override
-    public DogResponseDto updateDogCouple(Long dogId, Long coupleId) {
-        Dog dog = dogRepository.findById(dogId).orElseThrow(() -> new RuntimeException("Dog not found"));
+    public DogResponseDto updateDogCouple(String dogCode, Long coupleId) {
+        Dog dog = dogRepository.findByDogCode(dogCode);
+        if (dog == null) {
+            throw new RuntimeException("Dog not found");
+        }
         Couple couple = coupleId != null
                 ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
@@ -166,11 +166,11 @@ public class DogServiceImpl implements DogService {
     }
 
     /**
-     * Hàm lấy lịch sử của chó thông qua ID của con chó, (mới viết thêm chưa test)
+     * Hàm lấy lịch sử của chó thông qua dogCode.
      **/
     @Override
-    public List<DogHistoryResponseDto> getDogHistory(Long dogId) {
-        return dogHistoryRepository.findByDog_IdOrderByCreatedDateDesc(dogId).stream()
+    public List<DogHistoryResponseDto> getDogHistory(String dogCode) {
+        return dogHistoryRepository.findByDog_DogCodeOrderByCreatedDateDesc(dogCode).stream()
                 .map(dogHistoryMapper::entityToResponseDto)
                 .collect(Collectors.toList());
     }

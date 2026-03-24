@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
 
+import com.netflix.discovery.CommonConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,9 +21,9 @@ public class DogHistoryController {
 
     private final DogService dogService;
 
-    /** Lấy danh sách lịch sử trạng thái của chó theo id (dog id). */
-    @GetMapping("/{id}/history")
-    public ResponseEntity<ApiResponse<List<DogHistoryResponseDto>>> getDogHistory(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(dogService.getDogHistory(id)));
+    /** Lấy danh sách lịch sử trạng thái của chó theo dogCode. */
+    @GetMapping("/{dogCode}/history")
+    public ResponseEntity<ApiResponse<List<DogHistoryResponseDto>>> getDogHistory(@PathVariable String dogCode) {
+        return ResponseEntity.ok(ApiResponse.success(dogService.getDogHistory(dogCode)));
     }
 }
