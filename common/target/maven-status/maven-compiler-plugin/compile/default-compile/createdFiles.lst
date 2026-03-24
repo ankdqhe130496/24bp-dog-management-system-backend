@@ -1,3 +1,5 @@
+vn\edu\fpt\bdbp\common\exception\BadRequestException.class
+vn\edu\fpt\bdbp\common\exception\NotFoundException.class
 vn\edu\fpt\bdbp\common\dto\PageResponse.class
 vn\edu\fpt\bdbp\common\util\NumberUtil.class
 vn\edu\fpt\bdbp\common\dto\ApiResponse.class
