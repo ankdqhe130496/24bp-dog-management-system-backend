@@ -34,9 +34,9 @@ public class CoupleController {
     }
 
     /** Lấy chi tiết một cặp đôi theo id. */
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<CoupleResponseDto>> getCouple(@PathVariable Long id) {
-        CoupleResponseDto couple = coupleService.getByCoupleId(id);
+    @GetMapping("/{coupleId}")
+    public ResponseEntity<ApiResponse<CoupleResponseDto>> getCouple(@PathVariable Long coupleId) {
+        CoupleResponseDto couple = coupleService.getByCoupleId(coupleId);
         return ResponseEntity.ok(ApiResponse.success(couple));
     }
 
@@ -47,9 +47,9 @@ public class CoupleController {
     }
 
     /** Danh sách chó con thuộc cặp đôi (id là coupleId).  */
-    @GetMapping("/{id}/children")
-    public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long id) {
-        CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(id);
+    @GetMapping("/{coupleId}/children")
+    public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long coupleId) {
+        CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(coupleId);
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 }

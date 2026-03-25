@@ -35,4 +35,14 @@ public class DogUpdateDto {
     private String majorName;
 
     private String caretaker;
+
+    private String dadDogName;
+    private String dadDogCode;
+    private Integer dadDogBirthyear;
+    private String dadDogAddress;
+
+    private String momDogName;
+    private String momDogCode;
+    private Integer momDogBirthyear;
+    private String momDogAddress;
 }

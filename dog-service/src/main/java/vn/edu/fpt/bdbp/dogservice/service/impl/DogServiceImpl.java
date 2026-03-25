@@ -95,6 +95,9 @@ public class DogServiceImpl implements DogService {
                 : null;
 
         Dog dog = dogMapper.createDtoToNewEntity(dto, status, breedingStatus, couple, feedingLevel);
+        if (couple != null) {
+            applyParentInfoFromCouple(dog, couple);
+        }
         Dog saved = dogRepository.save(dog);
 
         // Lưu lịch sử
@@ -125,6 +128,9 @@ public class DogServiceImpl implements DogService {
                 : null;
 
         dogMapper.applyUpdateDtoToEntity(dog, dto, status, breedingStatus, couple, feedingLevel);
+        if (couple != null) {
+            applyParentInfoFromCouple(dog, couple);
+        }
         Dog saved = dogRepository.save(dog);
         return dogMapper.entityToResponseDto(saved);
     }
@@ -196,5 +202,25 @@ public class DogServiceImpl implements DogService {
 
         DogHistory history = dogHistoryMapper.createHistoryEntity(dog, status, note, username);
         dogHistoryRepository.save(history);
+    }
+
+    /**
+     * Khi có coupleId, tự động điền thông tin bố/mẹ để giảm nhập tay ở FE.
+     */
+    private void applyParentInfoFromCouple(Dog targetDog, Couple couple) {
+        targetDog.setDadDogCode(couple.getDadDogCode());
+        targetDog.setMomDogCode(couple.getMomDogCode());
+
+        Dog dadDog = couple.getDadDogCode() != null ? dogRepository.findByDogCode(couple.getDadDogCode()) : null;
+        if (dadDog != null) {
+            targetDog.setDadDogName(dadDog.getName());
+            targetDog.setDadDogBirthyear(dadDog.getBirthDate() != null ? dadDog.getBirthDate().getYear() : null);
+        }
+
+        Dog momDog = couple.getMomDogCode() != null ? dogRepository.findByDogCode(couple.getMomDogCode()) : null;
+        if (momDog != null) {
+            targetDog.setMomDogName(momDog.getName());
+            targetDog.setMomDogBirthyear(momDog.getBirthDate() != null ? momDog.getBirthDate().getYear() : null);
+        }
     }
 }

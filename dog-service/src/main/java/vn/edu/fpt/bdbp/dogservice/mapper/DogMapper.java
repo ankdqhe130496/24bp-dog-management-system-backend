@@ -37,6 +37,14 @@ public class DogMapper {
                 entity.getMajorCode(),
                 entity.getMajorName(),
                 entity.getCaretaker(),
+                entity.getDadDogName(),
+                entity.getDadDogCode(),
+                entity.getDadDogBirthyear(),
+                entity.getDadDogAddress(),
+                entity.getMomDogName(),
+                entity.getMomDogCode(),
+                entity.getMomDogBirthyear(),
+                entity.getMomDogAddress(),
                 entity.isDeath()
         );
     }
@@ -65,6 +73,14 @@ public class DogMapper {
         entity.setMajorCode(dto.getMajorCode());
         entity.setMajorName(dto.getMajorName());
         entity.setCaretaker(dto.getCaretaker());
+        entity.setDadDogName(dto.getDadDogName());
+        entity.setDadDogCode(dto.getDadDogCode());
+        entity.setDadDogBirthyear(dto.getDadDogBirthyear());
+        entity.setDadDogAddress(dto.getDadDogAddress());
+        entity.setMomDogName(dto.getMomDogName());
+        entity.setMomDogCode(dto.getMomDogCode());
+        entity.setMomDogBirthyear(dto.getMomDogBirthyear());
+        entity.setMomDogAddress(dto.getMomDogAddress());
         return entity;
     }
 
@@ -91,5 +107,13 @@ public class DogMapper {
         entity.setMajorCode(dto.getMajorCode());
         entity.setMajorName(dto.getMajorName());
         entity.setCaretaker(dto.getCaretaker());
+        entity.setDadDogName(dto.getDadDogName());
+        entity.setDadDogCode(dto.getDadDogCode());
+        entity.setDadDogBirthyear(dto.getDadDogBirthyear());
+        entity.setDadDogAddress(dto.getDadDogAddress());
+        entity.setMomDogName(dto.getMomDogName());
+        entity.setMomDogCode(dto.getMomDogCode());
+        entity.setMomDogBirthyear(dto.getMomDogBirthyear());
+        entity.setMomDogAddress(dto.getMomDogAddress());
     }
 }

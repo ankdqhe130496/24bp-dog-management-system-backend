@@ -27,8 +27,8 @@ public class CriteriaController {
     }
 
     /** Lấy chi tiết một tiêu chí theo id. */
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<CriteriaResponseDto>> getCriteriaById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(criteriaService.getByCriteriaId(id)));
+    @GetMapping("/{criteriaId}")
+    public ResponseEntity<ApiResponse<CriteriaResponseDto>> getCriteriaById(@PathVariable Long criteriaId) {
+        return ResponseEntity.ok(ApiResponse.success(criteriaService.getByCriteriaId(criteriaId)));
     }
 }

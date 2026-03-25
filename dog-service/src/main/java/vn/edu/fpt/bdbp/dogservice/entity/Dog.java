@@ -39,7 +39,7 @@ public class Dog {
     @ManyToOne
     @JoinColumn(
             name = "breeding_status_id",
-            referencedColumnName = "breeding_status_id"
+            referencedColumnName = "id"
     )
     private BreedingStatus breedingStatus;
 

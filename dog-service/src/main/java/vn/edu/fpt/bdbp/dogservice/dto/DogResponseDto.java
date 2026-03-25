@@ -30,5 +30,13 @@ public class DogResponseDto {
     private String majorCode;
     private String majorName;
     private String caretaker;
+    private String dadDogName;
+    private String dadDogCode;
+    private Integer dadDogBirthyear;
+    private String dadDogAddress;
+    private String momDogName;
+    private String momDogCode;
+    private Integer momDogBirthyear;
+    private String momDogAddress;
     private boolean death;
 }
