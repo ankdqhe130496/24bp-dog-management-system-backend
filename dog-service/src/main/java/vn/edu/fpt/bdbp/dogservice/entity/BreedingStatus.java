@@ -19,7 +19,7 @@ public class BreedingStatus {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "breeding_status_id")
+    @Column(name = "id")
     private Long id;
 
     @Column(name = "code", nullable = false, unique = true)

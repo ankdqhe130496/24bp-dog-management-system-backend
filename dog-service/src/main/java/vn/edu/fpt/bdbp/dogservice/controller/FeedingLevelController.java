@@ -36,16 +36,16 @@ public class FeedingLevelController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(feedingLevelService.create(dto)));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{feedingLevelId}")
     public ResponseEntity<ApiResponse<FeedingLevelResponseDto>> update(
-            @PathVariable Long id,
+            @PathVariable Long feedingLevelId,
             @Valid @RequestBody FeedingLevelUpdateDto dto) {
-        return ResponseEntity.ok(ApiResponse.success(feedingLevelService.update(id, dto)));
+        return ResponseEntity.ok(ApiResponse.success(feedingLevelService.update(feedingLevelId, dto)));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
-        feedingLevelService.delete(id);
+    @DeleteMapping("/{feedingLevelId}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long feedingLevelId) {
+        feedingLevelService.delete(feedingLevelId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 }
