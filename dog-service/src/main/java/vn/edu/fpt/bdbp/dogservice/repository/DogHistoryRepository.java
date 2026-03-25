@@ -8,6 +8,6 @@ import java.util.List;
 
 @Repository
 public interface DogHistoryRepository extends JpaRepository<DogHistory, Long> {
-    /** Tìm lịch sử của một con chó, sắp xếp mới nhất lên đầu. */
-    List<DogHistory> findByDog_IdOrderByCreatedDateDesc(Long dogId);
+    /** Tìm lịch sử của một con chó theo dogCode, sắp xếp mới nhất lên đầu. */
+    List<DogHistory> findByDog_DogCodeOrderByCreatedDateDesc(String dogCode);
 }

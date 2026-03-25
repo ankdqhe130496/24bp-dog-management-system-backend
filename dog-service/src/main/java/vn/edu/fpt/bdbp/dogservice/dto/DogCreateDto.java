@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import vn.edu.fpt.bdbp.dogservice.entity.Gender;
 
 import java.time.LocalDate;
 
@@ -18,7 +19,13 @@ public class DogCreateDto {
     private String dogCode;
 
     @NotNull
+    private Gender gender;
+
+    @NotNull
     private Long dogStatusId;
+
+    @NotNull
+    private Long breedingStatusId;
 
     private Long coupleId;
     private Long feedingLevelId;

@@ -51,6 +51,13 @@ public class CoupleServiceImpl implements CoupleService {
         return coupleMapper.entityToResponseDto(couple);
     }
 
+    @Override
+    public List<CoupleResponseDto> getAllCouples() {
+        return coupleRepository.findAll().stream()
+                .map(coupleMapper::entityToResponseDto)
+                .collect(Collectors.toList());
+    }
+
     /**
      * Lấy thông tin cặp đôi + danh sách chó con thuộc cặp (coupleId).
      **/
@@ -62,6 +69,6 @@ public class CoupleServiceImpl implements CoupleService {
         List<DogResponseDto> dogDtos = dogs.stream()
                 .map(dog -> dogMapper.entityToResponseDto(dog))
                 .collect(Collectors.toList());
-        return new CoupleDogsResponseDto(coupleMapper.entityToResponseDto(couple), dogDtos);
+        return coupleMapper.entityAndDogsToResponseDto(couple, dogDtos);
     }
 }

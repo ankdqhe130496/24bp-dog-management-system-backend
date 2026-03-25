@@ -27,7 +27,4 @@ public class Couple {
 
     @Column(name = "mating_date")
     private LocalDate matingDate;
-
-    @Column(name = "status")
-    private String status;
 }
