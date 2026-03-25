@@ -24,6 +24,9 @@ public class DogCreateDto {
     @NotNull
     private Long dogStatusId;
 
+    @NotNull
+    private Long breedingStatusId;
+
     private Long coupleId;
     private Long feedingLevelId;
     private String unitCode;

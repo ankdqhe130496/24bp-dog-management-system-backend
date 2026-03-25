@@ -1,10 +1,8 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
-
-import com.netflix.discovery.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;

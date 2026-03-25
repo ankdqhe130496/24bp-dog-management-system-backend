@@ -22,8 +22,7 @@ public class CoupleMapper {
                 entity.getId(),
                 entity.getDadDogCode(),
                 entity.getMomDogCode(),
-                entity.getMatingDate(),
-                entity.getStatus()
+                entity.getMatingDate()
         );
     }
 
@@ -34,7 +33,6 @@ public class CoupleMapper {
         entity.setDadDogCode(dto.getDadDogCode());
         entity.setMomDogCode(dto.getMomDogCode());
         entity.setMatingDate(dto.getMatingDate());
-        entity.setStatus(dto.getStatus());
         return entity;
     }
 

@@ -23,7 +23,7 @@ import java.util.List;
 public class CoupleController {
     private final CoupleService coupleService;
 
-    /** Tạo cặp đôi mới (bố, mẹ, ngày phối, trạng thái). */
+    /** Tạo cặp đôi mới (bố, mẹ, ngày phối). */
     @PostMapping
     public ResponseEntity<ApiResponse<CoupleResponseDto>> createCouple(
             @Valid @RequestBody CoupleCreateDto dto) {
