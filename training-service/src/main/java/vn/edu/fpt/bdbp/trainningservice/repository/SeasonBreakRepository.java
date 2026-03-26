@@ -1,0 +1,9 @@
+package vn.edu.fpt.bdbp.trainningservice.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+import vn.edu.fpt.bdbp.trainningservice.entity.SeasonBreak;
+
+@Repository
+public interface SeasonBreakRepository extends JpaRepository<SeasonBreak, Long> {
+}

@@ -41,7 +41,7 @@ public class CommonConstants {
     public final static String API_TRAINING_SEMESTER_SUBJECT = API_TRAINING_SEMESTER + "/subjects";
     public final static String API_TRAINING_SUBJECT = API_TRAINING + "/subjects";
     public final static String API_TRAINING_SYLLABUS = API_TRAINING + "/syllabuses";
-
+    public final static String API_TRAINING_TIMETABLE = API_TRAINING + "/timetables";
 
     //COMMON MESSAGE
     public final static String MESSAGE_TOKEN_INVALID = "Token invalid";

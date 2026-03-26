@@ -251,4 +251,47 @@ public class Mapper {
                 .id(slot.getId())
                 .build();
     }
+
+    public static TimetableResponse toResponse(TimetableEntry e) {
+        return TimetableResponse.builder()
+                .id(e.getId())
+                .date(e.getDate())
+                .startTime(e.getStartTime())
+                .endTime(e.getEndTime())
+                .slotIndex(e.getSlotIndex())
+                .subjectName(e.getSubjectName())
+                .teacher(e.getTeacher())
+                .location(e.getLocation())
+                .note(e.getNote())
+                .syllabusSlotId(
+                        e.getSyllabusSlot() != null ? e.getSyllabusSlot().getId() : null
+                )
+                .build();
+    }
+
+    public static Season toEntity(SeasonRequest req) {
+        Season s = new Season();
+
+        s.setName(req.getName());
+        s.setStartTime(req.getStartTime());
+        s.setEndTime(req.getEndTime());
+        s.setSlotDuration(req.getSlotDuration());
+        s.setBreakBetweenSlots(req.getBreakBetweenSlots());
+        s.setActive(true);
+
+        if (req.getBreaks() != null) {
+            List<SeasonBreak> breaks = req.getBreaks().stream().map(b -> {
+                SeasonBreak sb = new SeasonBreak();
+                sb.setName(b.getName());
+                sb.setStartTime(b.getStartTime());
+                sb.setEndTime(b.getEndTime());
+                sb.setSeason(s);
+                return sb;
+            }).toList();
+
+            s.setBreaks(breaks);
+        }
+
+        return s;
+    }
 }
