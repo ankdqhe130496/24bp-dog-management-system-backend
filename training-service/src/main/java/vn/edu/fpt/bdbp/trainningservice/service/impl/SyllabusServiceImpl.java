@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusComponentRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
@@ -17,6 +18,7 @@ import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,13 +34,26 @@ public class SyllabusServiceImpl implements SyllabusService {
     public void createSyllabus(SyllabusRequest request, String username) {
         Subject subject = subjectRepository.findById(request.getSubjectId())
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
-        Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
+
+        Syllabus syllabus = new Syllabus();
+        syllabus.setTitle(request.getTitle());
+        syllabus.setSubject(subject);
         syllabus.setCreateAt(DateUtil.now());
         syllabus.setCreateBy(username);
         syllabus.setVersion(1);
         syllabus.setActive(true);
-        syllabus.getSyllabusComponents().forEach(c -> c.setSyllabus(syllabus));
-        syllabus.getSyllabusWeeks().forEach(c -> c.setSyllabus(syllabus));
+
+        // 🔥 build tree component
+        List<SyllabusComponent> components = new ArrayList<>();
+
+        for (SyllabusComponentRequest compReq : request.getComponents()) {
+            SyllabusComponent comp = buildComponentTree(compReq, null, syllabus);
+            components.add(comp);
+        }
+        syllabus.setSyllabusComponents(components);
+        // weeks giữ nguyên
+        syllabus.getSyllabusWeeks().forEach(w -> w.setSyllabus(syllabus));
+
         syllabusRepository.save(syllabus);
     }
 
@@ -124,5 +139,29 @@ public class SyllabusServiceImpl implements SyllabusService {
         if (Math.abs(total - 1.0) > 0.0001) {
             throw new RuntimeException("Total weight must be 1.0");
         }
+    }
+
+    private SyllabusComponent buildComponentTree(SyllabusComponentRequest request,
+                                                 SyllabusComponent parent,
+                                                 Syllabus syllabus) {
+
+        SyllabusComponent entity = new SyllabusComponent();
+        entity.setName(request.getName());
+        entity.setWeight(request.getWeight());
+        entity.setParent(parent);
+        entity.setSyllabus(syllabus);
+
+        List<SyllabusComponent> children = new ArrayList<>();
+
+        if (request.getChildren() != null) {
+            for (SyllabusComponentRequest childReq : request.getChildren()) {
+                SyllabusComponent child = buildComponentTree(childReq, entity, syllabus);
+                children.add(child);
+            }
+        }
+
+        entity.setChildren(children);
+
+        return entity;
     }
 }

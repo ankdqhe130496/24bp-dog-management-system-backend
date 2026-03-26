@@ -11,30 +11,17 @@ import java.util.List;
 public class SyllabusResponse {
 
     private Long id;
-
     private String title;
-
     private String description;
-
     private String objectives;
-
     private String assessment;
-
     private Long subjectId;
-
     private Integer version;
-
     private Boolean active;
-
     private List<SyllabusComponentResponse> components;
-
     private List<SyllabusWeekResponse> weeks;
-
     private String createBy;
-
     private LocalDateTime createAt;
-
     private String updateBy;
-
     private LocalDateTime updateAt;
 }

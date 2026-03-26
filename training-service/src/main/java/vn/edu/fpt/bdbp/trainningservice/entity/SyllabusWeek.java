@@ -6,12 +6,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "24bp_syllabus_week")
+@Table(name = "24bp_dms_syllabus_week")
 public class SyllabusWeek {
 
     @Id
@@ -25,4 +27,7 @@ public class SyllabusWeek {
     @ManyToOne
     @JoinColumn(name = "syllabus_id")
     private Syllabus syllabus;
+    @OneToMany(mappedBy = "week", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Slot> slots = new ArrayList<>();
+
 }

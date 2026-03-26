@@ -4,6 +4,7 @@ import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class Mapper {
@@ -13,6 +14,7 @@ public class Mapper {
                 .name(s.getName())
                 .startDate(s.getStartDate())
                 .endDate(s.getEndDate())
+                .active(s.isActive())
                 .build();
     }
 
@@ -146,13 +148,10 @@ public class Mapper {
                 .version(syllabus.getVersion())
                 .active(syllabus.getActive())
                 .components(
-                        syllabus.getSyllabusComponents().stream().map(c ->
-                                SyllabusComponentResponse.builder()
-                                        .id(c.getId())
-                                        .name(c.getName())
-                                        .weight(c.getWeight())
-                                        .build()
-                        ).collect(Collectors.toList())
+                        syllabus.getSyllabusComponents().stream()
+                                .filter(c -> c.getParent() == null) // 🔥 root
+                                .map(Mapper::mapComponentTree)
+                                .collect(Collectors.toList())
                 )
                 .weeks(
                         syllabus.getSyllabusWeeks().stream().map(c ->
@@ -176,6 +175,21 @@ public class Mapper {
                 .id(component.getId())
                 .name(component.getName())
                 .weight(component.getWeight())
+                .build();
+    }
+
+    private static SyllabusComponentResponse mapComponentTree(SyllabusComponent c) {
+
+        return SyllabusComponentResponse.builder()
+                .id(c.getId())
+                .name(c.getName())
+                .weight(c.getWeight())
+                .children(
+                        c.getChildren() == null ? List.of() :
+                                c.getChildren().stream()
+                                        .map(Mapper::mapComponentTree)
+                                        .collect(Collectors.toList())
+                )
                 .build();
     }
 }

@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,10 +20,18 @@ public class SyllabusComponent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String name; // Midterm, Final, Assignment...
-    private Double weight; // 0.3, 0.5,...
+
+    private String name; // TEST, FINAL, KTTX, KTĐK...
+    private Double weight;
 
     @ManyToOne
-    @JoinColumn(name = "syllabus_id", nullable = false)
+    @JoinColumn(name = "parent_id")
+    private SyllabusComponent parent;
+
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
+    private List<SyllabusComponent> children = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "syllabus_id")
     private Syllabus syllabus;
 }
