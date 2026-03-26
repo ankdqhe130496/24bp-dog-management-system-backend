@@ -5,9 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.trainningservice.util.SlotStatus;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -23,29 +20,12 @@ public class Slot {
 
     private String title;
 
-    @Column(columnDefinition = "TEXT")
-    private String content;
-
-    private LocalDateTime startTime;
-    private LocalDateTime endTime;
-
+    private int duration;
     private int slotOrder;
 
-    // lưu int trong DB
-    @Column(nullable = false)
-    private int status;
-
     @ManyToOne
-    @JoinColumn(name = "week_id", nullable = false)
+    @JoinColumn(name = "week_id")
     private SyllabusWeek week;
 
-    // ===== Helper dùng enum cho đỡ lú =====
 
-    public SlotStatus getStatusEnum() {
-        return SlotStatus.fromValue(this.status);
-    }
-
-    public void setStatusEnum(SlotStatus status) {
-        this.status = status.getValue();
-    }
 }

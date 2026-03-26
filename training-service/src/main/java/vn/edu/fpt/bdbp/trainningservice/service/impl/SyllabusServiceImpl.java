@@ -5,19 +5,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.trainningservice.dto.SlotRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusComponentRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
-import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
-import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
-import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusComponent;
-import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusWeek;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusWeekRequest;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusComponentRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
-import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -163,5 +160,34 @@ public class SyllabusServiceImpl implements SyllabusService {
         entity.setChildren(children);
 
         return entity;
+    }
+
+    private Slot buildSlot(SlotRequest req, SyllabusWeek week) {
+        Slot slot = new Slot();
+
+        slot.setTitle(req.getTitle());
+        slot.setDuration(req.getDuration());
+        slot.setSlotOrder(req.getSlotOrder());
+        slot.setWeek(week);
+
+        return slot;
+    }
+
+    private SyllabusWeek buildWeek(SyllabusWeekRequest req, Syllabus syllabus) {
+        SyllabusWeek week = new SyllabusWeek();
+
+        week.setWeekNumber(req.getWeekNumber());
+        week.setSyllabus(syllabus);
+
+        List<Slot> slots = new ArrayList<>();
+
+        if (req.getSlots() != null && !req.getSlots().isEmpty()) {
+            for (SlotRequest sReq : req.getSlots()) {
+                slots.add(buildSlot(sReq, week));
+            }
+        }
+        week.setSlots(slots);
+
+        return week;
     }
 }

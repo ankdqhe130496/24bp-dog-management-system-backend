@@ -39,6 +39,13 @@ public class SemesterController {
         return ResponseEntity.ok(ApiResponse.success(Mapper.toSemesterResponse(s)));
     }
 
+    @GetMapping("/{semesterId}")
+    public ResponseEntity<ApiResponse<SemesterResponse>> getById(
+            @PathVariable Long semesterId
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toSemesterResponse(semesterService.getById(semesterId))));
+    }
+
     @GetMapping
     public ResponseEntity<ApiResponse<List<SemesterResponse>>> getAll() {
 
