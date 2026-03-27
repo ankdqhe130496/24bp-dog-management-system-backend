@@ -41,9 +41,8 @@ public class SyllabusController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<SyllabusResponse>>> getBySubject(
-            @RequestParam Long subjectId
     ) {
-        List<Syllabus> list = syllabusService.getBySubject(subjectId);
+        List<Syllabus> list = syllabusService.getAll();
 
         return ResponseEntity.ok(
                 ApiResponse.success(
@@ -71,6 +70,7 @@ public class SyllabusController {
         return ResponseEntity.ok( ApiResponse.success((syllabusComponents.stream().map(Mapper::toSyllabusComponentResponse).toList())));
     }
 
+
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<String>> update(
             @PathVariable Long id,
@@ -78,12 +78,7 @@ public class SyllabusController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
-        Subject subject = subjectService.findById(request.getSubjectId());
-
-        Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
-
-        syllabusService.updateSyllabus(id, syllabus, username);
+        syllabusService.updateSyllabus(id, request, username);
 
         userHistoryClient.log(username, "UPDATE_SYLLABUS", "Cập nhật syllabus", true, "SUCCESS");
 

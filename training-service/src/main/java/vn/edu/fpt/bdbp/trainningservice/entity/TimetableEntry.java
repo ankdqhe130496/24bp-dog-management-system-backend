@@ -44,8 +44,5 @@ public class TimetableEntry {
     private Semester semester;
 
     @ManyToOne
-    private Season season;
-
-    @ManyToOne
     private Slot syllabusSlot;
 }

@@ -10,4 +10,5 @@ import java.util.List;
 @Repository
 public interface TimetableRepository extends JpaRepository<TimetableEntry, Long> {
     List<TimetableEntry> findBySemesterIdAndDate(Long semesterId, LocalDate date);
+    List<TimetableEntry> findBySemesterId(Long semesterId);
 }
