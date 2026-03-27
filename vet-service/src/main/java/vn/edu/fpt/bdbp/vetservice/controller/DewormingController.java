@@ -31,6 +31,12 @@ public class DewormingController {
         // Trả về danh sách Entity
         return ResponseEntity.ok(ApiResponse.success(dewormingService.getAll()));
     }
+    @GetMapping("/dog/{dogCode}")
+    @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
+    public ResponseEntity<ApiResponse<List<Deworming>>> getByDogCode(@PathVariable String dogCode) {
+        // Trả về danh sách tẩy ký sinh trùng của một chú chó cụ thể
+        return ResponseEntity.ok(ApiResponse.success(dewormingService.getByDogCode(dogCode)));
+    }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
