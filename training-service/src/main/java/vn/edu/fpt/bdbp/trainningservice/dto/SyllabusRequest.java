@@ -1,7 +1,9 @@
 package vn.edu.fpt.bdbp.trainningservice.dto;
 
 import lombok.Data;
+import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusComponent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data

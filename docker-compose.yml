@@ -149,7 +149,6 @@ services:
     networks:
       - backend-net
 
-
   notification-service:
      build:
        context: .

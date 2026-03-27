@@ -13,6 +13,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
 import vn.edu.fpt.bdbp.trainningservice.entity.GradeDetail;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
+import vn.edu.fpt.bdbp.trainningservice.util.GradeStatus;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.List;
@@ -76,7 +77,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.updateSatus(gradeId, 1, username);
+        gradeService.updateSatus(gradeId, GradeStatus.CONFIRMED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
@@ -86,7 +87,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.updateSatus(gradeId, 2, username);
+        gradeService.updateSatus(gradeId, GradeStatus.APPROVED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
@@ -96,7 +97,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.updateSatus(gradeId, -1, username);
+        gradeService.updateSatus(gradeId, GradeStatus.REJECTED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
@@ -119,7 +120,6 @@ public class GradeController {
         );
 
         userHistoryClient.log(username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS");
-
         return ResponseEntity.ok(ApiResponse.success("Thêm điểm thành công"));
     }
 
@@ -131,11 +131,8 @@ public class GradeController {
     ) {
 
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
         Double avg = gradeService.calculateAverage(gradeId, subjectId);
-
         userHistoryClient.log(username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS");
-
         return ResponseEntity.ok(ApiResponse.success(avg));
     }
 
