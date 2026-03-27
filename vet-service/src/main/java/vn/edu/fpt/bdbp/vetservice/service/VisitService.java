@@ -3,14 +3,14 @@ package vn.edu.fpt.bdbp.vetservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import vn.edu.fpt.bdbp.vetservice.entity.Drug;
-import vn.edu.fpt.bdbp.vetservice.entity.MedicalRecord;
-import vn.edu.fpt.bdbp.vetservice.entity.PrescriptionRecord;
-import vn.edu.fpt.bdbp.vetservice.entity.Visit;
-import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository; // Import thêm repo thuốc
+import vn.edu.fpt.bdbp.vetservice.entity.*;
+import vn.edu.fpt.bdbp.vetservice.repository.DiseaseDictionaryRepository;
+import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository;
 import vn.edu.fpt.bdbp.vetservice.repository.MedicalRecordRepository;
 import vn.edu.fpt.bdbp.vetservice.repository.VisitRepository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,110 +20,114 @@ public class VisitService {
 
     private final VisitRepository repository;
     private final MedicalRecordRepository medicalRecordRepository;
-    private final DrugRepository drugRepository; // Bổ sung kho thuốc để trừ số lượng
+    private final DrugRepository drugRepository;
+    private final DiseaseDictionaryRepository diseaseDictionaryRepository;
 
+    /**
+     * Trả về trực tiếp danh sách Entity Visit
+     */
     public List<Visit> getAll() {
-        // Trả trực tiếp list Entity từ database
         return repository.findAll();
     }
 
+    /**
+     * Trả về trực tiếp Entity Visit theo ID
+     */
     public Visit getById(Integer id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Visit not found"));
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy lượt khám với ID: " + id));
     }
 
     /**
-     * HÀM CREATE ĐÃ ĐƯỢC NÂNG CẤP: Lưu lượt khám + Xử lý đơn thuốc + Trừ kho an toàn
+     * HÀM CREATE: Lưu lượt khám + Xử lý đơn thuốc chi tiết + Trừ kho + Cập nhật bệnh án
      */
     @Transactional
     public Visit create(Visit visit) {
-        // 1. Kiểm tra xem visit gửi lên có chứa thông tin ID hồ sơ không
+        // 1. Kiểm tra Hồ sơ bệnh án (MedicalRecord)
         if (visit.getMedicalRecord() == null || visit.getMedicalRecord().getId() == null) {
-            throw new RuntimeException("Lỗi: Không tìm thấy ID hồ sơ bệnh án gắn kèm!");
-        }
-        if (visit.getVisitDate() == null) {
-            visit.setVisitDate(java.time.LocalDate.now());
+            throw new RuntimeException("Lỗi: Lượt khám phải gắn liền với một mã hồ sơ bệnh án!");
         }
 
-        // 2. Đi tìm ông "Cha" (MedicalRecord) thực sự trong DB
-        Integer recordId = visit.getMedicalRecord().getId();
-        MedicalRecord record = medicalRecordRepository.findById(recordId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy hồ sơ với ID: " + recordId));
+        MedicalRecord record = medicalRecordRepository.findById(visit.getMedicalRecord().getId())
+                .orElseThrow(() -> new RuntimeException("Hồ sơ bệnh án không tồn tại!"));
 
-        // 3. Thiết lập mối quan hệ chính xác
+        // 2. Thiết lập thông tin cơ bản
         visit.setMedicalRecord(record);
+        if (visit.getVisitDate() == null) visit.setVisitDate(LocalDate.now());
+        if (visit.getCreatedAt() == null) visit.setCreatedAt(LocalDateTime.now());
 
+        // 3. Xử lý Đơn thuốc & Trừ kho (Bổ sung Liều lượng, Đường dùng, Tần suất)
         if (visit.getPrescriptions() != null && !visit.getPrescriptions().isEmpty()) {
-
-            // TẠO DANH SÁCH MỚI CHỈ CHỨA CÁC ĐƠN THUỐC HỢP LỆ (Lọc bỏ các dòng trống)
             List<PrescriptionRecord> validPrescriptions = new ArrayList<>();
 
-            for (PrescriptionRecord prescription : visit.getPrescriptions()) {
+            for (PrescriptionRecord p : visit.getPrescriptions()) {
+                if (p.getDrugCode() == null || p.getQuantity() == null || p.getQuantity() <= 0) continue;
 
-                String drugCode = prescription.getDrugCode();
-                Integer quantity = prescription.getQuantity();
+                // Tìm thuốc trong kho
+                Drug drug = drugRepository.findByCode(p.getDrugCode())
+                        .orElseThrow(() -> new RuntimeException("Thuốc [" + p.getDrugCode() + "] không tồn tại trong kho!"));
 
-                if (drugCode == null || drugCode.isEmpty() || quantity == null || quantity <= 0) {
-                    continue; // Bỏ qua nhưng KHÔNG add vào validPrescriptions
+                // Kiểm tra và trừ tồn kho
+                if (drug.getQuantity() < p.getQuantity()) {
+                    throw new RuntimeException("Thuốc [" + drug.getName() + "] không đủ! Kho: " + drug.getQuantity());
                 }
+                drug.setQuantity(drug.getQuantity() - p.getQuantity());
+                drugRepository.save(drug);
 
-                // Lấy thông tin thuốc từ kho
-                Drug drug = drugRepository.findByCode(drugCode)
-                        .orElseThrow(() -> new RuntimeException("Không tìm thấy thuốc có mã: " + drugCode));
+                // Gắn quan hệ và giữ lại các trường y khoa mới
+                p.setVisit(visit);
+                p.setDrug(drug);
+                // Các trường dosage, usageRoute, frequency sẽ được Hibernate tự map từ JSON gửi lên vào Entity
 
-                // KIỂM TRA TỒN KHO - Nếu thiếu thì báo lỗi ngay để Rollback
-                if (drug.getQuantity() < quantity) {
-                    throw new RuntimeException("Thuốc [" + drug.getName() + "] không đủ số lượng! " +
-                            "Kho còn: " + drug.getQuantity() + ", Yêu cầu: " + quantity);
-                }
-
-                // Trừ số lượng tồn kho
-                drug.setQuantity(drug.getQuantity() - quantity);
-
-                // Quan trọng: Gắn ngược lại Lượt khám (Visit) cho Đơn thuốc (Prescription)
-                prescription.setVisit(visit);
-
-                // QUAN TRỌNG: Gắn object Drug vào để Hibernate biết khóa ngoại drug_code là gì
-                prescription.setDrug(drug);
-
-                // Đưa vào danh sách hợp lệ
-                validPrescriptions.add(prescription);
+                validPrescriptions.add(p);
             }
-
-            // Ghi đè lại bằng danh sách đã lọc sạch sẽ
             visit.setPrescriptions(validPrescriptions);
         }
 
-        // 4. Lưu visit (Lúc này nhờ CascadeType.ALL, danh sách thuốc cũng tự động lưu)
-        Visit savedVisit = repository.save(visit);
-
-        // 5. Cập nhật thông tin sang MedicalRecord
-        record.setLastVisitDate(savedVisit.getVisitDate());
-
-        // Cập nhật trạng thái chó (Nếu bạn đang quản lý trạng thái)
-        if (record.getCurrentHealthStatus() == null || record.getCurrentHealthStatus().equals("KHỎE_MẠNH")) {
-            record.setCurrentHealthStatus("ĐANG_ĐIỀU_TRỊ");
+        // 4. Liên kết với Từ điển bệnh lý (Nếu có ID bệnh gửi lên)
+        if (visit.getDiseaseDictionary() != null && visit.getDiseaseDictionary().getId() != null) {
+            DiseaseDictionary dd = diseaseDictionaryRepository.findById(visit.getDiseaseDictionary().getId())
+                    .orElse(null);
+            visit.setDiseaseDictionary(dd);
         }
 
+        // 5. Lưu Visit & Cập nhật MedicalRecord
+        Visit savedVisit = repository.save(visit);
+
+        record.setLastVisitDate(savedVisit.getVisitDate());
+        // Nếu chó đang "KHỎE_MẠNH" mà đi khám thì đổi sang "ĐANG_ĐIỀU_TRỊ"
+        if ("KHỎE_MẠNH".equals(record.getCurrentHealthStatus())) {
+            record.setCurrentHealthStatus("ĐANG_ĐIỀU_TRỊ");
+        }
         medicalRecordRepository.save(record);
 
         return savedVisit;
     }
 
+    /**
+     * HÀM UPDATE: Cập nhật thông tin khám và thủ thuật ngoại khoa
+     */
     @Transactional
     public Visit update(Integer id, Visit updated) {
-        Visit visit = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Visit not found"));
+        Visit visit = getById(id);
 
+        // Cập nhật các trường thông tin khám
         visit.setVisitDate(updated.getVisitDate());
         visit.setVeterinarian(updated.getVeterinarian());
         visit.setDiseaseName(updated.getDiseaseName());
         visit.setSymptoms(updated.getSymptoms());
         visit.setNote(updated.getNote());
 
+        // --- CẬP NHẬT TRƯỜNG Y KHOA MỚI ---
+        visit.setSurgicalProcedure(updated.getSurgicalProcedure()); // Thủ thuật (khâu, nẹp...)
+
+        if (updated.getDiseaseDictionary() != null) {
+            visit.setDiseaseDictionary(updated.getDiseaseDictionary());
+        }
+
         Visit saved = repository.save(visit);
 
-        // Cập nhật lại ngày khám ở bảng mẹ nếu cần
+        // Đồng bộ ngày khám cuối cùng sang MedicalRecord
         if (saved.getMedicalRecord() != null) {
             MedicalRecord record = saved.getMedicalRecord();
             record.setLastVisitDate(saved.getVisitDate());
@@ -133,7 +137,9 @@ public class VisitService {
         return saved;
     }
 
+    @Transactional
     public void delete(Integer id) {
+        if (!repository.existsById(id)) throw new RuntimeException("Không tìm thấy lượt khám để xóa!");
         repository.deleteById(id);
     }
 }

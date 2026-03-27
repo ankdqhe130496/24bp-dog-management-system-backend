@@ -21,20 +21,18 @@ public class DewormingController {
     @PostMapping
     @PreAuthorize("hasAuthority('DEWORMING_CREATE')")
     public ResponseEntity<ApiResponse<Deworming>> create(@RequestBody Deworming deworming) {
-        // Trả về trực tiếp Entity Deworming
         return ResponseEntity.ok(ApiResponse.success(dewormingService.create(deworming)));
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
     public ResponseEntity<ApiResponse<List<Deworming>>> getAll() {
-        // Trả về danh sách Entity
         return ResponseEntity.ok(ApiResponse.success(dewormingService.getAll()));
     }
+
     @GetMapping("/dog/{dogCode}")
     @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
     public ResponseEntity<ApiResponse<List<Deworming>>> getByDogCode(@PathVariable String dogCode) {
-        // Trả về danh sách tẩy ký sinh trùng của một chú chó cụ thể
         return ResponseEntity.ok(ApiResponse.success(dewormingService.getByDogCode(dogCode)));
     }
 
@@ -46,10 +44,7 @@ public class DewormingController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('DEWORMING_UPDATE')")
-    public ResponseEntity<ApiResponse<Deworming>> update(
-            @PathVariable Integer id,
-            @RequestBody Deworming deworming
-    ) {
+    public ResponseEntity<ApiResponse<Deworming>> update(@PathVariable Integer id, @RequestBody Deworming deworming) {
         return ResponseEntity.ok(ApiResponse.success(dewormingService.update(id, deworming)));
     }
 }

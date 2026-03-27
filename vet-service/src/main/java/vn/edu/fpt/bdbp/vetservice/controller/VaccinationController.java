@@ -29,6 +29,7 @@ public class VaccinationController {
     public ResponseEntity<ApiResponse<List<Vaccination>>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(vaccinationService.getAll()));
     }
+
     @GetMapping("/dog/{dogCode}")
     @PreAuthorize("hasAuthority('VACCINATION_VIEW')")
     public ResponseEntity<ApiResponse<List<Vaccination>>> getByDogCode(@PathVariable String dogCode) {
@@ -43,10 +44,7 @@ public class VaccinationController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('VACCINATION_UPDATE')")
-    public ResponseEntity<ApiResponse<Vaccination>> update(
-            @PathVariable Integer id,
-            @RequestBody Vaccination vaccination
-    ) {
+    public ResponseEntity<ApiResponse<Vaccination>> update(@PathVariable Integer id, @RequestBody Vaccination vaccination) {
         return ResponseEntity.ok(ApiResponse.success(vaccinationService.update(id, vaccination)));
     }
 }

@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.vetservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -10,6 +11,7 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Builder
 public class PrescriptionRecord {
 
@@ -19,6 +21,19 @@ public class PrescriptionRecord {
 
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
+
+    // --- CÁC TRƯỜNG BỔ SUNG TỪ TÀI LIỆU Y KHOA ---
+
+    @Column(name = "dosage", length = 100)
+    private String dosage; // Liều lượng (VD: 50mg/kg, 1 ống/con) [cite: 24, 37, 51]
+
+    @Column(name = "usage_route", length = 100)
+    private String usageRoute; // Đường dùng (VD: Uống, Tiêm bắp, Tiêm dưới da) [cite: 24, 34, 159]
+
+    @Column(name = "frequency", length = 100)
+    private String frequency; // Tần suất (VD: Chia 2 lần/ngày, Dùng liên tục 5 ngày) [cite: 51, 71, 110]
+
+    // --- GIỮ NGUYÊN CÁC QUAN HỆ CŨ ---
 
     // Quan hệ N-1 với Visit
     @ManyToOne(fetch = FetchType.LAZY)
