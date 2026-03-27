@@ -15,11 +15,6 @@ public interface DogService {
     List<DogResponseDto> getAllDog();
 
     /**
-     * Lấy chó theo id.
-     **/
-    DogResponseDto getByDogId(Long id);
-
-    /**
      * Lấy chó theo mã chó (dogCode).
      **/
     DogResponseDto getByDogCode(String dogCode);
@@ -30,22 +25,22 @@ public interface DogService {
     DogResponseDto createDog(DogCreateDto dto);
 
     /**
-     * Cập nhật thông tin chó.
+     * Cập nhật thông tin chó theo dogCode.
      **/
-    DogResponseDto updateDog(Long id, DogUpdateDto dto);
+    DogResponseDto updateDog(String dogCode, DogUpdateDto dto);
 
     /**
      * Cập nhật trạng thái chó (đổi dog_status_id).
      **/
-    DogResponseDto updateDogStatus(Long dogId, Long statusId);
+    DogResponseDto updateDogStatus(String dogCode, Long statusId);
 
     /**
      * Gán hoặc bỏ gán cặp đôi cho chó (coupleId = null thì bỏ gán).
      **/
-    DogResponseDto updateDogCouple(Long dogId, Long coupleId);
+    DogResponseDto updateDogCouple(String dogCode, Long coupleId);
 
     /**
      * Lấy lịch sử trạng thái của chó.
      **/
-    List<DogHistoryResponseDto> getDogHistory(Long dogId);
+    List<DogHistoryResponseDto> getDogHistory(String dogCode);
 }

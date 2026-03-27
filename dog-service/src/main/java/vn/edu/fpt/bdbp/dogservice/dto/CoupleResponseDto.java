@@ -16,5 +16,4 @@ public class CoupleResponseDto {
     private String dadDogCode;
     private String momDogCode;
     private LocalDate matingDate;
-    private String status;
 }

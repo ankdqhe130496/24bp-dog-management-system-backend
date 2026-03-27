@@ -11,4 +11,5 @@ public class SemesterResponse {
     private String name;
     private LocalDate startDate;
     private LocalDate endDate;
+    private boolean active;
 }

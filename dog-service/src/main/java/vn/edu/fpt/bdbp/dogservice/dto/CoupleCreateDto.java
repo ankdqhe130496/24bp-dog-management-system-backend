@@ -18,6 +18,4 @@ public class CoupleCreateDto {
 
     @NotNull
     private LocalDate matingDate;
-
-    private String status;
 }

@@ -4,6 +4,8 @@ import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class Mapper {
@@ -13,6 +15,7 @@ public class Mapper {
                 .name(s.getName())
                 .startDate(s.getStartDate())
                 .endDate(s.getEndDate())
+                .active(s.isActive())
                 .build();
     }
 
@@ -108,31 +111,72 @@ public class Mapper {
         syllabus.setAssessment(request.getAssessment());
         syllabus.setSubject(subject);
 
+        // ===== COMPONENT (TREE) =====
         if (request.getComponents() != null) {
-            syllabus.setSyllabusComponents(
-                    request.getComponents().stream().map(c -> {
-                        SyllabusComponent sc = new SyllabusComponent();
-                        sc.setName(c.getName());
-                        sc.setWeight(c.getWeight());
-                        sc.setSyllabus(syllabus);
-                        return sc;
-                    }).collect(Collectors.toList())
-            );
+            List<SyllabusComponent> components = request.getComponents().stream()
+                    .map(c -> buildComponentTree(c, null, syllabus))
+                    .collect(Collectors.toList());
+
+            syllabus.setSyllabusComponents(components);
         }
 
+        // ===== WEEK + SLOT =====
         if (request.getWeeks() != null) {
-            syllabus.setSyllabusWeeks(
-                    request.getWeeks().stream().map(c -> {
-                        SyllabusWeek w = new SyllabusWeek();
-                        w.setWeekNumber(c.getWeekNumber());
-                        w.setTopic(c.getTopic());
-                        w.setContent(c.getContent());
-                        return w;
-                    }).collect(Collectors.toList())
-            );
+            List<SyllabusWeek> weeks = request.getWeeks().stream().map(wReq -> {
+
+                SyllabusWeek w = new SyllabusWeek();
+                w.setWeekNumber(wReq.getWeekNumber());
+                w.setTopic(wReq.getTopic());
+                w.setContent(wReq.getContent());
+                w.setSyllabus(syllabus);
+
+                // 🔥 SLOT
+                if (wReq.getSlots() != null) {
+                    List<Slot> slots = wReq.getSlots().stream().map(sReq -> {
+                        Slot slot = new Slot();
+                        slot.setTitle(sReq.getTitle());
+                        slot.setSlotOrder(sReq.getSlotOrder());
+                        slot.setDuration(sReq.getDuration());
+                        slot.setWeek(w);
+                        return slot;
+                    }).collect(Collectors.toList());
+
+                    w.setSlots(slots);
+                }
+
+                return w;
+
+            }).collect(Collectors.toList());
+
+            syllabus.setSyllabusWeeks(weeks);
         }
 
         return syllabus;
+    }
+
+    private static SyllabusComponent buildComponentTree(
+            SyllabusComponentRequest request,
+            SyllabusComponent parent,
+            Syllabus syllabus
+    ) {
+        SyllabusComponent entity = new SyllabusComponent();
+
+        entity.setName(request.getName());
+        entity.setWeight(request.getWeight());
+        entity.setParent(parent);
+        entity.setSyllabus(syllabus);
+
+        List<SyllabusComponent> children = new ArrayList<>();
+
+        if (request.getChildren() != null && !request.getChildren().isEmpty()) {
+            for (SyllabusComponentRequest childReq : request.getChildren()) {
+                children.add(buildComponentTree(childReq, entity, syllabus));
+            }
+        }
+
+        entity.setChildren(children);
+
+        return entity;
     }
 
     public static SyllabusResponse toSyllabusResponse(Syllabus syllabus) {
@@ -143,24 +187,32 @@ public class Mapper {
                 .objectives(syllabus.getObjectives())
                 .assessment(syllabus.getAssessment())
                 .subjectId(syllabus.getSubject().getId())
+                .subjectName(syllabus.getSubject().getName())
                 .version(syllabus.getVersion())
                 .active(syllabus.getActive())
                 .components(
-                        syllabus.getSyllabusComponents().stream().map(c ->
-                                SyllabusComponentResponse.builder()
-                                        .id(c.getId())
-                                        .name(c.getName())
-                                        .weight(c.getWeight())
-                                        .build()
-                        ).collect(Collectors.toList())
+                        syllabus.getSyllabusComponents().stream()
+                                .filter(c -> c.getParent() == null) // 🔥 root
+                                .map(Mapper::mapComponentTree)
+                                .collect(Collectors.toList())
                 )
                 .weeks(
-                        syllabus.getSyllabusWeeks().stream().map(c ->
+                        syllabus.getSyllabusWeeks().stream().map(w ->
                                 SyllabusWeekResponse.builder()
-                                        .id(c.getId())
-                                        .weekNumber(c.getWeekNumber())
-                                        .topic(c.getTopic())
-                                        .content(c.getContent())
+                                        .id(w.getId())
+                                        .weekNumber(w.getWeekNumber())
+                                        .topic(w.getTopic())
+                                        .content(w.getContent())
+                                        .slots(
+                                                w.getSlots() == null ? List.of() :
+                                                        w.getSlots().stream().map(s ->
+                                                                SlotResponse.builder()
+                                                                        .id(s.getId())
+                                                                        .title(s.getTitle())
+                                                                        .duration(s.getDuration())
+                                                                        .build()
+                                                        ).collect(Collectors.toList())
+                                        )
                                         .build()
                         ).collect(Collectors.toList())
                 )
@@ -176,6 +228,62 @@ public class Mapper {
                 .id(component.getId())
                 .name(component.getName())
                 .weight(component.getWeight())
+                .build();
+    }
+
+    private static SyllabusComponentResponse mapComponentTree(SyllabusComponent c) {
+
+        return SyllabusComponentResponse.builder()
+                .id(c.getId())
+                .name(c.getName())
+                .weight(c.getWeight())
+                .children(
+                        c.getChildren() == null ? List.of() :
+                                c.getChildren().stream()
+                                        .map(Mapper::mapComponentTree)
+                                        .collect(Collectors.toList())
+                )
+                .build();
+    }
+
+    public static SlotResponse toSlotResponse(Slot slot) {
+        return  SlotResponse.builder()
+                .title(slot.getTitle())
+                .duration(slot.getDuration())
+                .id(slot.getId())
+                .build();
+    }
+
+    public static TimetableResponse toResponse(TimetableEntry e) {
+        return TimetableResponse.builder()
+                .id(e.getId())
+                .date(e.getDate())
+                .startTime(e.getStartTime())
+                .endTime(e.getEndTime())
+                .slotIndex(e.getSlotIndex())
+                .subjectName(e.getSubjectName())
+                .teacher(e.getTeacher())
+                .location(e.getLocation())
+                .note(e.getNote())
+                .syllabusSlotId(
+                        e.getSyllabusSlot() != null ? e.getSyllabusSlot().getId() : null
+                )
+                .build();
+    }
+
+    public static TimetableResponse toTimetableResponse(TimetableEntry e) {
+        return TimetableResponse.builder()
+                .id(e.getId())
+                .date(e.getDate())
+                .startTime(e.getStartTime())
+                .endTime(e.getEndTime())
+                .slotIndex(e.getSlotIndex())
+                .subjectName(e.getSubjectName())
+                .teacher(e.getTeacher())
+                .location(e.getLocation())
+                .note(e.getNote())
+                .semesterId(e.getSemester().getId())
+                .syllabusSlotId(e.getSyllabusSlot().getId())
                 .build();
     }
 }

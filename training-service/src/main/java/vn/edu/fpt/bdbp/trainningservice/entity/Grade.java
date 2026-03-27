@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import vn.edu.fpt.bdbp.trainningservice.util.GradeStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,7 +18,6 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @Entity
 @Table(name = "24bp_dms_grade")
 public class Grade {
@@ -75,5 +75,13 @@ public class Grade {
 
     @Column(name = "approve_at")
     private LocalDateTime approveAt;
+
+    public GradeStatus getStatusEnum() {
+        return GradeStatus.fromValue(this.status);
+    }
+
+    public void setStatusEnum(GradeStatus status) {
+        this.status = status.getValue();
+    }
 
 }

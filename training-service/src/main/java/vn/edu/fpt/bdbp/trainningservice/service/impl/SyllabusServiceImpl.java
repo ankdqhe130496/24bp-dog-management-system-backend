@@ -5,18 +5,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.trainningservice.dto.SlotRequest;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusComponentRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
-import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
-import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
-import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusComponent;
-import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusWeek;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusWeekRequest;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusComponentRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,13 +32,12 @@ public class SyllabusServiceImpl implements SyllabusService {
     public void createSyllabus(SyllabusRequest request, String username) {
         Subject subject = subjectRepository.findById(request.getSubjectId())
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
+
         Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
-        syllabus.setCreateAt(DateUtil.now());
-        syllabus.setCreateBy(username);
         syllabus.setVersion(1);
+        syllabus.setCreateBy(username);
+        syllabus.setCreateAt(DateUtil.now());
         syllabus.setActive(true);
-        syllabus.getSyllabusComponents().forEach(c -> c.setSyllabus(syllabus));
-        syllabus.getSyllabusWeeks().forEach(c -> c.setSyllabus(syllabus));
         syllabusRepository.save(syllabus);
     }
 
@@ -55,31 +54,20 @@ public class SyllabusServiceImpl implements SyllabusService {
 
     @Override
     @Transactional
-    public void updateSyllabus(Long id, Syllabus request, String username) {
+    public void updateSyllabus(Long id, SyllabusRequest request, String username) {
 
         Syllabus old = getById(id);
 
-        // versioning: tạo bản mới
-        Syllabus newVersion = new Syllabus();
-        newVersion.setTitle(request.getTitle());
-        newVersion.setDescription(request.getDescription());
-        newVersion.setObjectives(request.getObjectives());
-        newVersion.setAssessment(request.getAssessment());
-        newVersion.setSubject(old.getSubject());
+        old.setActive(false);
+        syllabusRepository.save(old);
 
+        // ===== tạo version mới =====
+        Syllabus newVersion =  Mapper.toSyllabusEntity(request, old.getSubject());
         newVersion.setVersion(old.getVersion() + 1);
-        newVersion.setActive(false);
-        newVersion.setUpdateBy(username);
-        newVersion.setUpdateAt(DateUtil.now());
+        newVersion.setCreateBy(username);
+        newVersion.setCreateAt(DateUtil.now());
+        newVersion.setActive(true);
 
-        validateComponents(request.getSyllabusComponents());
-
-        List<SyllabusComponent> components = request.getSyllabusComponents();
-        components.forEach(c -> c.setSyllabus(newVersion));
-        newVersion.setSyllabusComponents(components);
-        List<SyllabusWeek> weeks = request.getSyllabusWeeks();
-        weeks.forEach(c -> c.setSyllabus(newVersion));
-        newVersion.setSyllabusWeeks(weeks);
         syllabusRepository.save(newVersion);
     }
 
@@ -114,15 +102,73 @@ public class SyllabusServiceImpl implements SyllabusService {
         return syllabusComponentRepository.findBySyllabusId(syllabusId);
     }
 
+    @Override
+    public List<Syllabus> getAll() {
+        return syllabusRepository.findAll();
+    }
+
     // ===== PRIVATE =====
 
-    private void validateComponents(List<SyllabusComponent> components) {
+    private void validateComponents(List<SyllabusComponentRequest> components) {
         double total = components.stream()
-                .mapToDouble(SyllabusComponent::getWeight)
+                .mapToDouble(SyllabusComponentRequest::getWeight)
                 .sum();
 
         if (Math.abs(total - 1.0) > 0.0001) {
             throw new RuntimeException("Total weight must be 1.0");
         }
+    }
+
+    private SyllabusComponent buildComponentTree(SyllabusComponentRequest request,
+                                                 SyllabusComponent parent,
+                                                 Syllabus syllabus) {
+
+        SyllabusComponent entity = new SyllabusComponent();
+        entity.setName(request.getName());
+        entity.setWeight(request.getWeight());
+        entity.setParent(parent);
+        entity.setSyllabus(syllabus);
+
+        List<SyllabusComponent> children = new ArrayList<>();
+
+        if (request.getChildren() != null) {
+            for (SyllabusComponentRequest childReq : request.getChildren()) {
+                SyllabusComponent child = buildComponentTree(childReq, entity, syllabus);
+                children.add(child);
+            }
+        }
+
+        entity.setChildren(children);
+
+        return entity;
+    }
+
+    private Slot buildSlot(SlotRequest req, SyllabusWeek week) {
+        Slot slot = new Slot();
+
+        slot.setTitle(req.getTitle());
+        slot.setDuration(req.getDuration());
+        slot.setSlotOrder(req.getSlotOrder());
+        slot.setWeek(week);
+
+        return slot;
+    }
+
+    private SyllabusWeek buildWeek(SyllabusWeekRequest req, Syllabus syllabus) {
+        SyllabusWeek week = new SyllabusWeek();
+
+        week.setWeekNumber(req.getWeekNumber());
+        week.setSyllabus(syllabus);
+
+        List<Slot> slots = new ArrayList<>();
+
+        if (req.getSlots() != null && !req.getSlots().isEmpty()) {
+            for (SlotRequest sReq : req.getSlots()) {
+                slots.add(buildSlot(sReq, week));
+            }
+        }
+        week.setSlots(slots);
+
+        return week;
     }
 }
