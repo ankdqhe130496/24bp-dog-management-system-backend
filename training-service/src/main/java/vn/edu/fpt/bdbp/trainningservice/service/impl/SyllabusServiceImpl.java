@@ -14,6 +14,7 @@ import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusComponentRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
+import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,25 +33,11 @@ public class SyllabusServiceImpl implements SyllabusService {
         Subject subject = subjectRepository.findById(request.getSubjectId())
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
 
-        Syllabus syllabus = new Syllabus();
-        syllabus.setTitle(request.getTitle());
-        syllabus.setSubject(subject);
-        syllabus.setCreateAt(DateUtil.now());
-        syllabus.setCreateBy(username);
+        Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
         syllabus.setVersion(1);
+        syllabus.setCreateBy(username);
+        syllabus.setCreateAt(DateUtil.now());
         syllabus.setActive(true);
-
-        // 🔥 build tree component
-        List<SyllabusComponent> components = new ArrayList<>();
-
-        for (SyllabusComponentRequest compReq : request.getComponents()) {
-            SyllabusComponent comp = buildComponentTree(compReq, null, syllabus);
-            components.add(comp);
-        }
-        syllabus.setSyllabusComponents(components);
-        // weeks giữ nguyên
-        syllabus.getSyllabusWeeks().forEach(w -> w.setSyllabus(syllabus));
-
         syllabusRepository.save(syllabus);
     }
 
@@ -67,31 +54,20 @@ public class SyllabusServiceImpl implements SyllabusService {
 
     @Override
     @Transactional
-    public void updateSyllabus(Long id, Syllabus request, String username) {
+    public void updateSyllabus(Long id, SyllabusRequest request, String username) {
 
         Syllabus old = getById(id);
 
-        // versioning: tạo bản mới
-        Syllabus newVersion = new Syllabus();
-        newVersion.setTitle(request.getTitle());
-        newVersion.setDescription(request.getDescription());
-        newVersion.setObjectives(request.getObjectives());
-        newVersion.setAssessment(request.getAssessment());
-        newVersion.setSubject(old.getSubject());
+        old.setActive(false);
+        syllabusRepository.save(old);
 
+        // ===== tạo version mới =====
+        Syllabus newVersion =  Mapper.toSyllabusEntity(request, old.getSubject());
         newVersion.setVersion(old.getVersion() + 1);
-        newVersion.setActive(false);
-        newVersion.setUpdateBy(username);
-        newVersion.setUpdateAt(DateUtil.now());
+        newVersion.setCreateBy(username);
+        newVersion.setCreateAt(DateUtil.now());
+        newVersion.setActive(true);
 
-        validateComponents(request.getSyllabusComponents());
-
-        List<SyllabusComponent> components = request.getSyllabusComponents();
-        components.forEach(c -> c.setSyllabus(newVersion));
-        newVersion.setSyllabusComponents(components);
-        List<SyllabusWeek> weeks = request.getSyllabusWeeks();
-        weeks.forEach(c -> c.setSyllabus(newVersion));
-        newVersion.setSyllabusWeeks(weeks);
         syllabusRepository.save(newVersion);
     }
 
@@ -126,11 +102,16 @@ public class SyllabusServiceImpl implements SyllabusService {
         return syllabusComponentRepository.findBySyllabusId(syllabusId);
     }
 
+    @Override
+    public List<Syllabus> getAll() {
+        return syllabusRepository.findAll();
+    }
+
     // ===== PRIVATE =====
 
-    private void validateComponents(List<SyllabusComponent> components) {
+    private void validateComponents(List<SyllabusComponentRequest> components) {
         double total = components.stream()
-                .mapToDouble(SyllabusComponent::getWeight)
+                .mapToDouble(SyllabusComponentRequest::getWeight)
                 .sum();
 
         if (Math.abs(total - 1.0) > 0.0001) {

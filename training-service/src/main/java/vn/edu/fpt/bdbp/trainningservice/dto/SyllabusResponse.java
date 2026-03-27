@@ -16,6 +16,7 @@ public class SyllabusResponse {
     private String objectives;
     private String assessment;
     private Long subjectId;
+    private String subjectName;
     private Integer version;
     private Boolean active;
     private List<SyllabusComponentResponse> components;

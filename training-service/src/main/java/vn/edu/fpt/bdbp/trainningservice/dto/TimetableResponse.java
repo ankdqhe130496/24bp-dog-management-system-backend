@@ -13,10 +13,8 @@ public class TimetableResponse {
     private Long id;
 
     private LocalDate date;
-
     private LocalTime startTime;
     private LocalTime endTime;
-
     private int slotIndex;
 
     private String subjectName;
@@ -24,5 +22,6 @@ public class TimetableResponse {
     private String location;
     private String note;
 
+    private Long semesterId;
     private Long syllabusSlotId;
 }

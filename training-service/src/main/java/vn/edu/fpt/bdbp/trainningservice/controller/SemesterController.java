@@ -13,6 +13,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.service.*;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
+import java.util.Comparator;
 import java.util.List;
 
 @RestController
@@ -24,6 +25,7 @@ public class SemesterController {
     private final HistoryLogService historyClient;
     private final SemesterSubjectService semesterSubjectService;
     private final GradeService gradeService;
+    private final TimetableService timetableService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<SemesterResponse>> create(@RequestBody SemesterRequest request,
@@ -111,6 +113,33 @@ public class SemesterController {
     ) {
         List<SemesterSubject> subjects = semesterSubjectService.getSubjectsBySemesterId(semesterId);
         return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSemesterSubjectResponse).toList()));
+    }
+
+    @GetMapping("/{semesterId}/timetable")
+    public ResponseEntity<ApiResponse<List<TimetableResponse>>> getTimetableBySemester(
+            @PathVariable Long semesterId
+    ) {
+        List<TimetableResponse> response = timetableService.getBySemester(semesterId)
+                .stream()
+                .map(Mapper::toTimetableResponse)
+                .sorted(Comparator.comparing(TimetableResponse::getDate)
+                        .thenComparing(TimetableResponse::getSlotIndex))
+                .toList();
+
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    @PostMapping("/{semesterId}/timetable")
+    public ResponseEntity<ApiResponse<TimetableResponse>> createTimetable(
+            @PathVariable Long semesterId,
+            @RequestBody TimetableRequest request
+    ) {
+
+        TimetableEntry entry = timetableService.create(semesterId, request);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(Mapper.toTimetableResponse(entry))
+        );
     }
 
     @PostMapping("/{semesterId}/subjects/{subjectId}/syllabuses")

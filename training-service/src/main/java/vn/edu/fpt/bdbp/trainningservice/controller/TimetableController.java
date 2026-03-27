@@ -5,8 +5,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.TimetableRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.TimetableResponse;
+import vn.edu.fpt.bdbp.trainningservice.entity.TimetableEntry;
 import vn.edu.fpt.bdbp.trainningservice.service.TimetableService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
@@ -20,27 +22,26 @@ public class TimetableController {
 
     private final TimetableService timetableService;
 
-    @PostMapping("/generate")
-    public ResponseEntity<List<TimetableResponse>> generate(
+    @PutMapping("/{entryId}")
+    public ResponseEntity<ApiResponse<TimetableResponse>> update(
+            @PathVariable Long entryId,
             @RequestBody TimetableRequest request
     ) {
+        TimetableEntry updated = timetableService.update(entryId, request);
+
         return ResponseEntity.ok(
-                timetableService.generateDay(
-                        request.getSemesterId(),
-                        request.getSeasonId(),
-                        request.getDate()
-                ).stream().map(Mapper::toResponse).toList()
+                ApiResponse.success(Mapper.toTimetableResponse(updated))
         );
     }
 
-    @GetMapping
-    public ResponseEntity<List<TimetableResponse>> get(
-            @RequestParam Long semesterId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+    @DeleteMapping("/{entryId}")
+    public ResponseEntity<ApiResponse<String>> delete(
+            @PathVariable Long entryId
     ) {
+        timetableService.delete(entryId);
+
         return ResponseEntity.ok(
-                timetableService.getByDate(semesterId, date)
-                        .stream().map(Mapper::toResponse).toList()
+                ApiResponse.success("Deleted successfully")
         );
     }
 }

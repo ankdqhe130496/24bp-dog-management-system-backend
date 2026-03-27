@@ -136,6 +136,7 @@ public class Mapper {
                         Slot slot = new Slot();
                         slot.setTitle(sReq.getTitle());
                         slot.setSlotOrder(sReq.getSlotOrder());
+                        slot.setDuration(sReq.getDuration());
                         slot.setWeek(w);
                         return slot;
                     }).collect(Collectors.toList());
@@ -186,6 +187,7 @@ public class Mapper {
                 .objectives(syllabus.getObjectives())
                 .assessment(syllabus.getAssessment())
                 .subjectId(syllabus.getSubject().getId())
+                .subjectName(syllabus.getSubject().getName())
                 .version(syllabus.getVersion())
                 .active(syllabus.getActive())
                 .components(
@@ -269,29 +271,19 @@ public class Mapper {
                 .build();
     }
 
-    public static Season toEntity(SeasonRequest req) {
-        Season s = new Season();
-
-        s.setName(req.getName());
-        s.setStartTime(req.getStartTime());
-        s.setEndTime(req.getEndTime());
-        s.setSlotDuration(req.getSlotDuration());
-        s.setBreakBetweenSlots(req.getBreakBetweenSlots());
-        s.setActive(true);
-
-        if (req.getBreaks() != null) {
-            List<SeasonBreak> breaks = req.getBreaks().stream().map(b -> {
-                SeasonBreak sb = new SeasonBreak();
-                sb.setName(b.getName());
-                sb.setStartTime(b.getStartTime());
-                sb.setEndTime(b.getEndTime());
-                sb.setSeason(s);
-                return sb;
-            }).toList();
-
-            s.setBreaks(breaks);
-        }
-
-        return s;
+    public static TimetableResponse toTimetableResponse(TimetableEntry e) {
+        return TimetableResponse.builder()
+                .id(e.getId())
+                .date(e.getDate())
+                .startTime(e.getStartTime())
+                .endTime(e.getEndTime())
+                .slotIndex(e.getSlotIndex())
+                .subjectName(e.getSubjectName())
+                .teacher(e.getTeacher())
+                .location(e.getLocation())
+                .note(e.getNote())
+                .semesterId(e.getSemester().getId())
+                .syllabusSlotId(e.getSyllabusSlot().getId())
+                .build();
     }
 }
