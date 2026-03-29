@@ -16,8 +16,7 @@ public interface DrugRepository extends JpaRepository<Drug, Integer> {
     Optional<Drug> findByCode(String code);
 
     boolean existsByCode(String code);
-    List<Drug> findByCodeContainingIgnoreCase(String code);
 
-    List<Drug> findByNameContainingIgnoreCase(String name);
 
+    List<Drug> findByNameContainingIgnoreCaseOrCodeContainingIgnoreCase(String name, String code);
 }

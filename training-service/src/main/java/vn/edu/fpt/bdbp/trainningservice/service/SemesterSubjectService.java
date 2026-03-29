@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
+import org.springframework.data.domain.Page;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 
@@ -15,8 +16,10 @@ public interface SemesterSubjectService {
     void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects);
 
     List<SemesterSubject> getSubjectsBySemesterId(Long semesterId);
+    Page<SemesterSubject> getSubjectsBySemesterId(Long semesterId, int page, int size);
 
     List<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId);
+    Page<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId, int page, int size);
 
     void assignSyllabus(Long semesterId, Long subjectId, Long syllabusId);
 

@@ -12,6 +12,8 @@ import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
 
+import java.util.List;
+
 /**
  * API quản lý cặp đôi (ghép đôi) và danh sách chó con theo cặp.
  */
@@ -21,7 +23,7 @@ import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
 public class CoupleController {
     private final CoupleService coupleService;
 
-    /** Tạo cặp đôi mới (bố, mẹ, ngày phối, trạng thái). */
+    /** Tạo cặp đôi mới (bố, mẹ, ngày phối). */
     @PostMapping
     public ResponseEntity<ApiResponse<CoupleResponseDto>> createCouple(
             @Valid @RequestBody CoupleCreateDto dto) {
@@ -32,16 +34,22 @@ public class CoupleController {
     }
 
     /** Lấy chi tiết một cặp đôi theo id. */
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<CoupleResponseDto>> getCouple(@PathVariable Long id) {
-        CoupleResponseDto couple = coupleService.getByCoupleId(id);
+    @GetMapping("/{coupleId}")
+    public ResponseEntity<ApiResponse<CoupleResponseDto>> getCouple(@PathVariable Long coupleId) {
+        CoupleResponseDto couple = coupleService.getByCoupleId(coupleId);
         return ResponseEntity.ok(ApiResponse.success(couple));
     }
 
+    /** Lấy danh sách tất cả cặp đôi. */
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<CoupleResponseDto>>> getAllCouples() {
+        return ResponseEntity.ok(ApiResponse.success(coupleService.getAllCouples()));
+    }
+
     /** Danh sách chó con thuộc cặp đôi (id là coupleId).  */
-    @GetMapping("/{id}/children")
-    public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long id) {
-        CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(id);
+    @GetMapping("/{coupleId}/children")
+    public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long coupleId) {
+        CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(coupleId);
         return ResponseEntity.ok(ApiResponse.success(result));
     }
 }

@@ -7,6 +7,7 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogCriteria;
+import vn.edu.fpt.bdbp.dogservice.mapper.DogCriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogCriteriaRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
@@ -21,19 +22,22 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     private final DogCriteriaRepository dogCriteriaRepository;
     private final DogRepository dogRepository;
     private final CriteriaRepository criteriaRepository;
+    private final DogCriteriaMapper dogCriteriaMapper;
 
     public DogCriteriaServiceImpl(DogCriteriaRepository dogCriteriaRepository,
                                   DogRepository dogRepository,
-                                  CriteriaRepository criteriaRepository) {
+                                  CriteriaRepository criteriaRepository,
+                                  DogCriteriaMapper dogCriteriaMapper) {
         this.dogCriteriaRepository = dogCriteriaRepository;
         this.dogRepository = dogRepository;
         this.criteriaRepository = criteriaRepository;
+        this.dogCriteriaMapper = dogCriteriaMapper;
     }
 
     @Override
     public List<DogCriteriaResponseDto> getCriteriaByDogCode(String dogCode) {
         return dogCriteriaRepository.findByDog_DogCodeOrderByIdAsc(dogCode).stream()
-                .map(this::toDto)
+                .map(dogCriteriaMapper::entityToResponseDto)
                 .collect(Collectors.toList());
     }
 
@@ -50,12 +54,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
             throw new RuntimeException("Criteria already assigned to this dog");
         }
 
-        DogCriteria dogCri = new DogCriteria();
-        dogCri.setDog(dog);
-        dogCri.setCriteria(criteria);
-        dogCri.setScoreScale(dto.getScoreScale());
+        DogCriteria dogCri = dogCriteriaMapper.createDtoToEntity(dto, dog, criteria);
         DogCriteria saved = dogCriteriaRepository.save(dogCri);
-        return toDto(saved);
+        return dogCriteriaMapper.entityToResponseDto(saved);
     }
 
     @Override
@@ -75,18 +76,8 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
             throw new RuntimeException("DogCriteria does not belong to this dog");
         }
-        dc.setScoreScale(dto.getScoreScale());
+        dogCriteriaMapper.applyUpdateScoreDto(dc, dto);
         DogCriteria saved = dogCriteriaRepository.save(dc);
-        return toDto(saved);
-    }
-
-    private DogCriteriaResponseDto toDto(DogCriteria dc) {
-        return new DogCriteriaResponseDto(
-                dc.getId(),
-                dc.getCriteria() != null ? dc.getCriteria().getId() : null,
-                dc.getCriteria() != null ? dc.getCriteria().getCriteriaName() : null,
-                dc.getScoreScale(),
-                dc.getDog() != null ? dc.getDog().getDogCode() : null
-        );
+        return dogCriteriaMapper.entityToResponseDto(saved);
     }
 }

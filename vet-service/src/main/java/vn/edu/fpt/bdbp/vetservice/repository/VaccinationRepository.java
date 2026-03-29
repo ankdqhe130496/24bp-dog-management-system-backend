@@ -10,7 +10,12 @@ import java.util.Optional;
 @Repository
 public interface VaccinationRepository extends JpaRepository<Vaccination, Integer> {
 
-    List<Vaccination> findByDogCode(String dogCode);
+    // Xem lịch sử tiêm của một con chó (Sắp xếp theo ngày mới nhất)
+    List<Vaccination> findByDogCodeOrderByVaccinationDateDesc(String dogCode);
 
-    Optional<Vaccination> findByDrugCode(String drugCode);
+    // Tìm tất cả các ca tiêm chủng sử dụng một loại vaccine cụ thể
+    List<Vaccination> findByDrugCode(String drugCode);
+
+    // Tìm kiếm vaccine theo bác sĩ thực hiện (phục vụ báo cáo)
+    List<Vaccination> findByVeterinarian(String veterinarian);
 }

@@ -25,9 +25,8 @@ public class Semester {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private String name;
-
     private LocalDate startDate;
     private LocalDate endDate;
+    private boolean active = false;
 }

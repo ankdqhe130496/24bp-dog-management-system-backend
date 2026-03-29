@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
@@ -13,6 +14,7 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
 import vn.edu.fpt.bdbp.trainningservice.entity.GradeDetail;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
+import vn.edu.fpt.bdbp.trainningservice.util.GradeStatus;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.List;
@@ -49,17 +51,21 @@ public class GradeController {
     }
 
     @GetMapping("/requests")
-    public ResponseEntity<ApiResponse<List<GradeResponse>>> getGrades(
+    public ResponseEntity<ApiResponse<Page<GradeResponse>>> getGrades(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<Grade> gradeList = gradeService.getAllGrades();
-        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+        Page<Grade> gradeList = gradeService.getAllGrades(page, size);
+        return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 
     @GetMapping()
-    public ResponseEntity<ApiResponse<List<GradeResponse>>> getApprovedGrades(
+    public ResponseEntity<ApiResponse<Page<GradeResponse>>> getApprovedGrades(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<Grade> gradeList = gradeService.findByStatus(2);
-        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+        Page<Grade> gradeList = gradeService.findByStatus(GradeStatus.APPROVED.getValue(), page, size);
+        return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 
     @GetMapping("/{gradeId}")
@@ -76,7 +82,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.updateSatus(gradeId, 1, username);
+        gradeService.updateSatus(gradeId, GradeStatus.CONFIRMED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
@@ -86,7 +92,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.updateSatus(gradeId, 2, username);
+        gradeService.updateSatus(gradeId, GradeStatus.APPROVED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
@@ -96,7 +102,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-        gradeService.updateSatus(gradeId, -1, username);
+        gradeService.updateSatus(gradeId, GradeStatus.REJECTED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
 
@@ -119,7 +125,6 @@ public class GradeController {
         );
 
         userHistoryClient.log(username, "ADD_SCORE", "Thêm điểm", true, "SUCCESS");
-
         return ResponseEntity.ok(ApiResponse.success("Thêm điểm thành công"));
     }
 
@@ -131,11 +136,8 @@ public class GradeController {
     ) {
 
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
         Double avg = gradeService.calculateAverage(gradeId, subjectId);
-
         userHistoryClient.log(username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS");
-
         return ResponseEntity.ok(ApiResponse.success(avg));
     }
 

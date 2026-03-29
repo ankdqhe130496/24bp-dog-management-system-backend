@@ -1,4 +1,5 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
+import org.springframework.data.domain.Page;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 
@@ -9,6 +10,7 @@ public interface  SubjectService {
     Subject update(Long id, SubjectRequest request);
     void delete(Long id);
     List<Subject> getAll();
+    Page<Subject> getAll(int page, int size);
     Subject findById(Long id);
 
 }

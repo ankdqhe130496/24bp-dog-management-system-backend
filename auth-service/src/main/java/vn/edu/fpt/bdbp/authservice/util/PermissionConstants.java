@@ -55,6 +55,18 @@ public final class PermissionConstants {
             new PermissionResponse(++i, "VISIT_UPDATE", "VISIT", "UPDATE",   "Cập nhật lần khám"),
             new PermissionResponse(++i, "VISIT_CREATE", "VISIT", "CREATE",   "Thêm lần khám mới"),
 
+            //APPOINTMENTS
+            new PermissionResponse(++i, "APPOINTMENTS_VIEW", "APPOINTMENTS", "VIEW", "Xem danh sách lịch khám"),
+            new PermissionResponse(++i, "APPOINTMENTS_CREATE", "APPOINTMENTS", "CREATE", "Thêm lịch khám mới"),
+            new PermissionResponse(++i, "APPOINTMENTS_UPDATE", "APPOINTMENTS", "UPDATE", "Cập nhật trạng thái lịch khám"),
+            new PermissionResponse(++i, "APPOINTMENTS_DELETE", "APPOINTMENTS", "DELETE", "Xoá lịch khám"),
+
+            // DISEASE DICTIONARY (TỪ ĐIỂN BỆNH LÝ)
+            new PermissionResponse(++i, "DISEASE_DICTIONARY_VIEW", "DISEASE_DICTIONARY", "VIEW", "Xem danh mục bệnh lý"),
+            new PermissionResponse(++i, "DISEASE_DICTIONARY_CREATE", "DISEASE_DICTIONARY", "CREATE", "Thêm bệnh lý mới"),
+            new PermissionResponse(++i, "DISEASE_DICTIONARY_UPDATE", "DISEASE_DICTIONARY", "UPDATE", "Cập nhật thông tin bệnh lý"),
+            new PermissionResponse(++i, "DISEASE_DICTIONARY_DELETE", "DISEASE_DICTIONARY", "DELETE", "Xoá bệnh lý khỏi danh mục"),
+
             //TRAINING-SUBJECT
             new PermissionResponse(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionResponse(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),

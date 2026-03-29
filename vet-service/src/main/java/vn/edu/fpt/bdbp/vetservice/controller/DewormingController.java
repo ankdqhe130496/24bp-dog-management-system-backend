@@ -30,6 +30,12 @@ public class DewormingController {
         return ResponseEntity.ok(ApiResponse.success(dewormingService.getAll()));
     }
 
+    @GetMapping("/dog/{dogCode}")
+    @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
+    public ResponseEntity<ApiResponse<List<Deworming>>> getByDogCode(@PathVariable String dogCode) {
+        return ResponseEntity.ok(ApiResponse.success(dewormingService.getByDogCode(dogCode)));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('DEWORMING_VIEW')")
     public ResponseEntity<ApiResponse<Deworming>> getById(@PathVariable Integer id) {
@@ -38,10 +44,7 @@ public class DewormingController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('DEWORMING_UPDATE')")
-    public ResponseEntity<ApiResponse<Deworming>> update(
-            @PathVariable Integer id,
-            @RequestBody Deworming deworming
-    ) {
+    public ResponseEntity<ApiResponse<Deworming>> update(@PathVariable Integer id, @RequestBody Deworming deworming) {
         return ResponseEntity.ok(ApiResponse.success(dewormingService.update(id, deworming)));
     }
 }

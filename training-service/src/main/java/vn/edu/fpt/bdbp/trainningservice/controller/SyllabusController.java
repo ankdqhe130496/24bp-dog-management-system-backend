@@ -2,11 +2,13 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusComponentResponse;
+import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusListResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
@@ -25,7 +27,6 @@ import java.util.List;
 public class SyllabusController {
 
     private final SyllabusService syllabusService;
-    private final SubjectService subjectService;
     private final HistoryLogService userHistoryClient;
 
     @PostMapping
@@ -40,16 +41,13 @@ public class SyllabusController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<SyllabusResponse>>> getBySubject(
-            @RequestParam Long subjectId
+    public ResponseEntity<ApiResponse<Page<SyllabusListResponse>>> getBySubject(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<Syllabus> list = syllabusService.getBySubject(subjectId);
+        Page<Syllabus> list = syllabusService.getAll(page, size);
 
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        list.stream().map(Mapper::toSyllabusResponse).toList()
-                )
-        );
+        return ResponseEntity.ok(ApiResponse.success(list.map(Mapper::toSyllabusListResponse)));
     }
 
     @GetMapping("/{id}")
@@ -68,8 +66,9 @@ public class SyllabusController {
             @PathVariable Long id
     ) {
         List<SyllabusComponent> syllabusComponents = syllabusService.getBySyllabusId(id);
-        return ResponseEntity.ok( ApiResponse.success((syllabusComponents.stream().map(Mapper::toSyllabusComponentResponse).toList())));
+        return ResponseEntity.ok( ApiResponse.success((syllabusComponents.stream().map(Mapper::mapComponentTree).toList())));
     }
+
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<String>> update(
@@ -78,12 +77,7 @@ public class SyllabusController {
             HttpServletRequest httpRequest
     ) {
         String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
-
-        Subject subject = subjectService.findById(request.getSubjectId());
-
-        Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
-
-        syllabusService.updateSyllabus(id, syllabus, username);
+        syllabusService.updateSyllabus(id, request, username);
 
         userHistoryClient.log(username, "UPDATE_SYLLABUS", "Cập nhật syllabus", true, "SUCCESS");
 
