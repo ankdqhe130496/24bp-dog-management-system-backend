@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDate;
 
 @Data
@@ -12,17 +11,17 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class VaccinationResponse {
-
     private Integer id;
     private String dogCode;
+
+    // --- BỔ SUNG THEO TÀI LIỆU Y KHOA ---
+    private String targetDisease; // Bệnh phòng ngừa (Dại, Care...) [cite: 107, 440, 453, 481, 497, 522]
+    private LocalDate nextDueDate; // Lịch tiêm nhắc lại hàng năm [cite: 472, 490, 507, 535]
+
     private LocalDate vaccinationDate;
     private String veterinarian;
     private String trainer;
     private String drugCode;
-
-    // Bổ sung: Tên Vaccine để hiển thị ở FE (ví dụ: Vaccine Dại, Vaccine 7 bệnh)
     private String drugName;
-
-    // Bổ sung: Ghi chú phản ứng sau tiêm hoặc lịch nhắc lại
     private String note;
 }

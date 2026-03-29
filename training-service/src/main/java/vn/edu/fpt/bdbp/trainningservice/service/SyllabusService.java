@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
+import org.springframework.data.domain.Page;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
 import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusComponent;
@@ -16,5 +17,6 @@ public interface SyllabusService {
     List<Syllabus> getBySubjectId(Long subjectId);
     List<SyllabusComponent> getBySyllabusId(Long syllabusId);
     List<Syllabus> getAll();
+    Page<Syllabus> getAll(int page, int size);
 
 }

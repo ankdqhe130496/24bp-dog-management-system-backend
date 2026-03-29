@@ -76,6 +76,10 @@ public class GatewayConfig {
                 .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/appointments/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://vet-service"))
+                .route("vet-service", r -> r.path(CommonConstants.API_PREFIX + "/disease-dictionary/**")
+                        .filters(f -> f.filter(filter))
+                        .uri("lb://vet-service"))
+
                 // END VET-SERVICE
 
                 //START DOG-SERVICE

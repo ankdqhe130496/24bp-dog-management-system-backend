@@ -17,9 +17,6 @@ public class MedicalRecordService {
 
     private final MedicalRecordRepository repository;
 
-    /**
-     * Tạo mới bệnh án (Trả về Entity gốc hoặc DTO tùy nhu cầu, ở đây giữ Entity theo form cũ)
-     */
     @Transactional
     public MedicalRecord create(MedicalRecord medicalRecord) {
         if (repository.existsByCode(medicalRecord.getCode())) {
@@ -31,9 +28,6 @@ public class MedicalRecordService {
         return repository.save(medicalRecord);
     }
 
-    /**
-     * Lấy danh sách bệnh án (Trả về List DTO để FE hiển thị thống nhất)
-     */
     @Transactional(readOnly = true)
     public List<MedicalRecordResponse> getAll() {
         return repository.findAll().stream()
@@ -41,9 +35,6 @@ public class MedicalRecordService {
                 .toList();
     }
 
-    /**
-     * Lấy chi tiết theo ID (Dùng cho trang CaseDetail)
-     */
     @Transactional(readOnly = true)
     public MedicalRecordResponse getById(Integer id) {
         MedicalRecord record = repository.findById(id)
@@ -84,9 +75,6 @@ public class MedicalRecordService {
         return mapToResponse(repository.save(record));
     }
 
-    /**
-     * Tìm kiếm bệnh án
-     */
     @Transactional(readOnly = true)
     public List<MedicalRecordResponse> search(String keyword) {
         if (keyword == null || keyword.isBlank()) return getAll();
@@ -98,20 +86,25 @@ public class MedicalRecordService {
                 .toList();
     }
 
-
+    /**
+     * HÀM MAPPING CHỦ CHỐT - ĐÃ CẬP NHẬT THEO TÀI LIỆU Y KHOA
+     */
     private MedicalRecordResponse mapToResponse(MedicalRecord record) {
         // 1. Map List Visits
         List<VisitResponse> visitResponses = record.getVisits() != null ? record.getVisits().stream().map(v -> {
 
-            // 2. Map List Prescriptions trong mỗi Visit
+            // 2. Map List Prescriptions trong mỗi Visit (Thêm Liều lượng & Cách dùng)
             List<PrescriptionRecordResponse> pResponses = v.getPrescriptions() != null ? v.getPrescriptions().stream().map(p ->
                     PrescriptionRecordResponse.builder()
                             .id(p.getId())
                             .drugCode(p.getDrugCode())
-                            // Lấy thông tin từ quan hệ Drug (quan trọng để có Name và Unit)
                             .drugName(p.getDrug() != null ? p.getDrug().getName() : "Không xác định")
                             .unit(p.getDrug() != null ? p.getDrug().getUnit() : "")
                             .quantity(p.getQuantity())
+                            // --- MỚI: Map liều lượng và cách dùng ---
+                            .dosage(p.getDosage())
+                            .usageRoute(p.getUsageRoute())
+                            .frequency(p.getFrequency())
                             .build()
             ).collect(Collectors.toList()) : List.of();
 
@@ -119,10 +112,14 @@ public class MedicalRecordService {
                     .id(v.getId())
                     .medicalRecordId(record.getId())
                     .visitDate(v.getVisitDate())
-                    .veterinarianName(v.getVeterinarian()) // Map từ veterinarian (Entity)
+                    .veterinarianName(v.getVeterinarian())
                     .diseaseName(v.getDiseaseName())
                     .symptoms(v.getSymptoms())
                     .note(v.getNote())
+                    .createdAt(v.getCreatedAt())
+                    // --- MỚI: Map thủ thuật ngoại khoa và từ điển bệnh ---
+                    .surgicalProcedure(v.getSurgicalProcedure())
+                    .diseaseDictionaryId(v.getDiseaseDictionary() != null ? v.getDiseaseDictionary().getId() : null)
                     .prescriptions(pResponses)
                     .build();
         }).collect(Collectors.toList()) : List.of();
@@ -134,9 +131,13 @@ public class MedicalRecordService {
                 .dogCode(record.getDogCode())
                 .currentHealthStatus(HealthStatus.valueOf(record.getCurrentHealthStatus()))
                 .lastVisitDate(record.getLastVisitDate())
+                .createdAt(record.getCreatedAt())
                 .visits(visitResponses)
+                // --- MỚI: Bổ sung dữ liệu thống kê cho giao diện Compact ---
+                .totalVisits(visitResponses.size())
                 .build();
     }
+
     @Transactional
     public void updateStatus(Integer id, String newStatus) {
         MedicalRecord record = repository.findById(id)
@@ -144,5 +145,4 @@ public class MedicalRecordService {
         record.setCurrentHealthStatus(newStatus);
         repository.save(record);
     }
-
 }
