@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
@@ -19,6 +20,7 @@ public class MajorController {
     private final HistoryLogService historyClient;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('MAJOR_CREATE')")
     public ResponseEntity<ApiResponse<Major>> create(@RequestBody Major request,
                                                              HttpServletRequest http) {
 
@@ -29,6 +31,7 @@ public class MajorController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('MAJOR_VIEW')")
     public ResponseEntity<ApiResponse<?>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(service.getAll())
         );
