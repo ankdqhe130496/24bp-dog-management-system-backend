@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
@@ -23,6 +24,7 @@ public class TimetableController {
     private final TimetableService timetableService;
 
     @PutMapping("/{entryId}")
+    @PreAuthorize("hasAuthority('TIMETABLE_UPDATE') ")
     public ResponseEntity<ApiResponse<TimetableResponse>> update(
             @PathVariable Long entryId,
             @RequestBody TimetableRequest request
@@ -35,6 +37,7 @@ public class TimetableController {
     }
 
     @DeleteMapping("/{entryId}")
+    @PreAuthorize("hasAuthority('TIMETABLE_DELETE') ")
     public ResponseEntity<ApiResponse<String>> delete(
             @PathVariable Long entryId
     ) {

@@ -71,50 +71,51 @@ public final class PermissionConstants {
             new PermissionResponse(++i, "SUBJECT_VIEW", "SUBJECT", "VIEW", "Xem danh sách môn học"),
             new PermissionResponse(++i, "SUBJECT_CREATE", "SUBJECT", "CREATE", "Tạo mới môn học"),
             new PermissionResponse(++i, "SUBJECT_UPDATE", "SUBJECT", "UPDATE", "Cập nhật môn học"),
+            new PermissionResponse(++i, "SUBJECT_DELETE", "SUBJECT", "DELETE", "Xóa môn học"),
+            new PermissionResponse(++i, "SUBJECT_ASSIGN", "SUBJECT", "ASSIGN", "Chọn môn học"),
 
             //TRAINING - SEMESTER
             new PermissionResponse(++i, "SEMESTER_VIEW", "SEMESTER", "VIEW", "Xem danh sách khóa học"),
             new PermissionResponse(++i, "SEMESTER_CREATE", "SEMESTER", "CREATE", "Tạo mới khóa học"),
             new PermissionResponse(++i, "SEMESTER_UPDATE", "SEMESTER", "UPDATE", "Cập nhật khóa học"),
 
-            //TRAINING - MARK TYPE
-            new PermissionResponse(++i, "MARK_TYPE_VIEW", "MARK_TYPE", "VIEW", "Xem danh sách loại điểm"),
-            new PermissionResponse(++i, "MARK_TYPE_CREATE", "MARK_TYPE", "CREATE", "Tạo mới loại điểm"),
-            new PermissionResponse(++i, "MARK_TYPE_UPDATE", "MARK_TYPE", "UPDATE", "Cập nhật loại điểm"),
+            //TRAINING - COMPONENT
+            new PermissionResponse(++i, "SCORE_COMPONENT_VIEW", "SCORE_COMPONENT", "VIEW", "Xem danh sách loại điểm"),
 
-            //TRAINING - TERM-SUBJECT
-            new PermissionResponse(++i, "TERM_SUBJECT_VIEW", "TERM_SUBJECT", "VIEW", "Xem môn học theo khóa"),
-            new PermissionResponse(++i, "TERM_SUBJECT_CREATE", "TERM_SUBJECT", "CREATE", "Thêm môn học vào khóa"),
-            new PermissionResponse(++i, "TERM_SUBJECT_UPDATE", "TERM_SUBJECT", "UPDATE", "Cập nhật môn học trong khóa"),
-            new PermissionResponse(++i, "TERM_SUBJECT_DELETE", "TERM_SUBJECT", "DELETE", "Xóa môn học khỏi khóa"),
-            // TRAINING - SCHEDULE
-            new PermissionResponse(++i, "TRAINING_SCHEDULE_VIEW", "TRAINING_SCHEDULE", "VIEW", "Xem lịch huấn luyện"),
-            new PermissionResponse(++i, "TRAINING_SCHEDULE_CREATE", "TRAINING_SCHEDULE", "CREATE", "Tạo mới lịch huấn luyện"),
-            new PermissionResponse(++i, "TRAINING_SCHEDULE_UPDATE", "TRAINING_SCHEDULE", "UPDATE", "Cập nhật lịch huấn luyện"),
-            new PermissionResponse(++i, "TRAINING_SCHEDULE_DELETE", "TRAINING_SCHEDULE", "DELETE", "Xoá lịch huấn luyện"),
             //TRAINING - MAJOR
             new PermissionResponse(++i, "MAJOR_VIEW", "MAJOR", "VIEW", "Xem danh sách chuyên ngành"),
             new PermissionResponse(++i, "MAJOR_CREATE", "MAJOR", "CREATE", "Tạo mới chuyên ngành"),
-            new PermissionResponse(++i, "MAJOR_UPDATE", "MAJOR", "UPDATE", "Cập nhật chuyên ngành"),
-            new PermissionResponse(++i, "MAJOR_DELETE", "MAJOR", "DELETE", "Xóa chuyên ngành"),
+            new PermissionResponse(++i, "MAJOR_ASSIGN", "MAJOR", "ASSIGN", "Chọn chuyên ngành"),
 
-            //TRAINING - MARK ITEM
-            new PermissionResponse(++i, "MARK_ITEM_VIEW", "MARK_ITEM", "VIEW", "Xem danh sách đầu điểm"),
-            new PermissionResponse(++i, "MARK_ITEM_CREATE", "MARK_ITEM", "CREATE", "Tạo mới đầu điểm"),
-            new PermissionResponse(++i, "MARK_ITEM_UPDATE", "MARK_ITEM", "UPDATE", "Cập nhật đầu điểm"),
-            new PermissionResponse(++i, "MARK_ITEM_DELETE", "MARK_ITEM", "DELETE", "Xóa đầu điểm"),
+            //TRAINING - GRADE
+            new PermissionResponse(++i, "GRADE_VIEW", "GRADE", "VIEW", "Xem bảng điểm"),
+            new PermissionResponse(++i, "GRADE_CREATE", "GRADE", "CREATE", "Thêm bảng điểm"),
+            new PermissionResponse(++i, "GRADE_REQUEST_VIEW", "GRADE_REQUEST", "VIEW", "Xem yêu cầu"),
+            new PermissionResponse(++i, "GRADE_REQUEST_CONFIRM", "GRADE_REQUEST", "CONFIRM", "Xác nhận yêu cầu"),
+            new PermissionResponse(++i, "GRADE_REQUEST_APPROVE", "GRADE_REQUEST", "APPROVE", "Duyệt yêu cầu"),
+            new PermissionResponse(++i, "GRADE_REQUEST_REJECT", "GRADE_REQUEST", "REJECT", "Hủy yêu cầu"),
 
-            //TRAINING - MARK
-            new PermissionResponse(++i, "MARK_VIEW", "MARK", "VIEW", "Xem điểm chi tiết"),
-            new PermissionResponse(++i, "MARK_CREATE", "MARK", "CREATE", "Nhập điểm"),
-            new PermissionResponse(++i, "MARK_UPDATE", "MARK", "UPDATE", "Sửa điểm"),
-            new PermissionResponse(++i, "MARK_DELETE", "MARK", "DELETE", "Xóa điểm"),
+            // TRAINING - SCORE
+            new PermissionResponse(++i, "SCORE_VIEW", "SCORE", "VIEW", "Xem điểm"),
+            new PermissionResponse(++i, "SCORE_CREATE", "SCORE", "CREATE", "Thêm điểm"),
 
-            //TRAINING - GRADE REPORT
-            new PermissionResponse(++i, "GRADE_REPORT_VIEW", "GRADE_REPORT", "VIEW", "Xem bảng điểm tổng kết"),
-            new PermissionResponse(++i, "GRADE_REPORT_CREATE", "GRADE_REPORT", "CREATE", "Tạo bảng điểm mới"),
-            new PermissionResponse(++i, "GRADE_REPORT_UPDATE", "GRADE_REPORT", "UPDATE", "Tính toán/Cập nhật bảng điểm"),
-            new PermissionResponse(++i, "GRADE_REPORT_DELETE", "GRADE_REPORT", "DELETE", "Xóa bảng điểm")
+            //TRAINING - TIMETABLE ITEM
+            new PermissionResponse(++i, "TIMETABLE_VIEW", "TIMETABLE", "VIEW", "Xem thời khóa"),
+            new PermissionResponse(++i, "TIMETABLE_CREATE", "TIMETABLE", "CREATE", "Tạo lịch học"),
+            new PermissionResponse(++i, "TIMETABLE_UPDATE", "TIMETABLE", "UPDATE", "Cập nhật lịch học"),
+            new PermissionResponse(++i, "TIMETABLE_DELETE", "TIMETABLE", "DELETE", "Xóa lịch học"),
+
+            //TRAINING - SYLLABUS
+            new PermissionResponse(++i, "SYLLABUS_VIEW", "SYLLABUS", "VIEW", "Xem giáo trình"),
+            new PermissionResponse(++i, "SYLLABUS_CREATE", "SYLLABUS", "CREATE", "Tạo giáo trình"),
+            new PermissionResponse(++i, "SYLLABUS_UPDATE", "SYLLABUS", "UPDATE", "Sửa giáo trình"),
+            new PermissionResponse(++i, "SYLLABUS_DELETE", "SYLLABUS", "DELETE", "Xóa giáo trình"),
+            new PermissionResponse(++i, "SYLLABUS_ACTIVATE", "SYLLABUS", "ACTIVATE", "Vô hiệu hóa giáo trình"),
+            new PermissionResponse(++i, "SYLLABUS_ASSIGN", "SYLLABUS", "ASSIGN", "Chọn giáo trình"),
+
+            //TRAINING - SLOT
+            new PermissionResponse(++i, "SLOT_VIEW", "SLOT", "VIEW", "Xem tiết học"),
+            new PermissionResponse(++i, "SLOT_CREATE", "SLOT", "CREATE", "Tạo tiết học")
 
     );
 }

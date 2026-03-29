@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
@@ -34,6 +35,7 @@ public class GradeController {
     private final HistoryLogService userHistoryClient;
 
     @PostMapping()
+    @PreAuthorize("hasAuthority('GRADE_CREATE')")
     public ResponseEntity<ApiResponse<String>> createGrades(
             @RequestBody CreateGradeBatchRequest request,
             HttpServletRequest httpRequest
@@ -51,6 +53,7 @@ public class GradeController {
     }
 
     @GetMapping("/requests")
+    @PreAuthorize("hasAuthority('GRADE_REQUEST_VIEW')")
     public ResponseEntity<ApiResponse<Page<GradeResponse>>> getGrades(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -60,6 +63,7 @@ public class GradeController {
     }
 
     @GetMapping()
+    @PreAuthorize("hasAuthority('GRADE_VIEW')")
     public ResponseEntity<ApiResponse<Page<GradeResponse>>> getApprovedGrades(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -69,6 +73,7 @@ public class GradeController {
     }
 
     @GetMapping("/{gradeId}")
+    @PreAuthorize("hasAuthority('GRADE_VIEW')")
     public ResponseEntity<ApiResponse<List<GradeDetailResponse>>> getDetail(
             @PathVariable Long gradeId
     ) {
@@ -77,6 +82,7 @@ public class GradeController {
     }
 
     @PatchMapping("/{gradeId}/confirm")
+    @PreAuthorize("hasAuthority('GRADE_REQUEST_CONFIRM')")
     public ResponseEntity<ApiResponse<String>> confirm(
             @PathVariable Long gradeId,
             HttpServletRequest httpRequest
@@ -87,6 +93,7 @@ public class GradeController {
     }
 
     @PatchMapping("/{gradeId}/approve")
+    @PreAuthorize("hasAuthority('GRADE_REQUEST_APPROVE')")
     public ResponseEntity<ApiResponse<String>> approve(
             @PathVariable Long gradeId,
             HttpServletRequest httpRequest
@@ -97,6 +104,7 @@ public class GradeController {
     }
 
     @PatchMapping("/{gradeId}/reject")
+    @PreAuthorize("hasAuthority('GRADE_REQUEST_REJECT')")
     public ResponseEntity<ApiResponse<String>> reject(
             @PathVariable Long gradeId,
             HttpServletRequest httpRequest
@@ -107,6 +115,7 @@ public class GradeController {
     }
 
     @PostMapping("/{gradeId}/subjects/{subjectId}/components/{componentWeightId}/scores")
+    @PreAuthorize("hasAuthority('SCORE_CREATE')")
     public ResponseEntity<ApiResponse<String>> addScore(
             @PathVariable Long gradeId,
             @PathVariable Long subjectId,
@@ -129,6 +138,7 @@ public class GradeController {
     }
 
     @GetMapping("/{gradeId}/subjects/{subjectId}/average")
+    @PreAuthorize("hasAuthority('GRADE_VIEW') AND hasAuthority('SUBJECT_VIEW')")
     public ResponseEntity<ApiResponse<Double>> calculateAverage(
             @PathVariable Long gradeId,
             @PathVariable Long subjectId,
