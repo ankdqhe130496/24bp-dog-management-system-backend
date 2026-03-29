@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -82,12 +83,14 @@ public class SemesterController {
     }
 
     @GetMapping("/{semesterId}/majors/{majorId}/subjects")
-    public ResponseEntity<ApiResponse<List<SemesterSubjectResponse>>> getSubjects(
+    public ResponseEntity<ApiResponse<Page<SemesterSubjectResponse>>> getSubjects(
             @PathVariable Long semesterId,
-            @PathVariable Long majorId
+            @PathVariable Long majorId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<SemesterSubject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId, majorId);
-        return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSemesterSubjectResponse).toList()));
+        Page<SemesterSubject> subjects = semesterSubjectService.getSubjectsIncludingCommon(semesterId, majorId, page, size);
+        return ResponseEntity.ok(ApiResponse.success(subjects.map(Mapper::toSemesterSubjectResponse)));
     }
 
     @GetMapping("/{semesterId}/majors/{majorId}/subjects-dogs")
@@ -108,11 +111,13 @@ public class SemesterController {
     }
 
     @GetMapping("/{semesterId}/subjects")
-    public ResponseEntity<ApiResponse<List<SemesterSubjectResponse>>> getSubjectsBySemeterId(
-            @PathVariable Long semesterId
+    public ResponseEntity<ApiResponse<Page<SemesterSubjectResponse>>> getSubjectsBySemeterId(
+            @PathVariable Long semesterId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<SemesterSubject> subjects = semesterSubjectService.getSubjectsBySemesterId(semesterId);
-        return ResponseEntity.ok(ApiResponse.success(subjects.stream().map(Mapper::toSemesterSubjectResponse).toList()));
+        Page<SemesterSubject> subjects = semesterSubjectService.getSubjectsBySemesterId(semesterId, page, size);
+        return ResponseEntity.ok(ApiResponse.success(subjects.map(Mapper::toSemesterSubjectResponse)));
     }
 
     @GetMapping("/{semesterId}/timetable")

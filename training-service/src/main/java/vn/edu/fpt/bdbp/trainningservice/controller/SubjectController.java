@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
@@ -39,8 +40,11 @@ public class SubjectController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<SubjectResponse>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll().stream().map(Mapper::toSubjectResponse).toList()));
+    public ResponseEntity<ApiResponse<Page<SubjectResponse>>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll(page, size).map(Mapper::toSubjectResponse)));
     }
 
     @PutMapping("/{id}")

@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.service;
 
+import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.trainningservice.dto.DogGradeRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectWithDogsResponse;
@@ -22,9 +23,12 @@ public interface GradeService {
     Double calculateAverage(Long gradeId, Long subjectId);
 
     List<Grade> getAllGrades();
+    Page<Grade> getAllGrades(int page, int size);
     List<GradeDetail> getDetailByGradeId(Long gradeId);
     List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId);
+    Page<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId, int page, int size);
     void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId);
     void updateSatus(Long gradeId, int status, String username);
     List<Grade> findByStatus(int status);
+    Page<Grade> findByStatus(int status, int page, int size);
 }

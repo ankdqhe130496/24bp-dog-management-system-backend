@@ -1,6 +1,10 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
@@ -17,7 +21,9 @@ import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -99,12 +105,35 @@ public class SyllabusServiceImpl implements SyllabusService {
 
     @Override
     public List<SyllabusComponent> getBySyllabusId(Long syllabusId) {
-        return syllabusComponentRepository.findBySyllabusId(syllabusId);
+        List<SyllabusComponent> all = syllabusComponentRepository.findBySyllabusId(syllabusId);
+
+        Map<Long, SyllabusComponent> map = new HashMap<>();
+        for (SyllabusComponent c : all) {
+            c.setChildren(new ArrayList<>());
+            map.put(c.getId(), c);
+        }
+        List<SyllabusComponent> roots = new ArrayList<>();
+        for (SyllabusComponent c : all) {
+            if (c.getParent() != null) {
+                SyllabusComponent parent = map.get(c.getParent().getId());
+                if (parent != null) {
+                    parent.getChildren().add(c);
+                }
+            } else {
+                roots.add(c);
+            }
+        }
+        return roots;
     }
 
     @Override
     public List<Syllabus> getAll() {
         return syllabusRepository.findAll();
+    }
+    @Override
+    public Page<Syllabus> getAll(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        return syllabusRepository.findAll(pageable);
     }
 
     // ===== PRIVATE =====

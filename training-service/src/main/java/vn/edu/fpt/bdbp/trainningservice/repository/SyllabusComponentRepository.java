@@ -8,5 +8,5 @@ import java.util.List;
 public interface SyllabusComponentRepository extends JpaRepository<SyllabusComponent, Long> {
 
     List<SyllabusComponent> findBySyllabusId(Long syllabusId);
-
+    List<SyllabusComponent> findBySyllabusIdAndParentIsNull(Long syllabusId);
 }
