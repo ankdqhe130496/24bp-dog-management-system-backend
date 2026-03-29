@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
@@ -50,17 +51,21 @@ public class GradeController {
     }
 
     @GetMapping("/requests")
-    public ResponseEntity<ApiResponse<List<GradeResponse>>> getGrades(
+    public ResponseEntity<ApiResponse<Page<GradeResponse>>> getGrades(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<Grade> gradeList = gradeService.getAllGrades();
-        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+        Page<Grade> gradeList = gradeService.getAllGrades(page, size);
+        return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 
     @GetMapping()
-    public ResponseEntity<ApiResponse<List<GradeResponse>>> getApprovedGrades(
+    public ResponseEntity<ApiResponse<Page<GradeResponse>>> getApprovedGrades(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        List<Grade> gradeList = gradeService.findByStatus(2);
-        return ResponseEntity.ok(ApiResponse.success(gradeList.stream().map(Mapper::toGradeResponse).toList()));
+        Page<Grade> gradeList = gradeService.findByStatus(GradeStatus.APPROVED.getValue(), page, size);
+        return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 
     @GetMapping("/{gradeId}")

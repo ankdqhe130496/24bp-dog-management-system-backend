@@ -222,16 +222,24 @@ public class Mapper {
                 .updateAt(syllabus.getUpdateAt())
                 .build();
     }
-
-    public static SyllabusComponentResponse toSyllabusComponentResponse (SyllabusComponent component){
-        return SyllabusComponentResponse.builder()
-                .id(component.getId())
-                .name(component.getName())
-                .weight(component.getWeight())
+    public static SyllabusListResponse toSyllabusListResponse(Syllabus syllabus) {
+        return SyllabusListResponse.builder()
+                .id(syllabus.getId())
+                .title(syllabus.getTitle())
+                .description(syllabus.getDescription())
+                .objectives(syllabus.getObjectives())
+                .assessment(syllabus.getAssessment())
+                .subjectId(syllabus.getSubject().getId())
+                .subjectName(syllabus.getSubject().getName())
+                .version(syllabus.getVersion())
+                .active(syllabus.getActive())
+                .createBy(syllabus.getCreateBy())
+                .createAt(syllabus.getCreateAt())
+                .updateBy(syllabus.getUpdateBy())
+                .updateAt(syllabus.getUpdateAt())
                 .build();
     }
-
-    private static SyllabusComponentResponse mapComponentTree(SyllabusComponent c) {
+    public static SyllabusComponentResponse mapComponentTree(SyllabusComponent c) {
 
         return SyllabusComponentResponse.builder()
                 .id(c.getId())
@@ -254,22 +262,6 @@ public class Mapper {
                 .build();
     }
 
-    public static TimetableResponse toResponse(TimetableEntry e) {
-        return TimetableResponse.builder()
-                .id(e.getId())
-                .date(e.getDate())
-                .startTime(e.getStartTime())
-                .endTime(e.getEndTime())
-                .slotIndex(e.getSlotIndex())
-                .subjectName(e.getSubjectName())
-                .teacher(e.getTeacher())
-                .location(e.getLocation())
-                .note(e.getNote())
-                .syllabusSlotId(
-                        e.getSyllabusSlot() != null ? e.getSyllabusSlot().getId() : null
-                )
-                .build();
-    }
 
     public static TimetableResponse toTimetableResponse(TimetableEntry e) {
         return TimetableResponse.builder()

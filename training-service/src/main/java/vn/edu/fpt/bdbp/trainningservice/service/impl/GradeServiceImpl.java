@@ -5,6 +5,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,7 +15,6 @@ import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
-import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
 import vn.edu.fpt.bdbp.trainningservice.util.GradeStatus;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
@@ -34,7 +34,6 @@ public class GradeServiceImpl implements GradeService {
     private final SubjectRepository subjectRepository;
     private final SemesterRepository semesterRepository;
     private final MajorRepository majorRepository;
-    private final GradeDetailRepository gradeDetailRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
     private final SyllabusComponentRepository syllabusComponentRepository;
 
@@ -71,7 +70,9 @@ public class GradeServiceImpl implements GradeService {
         Grade grade = getGradeOrThrow(gradeId);
         Subject subject = getSubjectOrThrow(subjectId);
         SyllabusComponent syllabusComponent = getSyllabusComponentOrThrow(componentWeightId);
-
+        if(!syllabusComponent.getChildren().isEmpty()){
+            throw new BadRequestException("Không thể thêm điểm");
+        }
         GradeDetail detail = getOrCreateDetail(grade, subject);
 
         Score score = new Score();
@@ -102,9 +103,82 @@ public class GradeServiceImpl implements GradeService {
         return result;
     }
 
+    private double calculateAverageGradeDetail(GradeDetail detail) {
+
+        Map<Long, List<Score>> grouped = detail.getScores().stream()
+                .collect(Collectors.groupingBy(s -> s.getSyllabusComponent().getId()));
+
+        List<SyllabusComponent> roots =
+                syllabusComponentRepository.findBySyllabusIdAndParentIsNull(detail.getSyllabus().getId());
+
+        double total = 0;
+
+        for (SyllabusComponent root : roots) {
+            total += calculateComponentScore(root, grouped) * root.getWeight();
+        }
+        detail.setAverageScore(total);
+        return total;
+    }
+
+    private double calculateComponentScore(
+            SyllabusComponent component,
+            Map<Long, List<Score>> grouped
+    ) {
+
+        // LEAF
+        if (component.getChildren() == null || component.getChildren().isEmpty()) {
+            List<Score> scores = grouped.get(component.getId());
+
+            if (scores == null || scores.isEmpty()) return 0;
+
+            return scores.stream()
+                    .mapToDouble(Score::getValue)
+                    .average()
+                    .orElse(0);
+        }
+
+        // NODE CHA → weighted average
+        double numerator = 0;
+        double denominator = 0;
+
+        for (SyllabusComponent child : component.getChildren()) {
+            double childScore = calculateComponentScore(child, grouped);
+            double weight = child.getWeight(); // 1, 2 hoặc 0.4, 0.6
+
+            numerator += childScore * weight;
+            denominator += weight;
+        }
+
+        if (denominator == 0) return 0;
+
+        return numerator / denominator;
+    }
+
+    private void calculateGrade(Grade grade){
+        double total;
+        double totalAvg = 0;
+        int totalWeight = 0;
+        for (GradeDetail gradeDetail: grade.getDetails()) {
+
+            double value = gradeDetail.getAverageScore();
+            int weight = gradeDetail.getWeight();
+            totalWeight += weight;
+            totalAvg += value * weight;
+        }
+        total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
+        grade.setAverage(total);
+
+    }
+
     @Override
     public List<Grade> getAllGrades() {
         return gradeRepository.findAll();
+    }
+
+    @Override
+    public Page<Grade> getAllGrades(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        return gradeRepository.findAll(pageable);
     }
 
     @Override
@@ -142,46 +216,7 @@ public class GradeServiceImpl implements GradeService {
                 });
     }
 
-    private double calculateAverageGradeDetail(GradeDetail detail) {
 
-        double total = 0;
-
-        Map<Long, List<Score>> grouped = detail.getScores().stream()
-                .collect(Collectors.groupingBy(s -> s.getSyllabusComponent().getId()));
-
-        for (List<Score> scores : grouped.values()) {
-
-            double avg = scores.stream()
-                    .mapToDouble(Score::getValue)
-                    .average()
-                    .orElse(0);
-
-            double weight = scores.get(0).getSyllabusComponent().getWeight();
-
-            total += avg * weight;
-        }
-
-        detail.setAverageScore(total);
-
-        return total;
-    }
-
-    private double calculateGrade(Grade grade){
-        double total;
-        double totalAvg = 0;
-        int totalWeight = 0;
-        for (GradeDetail gradeDetail: grade.getDetails()) {
-
-            double value = gradeDetail.getAverageScore();
-            int weight = gradeDetail.getWeight();
-            totalWeight += weight;
-            totalAvg += value * weight;
-        }
-        total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
-        grade.setAverage(total);
-
-        return total;
-    }
 
     @Override
     public List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId) {
@@ -217,6 +252,57 @@ public class GradeServiceImpl implements GradeService {
             }
         }
         return new ArrayList<>(subjectMap.values());
+    }
+
+    @Override
+    public Page<SubjectWithDogsResponse> getSubjectsWithDogs(
+            Long semesterId, Long majorId, int page, int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        Page<Grade> grades = gradeRepository.findAllWithDetails(semesterId, majorId, pageable);
+
+        Map<Long, SubjectWithDogsResponse> subjectMap = new HashMap<>();
+
+        for (Grade grade : grades) {
+            Long dogId = grade.getDogId();
+            String dogCode = grade.getDogCode();
+            String dogName = grade.getDogName();
+
+            for (GradeDetail detail : grade.getDetails()) {
+                Long subjectId = detail.getSubject().getId();
+                String subjectName = detail.getSubject().getName();
+
+                SubjectWithDogsResponse subjectRes = subjectMap.computeIfAbsent(
+                        subjectId,
+                        id -> new SubjectWithDogsResponse(id, subjectName, new ArrayList<>())
+                );
+
+                DogGradeResponse dogRes = subjectRes.getDogs().stream()
+                        .filter(d -> d.getDogId().equals(dogId))
+                        .findFirst()
+                        .orElseGet(() -> {
+                            DogGradeResponse newDog = new DogGradeResponse();
+                            newDog.setDogId(dogId);
+                            newDog.setDogCode(dogCode);
+                            newDog.setDogName(dogName);
+                            newDog.setScore(new ArrayList<>());
+                            subjectRes.getDogs().add(newDog);
+                            return newDog;
+                        });
+
+                dogRes.getScore().addAll(
+                        detail.getScores().stream()
+                                .map(Mapper::toScoreResponse)
+                                .toList()
+                );
+            }
+        }
+        List<SubjectWithDogsResponse> content = new ArrayList<>(subjectMap.values());
+        return new PageImpl<>(
+                content,
+                pageable,
+                grades.getTotalElements()
+        );
     }
 
     @Override
@@ -341,5 +427,11 @@ public class GradeServiceImpl implements GradeService {
     @Override
     public List<Grade> findByStatus(int status) {
         return gradeRepository.findByStatus(status);
+    }
+
+    @Override
+    public Page<Grade> findByStatus(int status, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        return gradeRepository.findByStatus(status, pageable);
     }
 }
