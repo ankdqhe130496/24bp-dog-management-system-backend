@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.entity.CoupleStatus;
+import vn.edu.fpt.bdbp.dogservice.util.CoupleStatus;
 
 import java.time.LocalDate;
 
