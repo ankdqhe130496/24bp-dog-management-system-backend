@@ -20,6 +20,8 @@ public class VaccinationService {
 
     @Transactional
     public Vaccination create(Vaccination vaccination) {
+        // Lưu ý: Nếu Frontend gửi lên là 'drugCode' thì BE phải lấy đúng biến đó
+        // Có thể là vaccination.getDrugCode() hoặc getDrugCodeStr() tùy bạn đặt tên
         if (vaccination.getDrugCodeStr() != null) {
             Drug vaccine = drugRepository.findByCode(vaccination.getDrugCodeStr())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy Vaccine mã: " + vaccination.getDrugCodeStr()));
@@ -29,11 +31,19 @@ public class VaccinationService {
             }
             vaccine.setQuantity(vaccine.getQuantity() - 1);
             drugRepository.save(vaccine);
+
+            // THÊM ĐÚNG DÒNG NÀY: Gắn lọ thuốc vừa tìm được vào phiếu tiêm!
+            vaccination.setDrug(vaccine);
+
+        } else {
+            // Nên chặn lỗi ngay từ đây nếu không có mã thuốc
+            throw new RuntimeException("Mã vaccine không được để trống!");
         }
 
         if (vaccination.getCreatedAt() == null) {
             vaccination.setCreatedAt(LocalDateTime.now());
         }
+
         return repository.save(vaccination);
     }
 

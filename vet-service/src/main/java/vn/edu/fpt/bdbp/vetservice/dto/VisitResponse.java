@@ -24,6 +24,7 @@ public class VisitResponse {
     private String veterinarianName;
 
     private String diseaseName;
+    private String category;
 
     private String symptoms;
 

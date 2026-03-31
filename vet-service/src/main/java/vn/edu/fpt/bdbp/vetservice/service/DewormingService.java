@@ -22,42 +22,45 @@ public class DewormingService {
     public Deworming create(Deworming deworming) {
         // 1. Logic trừ tồn kho thuốc tẩy giun
         if (deworming.getDrug() != null && deworming.getDrug().getCode() != null) {
+            // Tìm thuốc trong DB
             Drug drug = drugRepository.findByCode(deworming.getDrug().getCode())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy thuốc: " + deworming.getDrug().getCode()));
 
+            // Trừ kho
             if (drug.getQuantity() < 1) {
                 throw new RuntimeException("Thuốc " + drug.getName() + " trong kho đã hết!");
             }
-
             drug.setQuantity(drug.getQuantity() - 1);
             drugRepository.save(drug);
+
+            // THÊM ĐÚNG DÒNG NÀY: Gán thực thể Drug vừa tìm được vào Deworming
+            deworming.setDrug(drug);
+
+        } else {
+            // Nên có thêm thông báo lỗi nếu FE quên gửi mã thuốc
+            throw new RuntimeException("Mã thuốc tẩy giun không được để trống!");
         }
 
-        // Tự động gán ngày tạo nếu chưa có
+        // 2. Lưu ngày tạo
         if (deworming.getCreatedAt() == null) {
             deworming.setCreatedAt(LocalDateTime.now());
         }
 
+        // 3. Lưu xuống DB
         return repository.save(deworming);
     }
 
-    /**
-     * Trả về trực tiếp danh sách Entity
-     */
+
     public List<Deworming> getAll() {
         return repository.findAll();
     }
 
-    /**
-     * Trả về danh sách Entity theo mã chó
-     */
+
     public List<Deworming> getByDogCode(String dogCode) {
         return repository.findByDogCode(dogCode);
     }
 
-    /**
-     * Trả về Entity theo ID
-     */
+
     public Deworming getById(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy bản ghi tẩy ký sinh trùng ID: " + id));
