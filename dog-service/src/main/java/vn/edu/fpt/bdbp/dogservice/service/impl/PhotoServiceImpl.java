@@ -14,6 +14,9 @@ import java.io.IOException;
 import java.util.List;
 
 @Service
+/**
+ * Service xử lý nghiệp vụ upload và truy vấn ảnh chó.
+ */
 public class PhotoServiceImpl implements PhotoService {
     private final PhotoRepository photoRepository;
     private final DogRepository dogRepository;

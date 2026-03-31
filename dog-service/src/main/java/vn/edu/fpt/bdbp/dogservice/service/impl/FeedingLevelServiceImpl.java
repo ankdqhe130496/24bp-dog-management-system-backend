@@ -13,6 +13,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service xử lý nghiệp vụ CRUD cho FeedingLevel.
+ */
 public class FeedingLevelServiceImpl implements FeedingLevelService {
 
     private final FeedingLevelRepository feedingLevelRepository;
@@ -24,6 +27,9 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
         this.feedingLevelMapper = feedingLevelMapper;
     }
 
+    /**
+     * Lấy toàn bộ mức ăn và map sang response DTO.
+     */
     @Override
     public List<FeedingLevelResponseDto> getAll() {
         return feedingLevelRepository.findAll().stream()
@@ -31,6 +37,9 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Lấy chi tiết mức ăn theo id.
+     */
     @Override
     public FeedingLevelResponseDto getById(Long id) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
@@ -38,12 +47,18 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
         return feedingLevelMapper.entityToResponseDto(entity);
     }
 
+    /**
+     * Tạo mới mức ăn.
+     */
     @Override
     public FeedingLevelResponseDto create(FeedingLevelCreateDto dto) {
         FeedingLevel entity = feedingLevelMapper.createDtoToEntity(dto);
         return feedingLevelMapper.entityToResponseDto(feedingLevelRepository.save(entity));
     }
 
+    /**
+     * Cập nhật mức ăn theo id.
+     */
     @Override
     public FeedingLevelResponseDto update(Long id, FeedingLevelUpdateDto dto) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
@@ -52,6 +67,9 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
         return feedingLevelMapper.entityToResponseDto(feedingLevelRepository.save(entity));
     }
 
+    /**
+     * Xóa mức ăn theo id.
+     */
     @Override
     public void delete(Long id) {
         FeedingLevel entity = feedingLevelRepository.findById(id)

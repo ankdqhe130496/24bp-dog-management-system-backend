@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.entity.BreedingStatusCode;
 import vn.edu.fpt.bdbp.dogservice.entity.Gender;
 
 import java.time.LocalDate;
@@ -20,9 +19,6 @@ public class DogResponseDto {
     private Gender gender;
     private LocalDate birthDate;
     private Long dogStatusId;
-    private Long breedingStatusId;
-    private BreedingStatusCode breedingStatusCode;
-    private String breedingStatusName;
     private Long coupleId;
     private Long feedingLevelId;
     private String unitCode;

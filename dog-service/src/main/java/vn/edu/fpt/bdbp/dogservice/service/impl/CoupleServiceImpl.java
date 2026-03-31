@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service xử lý nghiệp vụ quản lý cặp đôi phối giống.
+ */
 public class CoupleServiceImpl implements CoupleService {
     private final CoupleRepository coupleRepository;
     private final DogRepository dogRepository;
@@ -51,6 +54,9 @@ public class CoupleServiceImpl implements CoupleService {
         return coupleMapper.entityToResponseDto(couple);
     }
 
+    /**
+     * Lấy danh sách tất cả cặp đôi.
+     */
     @Override
     public List<CoupleResponseDto> getAllCouples() {
         return coupleRepository.findAll().stream()

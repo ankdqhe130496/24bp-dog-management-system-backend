@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service cung cấp dữ liệu danh mục tiêu chí đánh giá.
+ */
 public class CriteriaServiceImpl implements CriteriaService {
 
     private final CriteriaRepository criteriaRepository;
@@ -22,6 +25,9 @@ public class CriteriaServiceImpl implements CriteriaService {
         this.criteriaMapper = criteriaMapper;
     }
 
+    /**
+     * Lấy danh sách toàn bộ tiêu chí.
+     */
     @Override
     public List<CriteriaResponseDto> getAllCriteria() {
         return criteriaRepository.findAll().stream()
@@ -29,6 +35,9 @@ public class CriteriaServiceImpl implements CriteriaService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Lấy chi tiết tiêu chí theo id.
+     */
     @Override
     public CriteriaResponseDto getByCriteriaId(Long id) {
         Criteria c = criteriaRepository.findById(id)
