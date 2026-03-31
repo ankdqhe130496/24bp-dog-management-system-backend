@@ -36,13 +36,6 @@ public class Dog {
     @JoinColumn(name = "dog_status_id", nullable = false)
     private DogStatus dogStatus;
 
-    @ManyToOne
-    @JoinColumn(
-            name = "breeding_status_id",
-            referencedColumnName = "id"
-    )
-    private BreedingStatus breedingStatus;
-
     @Column(name = "is_death")
     private boolean isDeath;
 
