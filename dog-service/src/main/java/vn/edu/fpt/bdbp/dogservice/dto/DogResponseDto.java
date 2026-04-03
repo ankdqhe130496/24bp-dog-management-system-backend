@@ -19,9 +19,6 @@ public class DogResponseDto {
     private Gender gender;
     private LocalDate birthDate;
     private Long dogStatusId;
-    private Long breedingStatusId;
-    private String breedingStatusCode;
-    private String breedingStatusName;
     private Long coupleId;
     private Long feedingLevelId;
     private String unitCode;

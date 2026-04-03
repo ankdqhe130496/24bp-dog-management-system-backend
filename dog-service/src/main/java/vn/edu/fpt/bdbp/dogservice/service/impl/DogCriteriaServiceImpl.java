@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service xử lý nghiệp vụ gán tiêu chí đánh giá cho từng chó.
+ */
 public class DogCriteriaServiceImpl implements DogCriteriaService {
 
     private final DogCriteriaRepository dogCriteriaRepository;
@@ -34,6 +37,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         this.dogCriteriaMapper = dogCriteriaMapper;
     }
 
+    /**
+     * Lấy danh sách tiêu chí đã gán cho chó theo dogCode.
+     */
     @Override
     public List<DogCriteriaResponseDto> getCriteriaByDogCode(String dogCode) {
         return dogCriteriaRepository.findByDog_DogCodeOrderByIdAsc(dogCode).stream()
@@ -41,6 +47,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Gán một tiêu chí vào chó, kèm kiểm tra trùng lặp.
+     */
     @Override
     public DogCriteriaResponseDto addCriteriaToDog(String dogCode, DogCriteriaCreateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
@@ -59,6 +68,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         return dogCriteriaMapper.entityToResponseDto(saved);
     }
 
+    /**
+     * Bỏ gán một tiêu chí khỏi chó.
+     */
     @Override
     public void removeCriteriaFromDog(String dogCode, Long dogCriteriaId) {
         DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)
@@ -69,6 +81,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         dogCriteriaRepository.delete(dc);
     }
 
+    /**
+     * Cập nhật scoreScale cho bản ghi dog-criteria.
+     */
     @Override
     public DogCriteriaResponseDto updateScoreScale(String dogCode, Long dogCriteriaId, DogCriteriaUpdateScoreDto dto) {
         DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)

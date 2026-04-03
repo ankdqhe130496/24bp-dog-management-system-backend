@@ -27,4 +27,8 @@ public class Couple {
 
     @Column(name = "mating_date")
     private LocalDate matingDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private CoupleStatus status;
 }

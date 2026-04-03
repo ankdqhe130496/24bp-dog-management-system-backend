@@ -1,6 +1,10 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
@@ -43,6 +47,12 @@ public class SubjectServiceImpl implements SubjectService {
     @Override
     public List<Subject> getAll() {
         return repository.findAll();
+    }
+
+    @Override
+    public Page<Subject> getAll(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        return repository.findAll(pageable);
     }
 
     @Override
