@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import vn.edu.fpt.bdbp.dogservice.util.CoupleStatus;
+import vn.edu.fpt.bdbp.dogservice.util.CoupleStatusDbConverter;
 
 import java.time.LocalDate;
 
@@ -28,7 +30,7 @@ public class Couple {
     @Column(name = "mating_date")
     private LocalDate matingDate;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "status")
+    @Convert(converter = CoupleStatusDbConverter.class)
     private CoupleStatus status;
 }
