@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.entity.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.Gender;
 
 import java.time.LocalDate;
 
