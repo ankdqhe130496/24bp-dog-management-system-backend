@@ -1,5 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.dto;
 
+import vn.edu.fpt.bdbp.dogservice.util.DogStatus;
+
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +16,7 @@ import java.time.LocalDateTime;
 public class DogHistoryResponseDto {
     private Long id;
     private String dogCode;
-    private Long dogStatusId;
+    private DogStatus dogStatus;
     private String note;
     private String createdBy;
     private String approveBy;

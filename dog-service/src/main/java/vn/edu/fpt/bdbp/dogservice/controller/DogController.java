@@ -10,6 +10,7 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
+import vn.edu.fpt.bdbp.dogservice.util.DogStatus;
 
 import java.util.List;
 
@@ -63,14 +64,15 @@ public class DogController {
         );
     }
 
-    /** Cập nhật trạng thái chó theo dogCode */
+    /** Cập nhật trạng thái chó theo dogCode (truyền label tiếng Việt, số 0–6 hoặc tên enum PUPPY, …). */
     @PatchMapping("/{dogCode}/status")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogStatus(
             @PathVariable String dogCode,
-            @RequestParam Long statusId
+            @RequestParam String dogStatus
     ) {
+        DogStatus status = DogStatus.fromLabel(dogStatus);
         return ResponseEntity.ok(
-                ApiResponse.success(dogService.updateDogStatus(dogCode, statusId))
+                ApiResponse.success(dogService.updateDogStatus(dogCode, status))
         );
     }
 

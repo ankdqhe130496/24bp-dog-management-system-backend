@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import vn.edu.fpt.bdbp.dogservice.util.DogStatus;
+import vn.edu.fpt.bdbp.dogservice.util.DogStatusDbConverter;
 import vn.edu.fpt.bdbp.dogservice.util.Gender;
 import vn.edu.fpt.bdbp.dogservice.util.GenderDbConverter;
 
@@ -34,8 +36,8 @@ public class Dog {
     @Convert(converter = GenderDbConverter.class)
     private Gender gender;
 
-    @ManyToOne
-    @JoinColumn(name = "dog_status_id", nullable = false)
+    @Column(name = "dog_status", nullable = false)
+    @Convert(converter = DogStatusDbConverter.class)
     private DogStatus dogStatus;
 
     @Column(name = "is_death")
