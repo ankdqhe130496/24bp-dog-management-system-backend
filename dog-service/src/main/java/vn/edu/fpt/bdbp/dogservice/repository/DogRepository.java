@@ -1,6 +1,8 @@
 package vn.edu.fpt.bdbp.dogservice.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 
@@ -9,9 +11,16 @@ import java.util.List;
 @Repository
 public interface DogRepository extends JpaRepository<Dog, Long> {
 
-    /** Tìm chó theo mã chó (dog_code). */
-    Dog findByDogCode(String dogCode);
+    /** Danh sách chó kèm feeding level + couple (map tên trên response). */
+    @Override
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple")
+    List<Dog> findAll();
 
-    /** Danh sách chó con thuộc một cặp đôi (theo couple_id). */
-    List<Dog> findByCouple_Id(Long coupleId);
+    /** Tìm chó theo dog_code, kèm feeding level + couple. */
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple WHERE d.dogCode = :dogCode")
+    Dog findByDogCode(@Param("dogCode") String dogCode);
+
+    /** Chó thuộc một cặp, kèm feeding level + couple. */
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple WHERE d.couple.id = :coupleId")
+    List<Dog> findByCouple_Id(@Param("coupleId") Long coupleId);
 }

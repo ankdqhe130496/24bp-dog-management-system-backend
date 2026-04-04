@@ -7,7 +7,6 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.FeedingLevel;
-import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
 
 /**
  * Map giữa Dog entity và Dog DTO (create, update, response). Dùng trong DogService.
@@ -18,15 +17,20 @@ public class DogMapper {
     /** Entity → DogResponseDto (dùng cho GET, POST, PUT, PATCH response). */
     public DogResponseDto entityToResponseDto(Dog entity) {
         if (entity == null) return null;
+        Couple couple = entity.getCouple();
         return new DogResponseDto(
                 entity.getId(),
                 entity.getName(),
                 entity.getDogCode(),
                 entity.getGender(),
                 entity.getBirthDate(),
-                entity.getDogStatus() != null ? entity.getDogStatus().getId() : null,
-                entity.getCouple() != null ? entity.getCouple().getId() : null,
-                entity.getFeedingLevel() != null ? entity.getFeedingLevel().getId() : null,
+                entity.getDogStatus(),
+                couple != null ? couple.getId() : null,
+                couple != null ? couple.getDadDogCode() : null,
+                couple != null ? couple.getMomDogCode() : null,
+                couple != null ? couple.getMatingDate() : null,
+                couple != null ? couple.getStatus() : null,
+                entity.getFeedingLevel() != null ? entity.getFeedingLevel().getNameFeedingLevel() : null,
                 entity.getUnitCode(),
                 entity.getUnitName(),
                 entity.getBirthPlace(),
@@ -45,10 +49,9 @@ public class DogMapper {
         );
     }
 
-    /** DogCreateDto → Dog entity mới (dùng cho create). Status + couple do service resolve và truyền vào. */
+    /** DogCreateDto → Dog entity mới (dùng cho create). Couple + feedingLevel do service resolve và truyền vào. */
     public Dog createDtoToNewEntity(
             DogCreateDto dto,
-            DogStatus dogStatus,
             Couple couple,
             FeedingLevel feedingLevel
     ) {
@@ -58,7 +61,7 @@ public class DogMapper {
         entity.setBirthDate(dto.getBirthDate());
         entity.setDogCode(dto.getDogCode());
         entity.setGender(dto.getGender());
-        entity.setDogStatus(dogStatus);
+        entity.setDogStatus(dto.getDogStatus());
         entity.setCouple(couple);
         entity.setFeedingLevel(feedingLevel);
         entity.setUnitCode(dto.getUnitCode());
@@ -78,11 +81,10 @@ public class DogMapper {
         return entity;
     }
 
-    /** Ghi đè fields từ DogUpdateDto lên Dog entity có sẵn (dùng cho update). Status + couple do service resolve. */
+    /** Ghi đè fields từ DogUpdateDto lên Dog entity có sẵn (dùng cho update). Couple do service resolve. */
     public void applyUpdateDtoToEntity(
             Dog entity,
             DogUpdateDto dto,
-            DogStatus dogStatus,
             Couple couple,
             FeedingLevel feedingLevel
     ) {
@@ -90,7 +92,7 @@ public class DogMapper {
         entity.setName(dto.getName());
         entity.setBirthDate(dto.getBirthDate());
         entity.setGender(dto.getGender());
-        entity.setDogStatus(dogStatus);
+        entity.setDogStatus(dto.getDogStatus());
         entity.setCouple(couple);
         entity.setFeedingLevel(feedingLevel);
         entity.setUnitCode(dto.getUnitCode());
