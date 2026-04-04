@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogHistory;
-import vn.edu.fpt.bdbp.dogservice.util.DogStatus;
+import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
 
 import java.time.LocalDateTime;
 
@@ -15,10 +15,12 @@ public class DogHistoryMapper {
         if (entity == null) {
             return null;
         }
+        DogStatus st = entity.getDogStatus();
         return new DogHistoryResponseDto(
                 entity.getId(),
                 entity.getDog() != null ? entity.getDog().getDogCode() : null,
-                entity.getDogStatus(),
+                st != null ? st.getId() : null,
+                st != null ? st.getStatusName() : null,
                 entity.getNote(),
                 entity.getCreatedBy(),
                 entity.getApproveBy(),
