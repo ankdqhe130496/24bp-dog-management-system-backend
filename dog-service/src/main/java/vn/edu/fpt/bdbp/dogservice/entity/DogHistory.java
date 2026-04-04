@@ -4,8 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.util.DogStatus;
-import vn.edu.fpt.bdbp.dogservice.util.DogStatusDbConverter;
 
 import java.time.LocalDateTime;
 
@@ -24,8 +22,8 @@ public class DogHistory {
     @JoinColumn(name = "dog_code", referencedColumnName = "dog_code")
     private Dog dog;
 
-    @Column(name = "dog_status")
-    @Convert(converter = DogStatusDbConverter.class)
+    @ManyToOne
+    @JoinColumn(name = "dog_status_id")
     private DogStatus dogStatus;
 
     @Column(name = "note", columnDefinition = "TEXT")

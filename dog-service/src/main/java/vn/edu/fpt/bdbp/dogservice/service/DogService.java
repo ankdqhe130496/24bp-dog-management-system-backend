@@ -4,7 +4,6 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
-import vn.edu.fpt.bdbp.dogservice.util.DogStatus;
 
 import java.util.List;
 
@@ -31,9 +30,9 @@ public interface DogService {
     DogResponseDto updateDog(String dogCode, DogUpdateDto dto);
 
     /**
-     * Cập nhật trạng thái chó (dog_status).
+     * Cập nhật trạng thái chó (dog_status_id).
      **/
-    DogResponseDto updateDogStatus(String dogCode, DogStatus dogStatus);
+    DogResponseDto updateDogStatus(String dogCode, Long statusId);
 
     /**
      * Gán hoặc bỏ gán cặp đôi cho chó (coupleId = null thì bỏ gán).
