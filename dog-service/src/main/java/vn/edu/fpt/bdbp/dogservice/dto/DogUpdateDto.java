@@ -42,4 +42,8 @@ public class DogUpdateDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+
+    /** Bắt buộc trên PUT: luôn gửi true/false (JSON), tránh lỗi checkbox HTML không gửi field. */
+    @NotNull
+    private Boolean death;
 }

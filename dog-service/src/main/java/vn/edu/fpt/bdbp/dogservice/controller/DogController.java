@@ -8,7 +8,6 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
-import vn.edu.fpt.bdbp.dogservice.dto.DogStatusResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
 
@@ -31,14 +30,6 @@ public class DogController {
     public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogs() {
         return ResponseEntity.ok(
                 ApiResponse.success(dogService.getAllDog())
-        );
-    }
-
-    /** Danh sách trạng thái chó (id + statusName) cho form / select. */
-    @GetMapping("/statuses")
-    public ResponseEntity<ApiResponse<List<DogStatusResponseDto>>> getDogStatuses() {
-        return ResponseEntity.ok(
-                ApiResponse.success(dogService.getAllDogStatuses())
         );
     }
 

@@ -3,17 +3,11 @@ package vn.edu.fpt.bdbp.dogservice.service;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
-import vn.edu.fpt.bdbp.dogservice.dto.DogStatusResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 
 import java.util.List;
 
 public interface DogService {
-
-    /**
-     * Danh sách trạng thái chó (id + status_name) cho select box.
-     **/
-    List<DogStatusResponseDto> getAllDogStatuses();
 
     /**
      * Lấy tất cả chó.

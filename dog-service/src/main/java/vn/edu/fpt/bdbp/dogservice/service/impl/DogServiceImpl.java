@@ -3,11 +3,9 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.data.domain.Sort;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
-import vn.edu.fpt.bdbp.dogservice.dto.DogStatusResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
@@ -52,13 +50,6 @@ public class DogServiceImpl implements DogService {
         this.feedingLevelRepository = feedingLevelRepository;
         this.dogMapper = dogMapper;
         this.dogHistoryMapper = dogHistoryMapper;
-    }
-
-    @Override
-    public List<DogStatusResponseDto> getAllDogStatuses() {
-        return dogStatusRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
-                .map(s -> new DogStatusResponseDto(s.getId(), s.getStatusName()))
-                .collect(Collectors.toList());
     }
 
     /**
