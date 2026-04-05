@@ -1,11 +1,15 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.CriteriaService;
 
 import java.util.List;
@@ -30,5 +34,24 @@ public class CriteriaController {
     @GetMapping("/{criteriaId}")
     public ResponseEntity<ApiResponse<CriteriaResponseDto>> getCriteriaById(@PathVariable Long criteriaId) {
         return ResponseEntity.ok(ApiResponse.success(criteriaService.getByCriteriaId(criteriaId)));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<CriteriaResponseDto>> create(@Valid @RequestBody CriteriaCreateDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(criteriaService.create(dto)));
+    }
+
+    @PutMapping("/{criteriaId}")
+    public ResponseEntity<ApiResponse<CriteriaResponseDto>> update(
+            @PathVariable Long criteriaId,
+            @Valid @RequestBody CriteriaUpdateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(criteriaService.update(criteriaId, dto)));
+    }
+
+    @DeleteMapping("/{criteriaId}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long criteriaId) {
+        criteriaService.delete(criteriaId);
+        return ResponseEntity.ok(ApiResponse.success(null));
     }
 }
