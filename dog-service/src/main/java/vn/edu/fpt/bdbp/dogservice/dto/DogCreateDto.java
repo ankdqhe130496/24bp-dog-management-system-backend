@@ -42,4 +42,7 @@ public class DogCreateDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+
+    /** Nếu bỏ qua thì mặc định false (còn sống). */
+    private Boolean death;
 }

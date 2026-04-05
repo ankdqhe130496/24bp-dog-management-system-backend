@@ -82,6 +82,7 @@ public class DogMapper {
         entity.setMomDogCode(dto.getMomDogCode());
         entity.setMomDogBirthyear(dto.getMomDogBirthyear());
         entity.setMomDogAddress(dto.getMomDogAddress());
+        entity.setDeath(Boolean.TRUE.equals(dto.getDeath()));
         return entity;
     }
 
@@ -114,5 +115,6 @@ public class DogMapper {
         entity.setMomDogCode(dto.getMomDogCode());
         entity.setMomDogBirthyear(dto.getMomDogBirthyear());
         entity.setMomDogAddress(dto.getMomDogAddress());
+        entity.setDeath(Boolean.TRUE.equals(dto.getDeath()));
     }
 }
