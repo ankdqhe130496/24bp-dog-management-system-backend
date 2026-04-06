@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.entity.Breed;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
@@ -20,6 +21,7 @@ public class DogMapper {
         if (entity == null) return null;
         Couple couple = entity.getCouple();
         DogStatus st = entity.getDogStatus();
+        Breed breed = entity.getBreed();
         return new DogResponseDto(
                 entity.getId(),
                 entity.getName(),
@@ -34,6 +36,13 @@ public class DogMapper {
                 couple != null ? couple.getMatingDate() : null,
                 couple != null ? couple.getStatus() : null,
                 entity.getFeedingLevel() != null ? entity.getFeedingLevel().getNameFeedingLevel() : null,
+                breed != null ? breed.getId() : null,
+                breed != null ? breed.getBreedName() : null,
+                entity.getColor(),
+                entity.getCreatedAt(),
+                entity.getCreatedBy(),
+                entity.getUpdatedAt(),
+                entity.getUpdatedBy(),
                 entity.getUnitCode(),
                 entity.getUnitName(),
                 entity.getBirthPlace(),
@@ -52,12 +61,13 @@ public class DogMapper {
         );
     }
 
-    /** DogCreateDto → Dog entity mới. dogStatus + couple + feedingLevel do service resolve. */
+    /** DogCreateDto → Dog entity mới. dogStatus + couple + feedingLevel + breed do service resolve. */
     public Dog createDtoToNewEntity(
             DogCreateDto dto,
             DogStatus dogStatus,
             Couple couple,
-            FeedingLevel feedingLevel
+            FeedingLevel feedingLevel,
+            Breed breed
     ) {
         if (dto == null) return null;
         Dog entity = new Dog();
@@ -68,6 +78,8 @@ public class DogMapper {
         entity.setDogStatus(dogStatus);
         entity.setCouple(couple);
         entity.setFeedingLevel(feedingLevel);
+        entity.setBreed(breed);
+        entity.setColor(dto.getColor());
         entity.setUnitCode(dto.getUnitCode());
         entity.setUnitName(dto.getUnitName());
         entity.setBirthPlace(dto.getBirthPlace());
@@ -92,7 +104,8 @@ public class DogMapper {
             DogUpdateDto dto,
             DogStatus dogStatus,
             Couple couple,
-            FeedingLevel feedingLevel
+            FeedingLevel feedingLevel,
+            Breed breed
     ) {
         if (entity == null || dto == null) return;
         entity.setName(dto.getName());
@@ -101,6 +114,8 @@ public class DogMapper {
         entity.setDogStatus(dogStatus);
         entity.setCouple(couple);
         entity.setFeedingLevel(feedingLevel);
+        entity.setBreed(breed);
+        entity.setColor(dto.getColor());
         entity.setUnitCode(dto.getUnitCode());
         entity.setUnitName(dto.getUnitName());
         entity.setBirthPlace(dto.getBirthPlace());

@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.dogservice.util.Gender;
 import vn.edu.fpt.bdbp.dogservice.util.GenderDbConverter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -72,6 +73,25 @@ public class Dog {
     @ManyToOne
     @JoinColumn(name = "feeding_level_id")
     private FeedingLevel feedingLevel;
+
+    @ManyToOne
+    @JoinColumn(name = "breed_id")
+    private Breed breed;
+
+    @Column(name = "color", length = 50)
+    private String color;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "created_by", length = 50)
+    private String createdBy;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "updated_by", length = 50)
+    private String updatedBy;
 
     @Column(name = "unit_code")
     private String unitCode;

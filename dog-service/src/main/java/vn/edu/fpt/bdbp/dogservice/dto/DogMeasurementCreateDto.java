@@ -5,14 +5,18 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
-public class DogWeightCreateDto {
-    @NotNull
-    private LocalDate weightDate;
+public class DogMeasurementCreateDto {
 
     @NotNull
+    private LocalDateTime measuredAt;
+
     private BigDecimal weight;
+
+    private BigDecimal height;
+
+    private String note;
 }
