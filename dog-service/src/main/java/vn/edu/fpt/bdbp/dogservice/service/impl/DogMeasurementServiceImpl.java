@@ -39,6 +39,9 @@ public class DogMeasurementServiceImpl implements DogMeasurementService {
             throw new RuntimeException("Dog not found");
         }
         DogMeasurement entity = dogMeasurementMapper.createDtoToEntity(dto, dog);
+        LocalDateTime measuredAt = dto.getMeasuredAt() != null ? dto.getMeasuredAt() : LocalDateTime.now();
+        entity.setMeasuredAt(measuredAt);
+
         LocalDateTime now = LocalDateTime.now();
         String user = currentUsername();
         entity.setCreatedAt(now);

@@ -32,9 +32,9 @@ public class FeedingLevelController {
     /**
      * Get feeding level details by id.
      */
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<FeedingLevelResponseDto>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(feedingLevelService.getById(id)));
+    @GetMapping("/{feedingLevelId}")
+    public ResponseEntity<ApiResponse<FeedingLevelResponseDto>> getById(@PathVariable Long feedingLevelId) {
+        return ResponseEntity.ok(ApiResponse.success(feedingLevelService.getById(feedingLevelId)));
     }
 
     /**
