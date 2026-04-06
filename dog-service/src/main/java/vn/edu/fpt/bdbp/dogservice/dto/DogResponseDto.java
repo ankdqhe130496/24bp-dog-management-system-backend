@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.dogservice.util.CoupleStatus;
 import vn.edu.fpt.bdbp.dogservice.util.Gender;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -30,6 +31,13 @@ public class DogResponseDto {
     private CoupleStatus coupleStatus;
     /** Tên mức ăn từ bảng feeding_level */
     private String feedingLevelName;
+    private Long breedId;
+    private String breedName;
+    private String color;
+    private LocalDateTime createdAt;
+    private String createdBy;
+    private LocalDateTime updatedAt;
+    private String updatedBy;
     private String unitCode;
     private String unitName;
     private String birthPlace;
