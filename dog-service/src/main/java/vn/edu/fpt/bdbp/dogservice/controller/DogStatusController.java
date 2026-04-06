@@ -29,9 +29,9 @@ public class DogStatusController {
         return ResponseEntity.ok(ApiResponse.success(dogStatusService.getAll()));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<DogStatusResponseDto>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(dogStatusService.getById(id)));
+    @GetMapping("/{dogStatusId}")
+    public ResponseEntity<ApiResponse<DogStatusResponseDto>> getById(@PathVariable("dogStatusId") Long dogStatusId) {
+        return ResponseEntity.ok(ApiResponse.success(dogStatusService.getById(dogStatusId)));
     }
 
     @PostMapping
@@ -40,16 +40,16 @@ public class DogStatusController {
                 .body(ApiResponse.success(dogStatusService.create(dto)));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{dogStatusId}")
     public ResponseEntity<ApiResponse<DogStatusResponseDto>> update(
-            @PathVariable Long id,
+            @PathVariable("dogStatusId") Long dogStatusId,
             @Valid @RequestBody DogStatusUpdateDto dto) {
-        return ResponseEntity.ok(ApiResponse.success(dogStatusService.update(id, dto)));
+        return ResponseEntity.ok(ApiResponse.success(dogStatusService.update(dogStatusId, dto)));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
-        dogStatusService.delete(id);
+    @DeleteMapping("/{dogStatusId}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("dogStatusId") Long dogStatusId) {
+        dogStatusService.delete(dogStatusId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 }

@@ -15,7 +15,6 @@ public class DogMeasurementMapper {
         }
         DogMeasurement entity = new DogMeasurement();
         entity.setDog(dog);
-        entity.setMeasuredAt(dto.getMeasuredAt());
         entity.setWeight(dto.getWeight());
         entity.setHeight(dto.getHeight());
         entity.setNote(dto.getNote());

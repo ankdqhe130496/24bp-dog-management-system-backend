@@ -26,9 +26,9 @@ public class BreedController {
         return ResponseEntity.ok(ApiResponse.success(breedService.getAll()));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<BreedResponseDto>> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(breedService.getById(id)));
+    @GetMapping("/{breedId}")
+    public ResponseEntity<ApiResponse<BreedResponseDto>> getById(@PathVariable("breedId") Long breedId) {
+        return ResponseEntity.ok(ApiResponse.success(breedService.getById(breedId)));
     }
 
     @PostMapping
@@ -36,16 +36,16 @@ public class BreedController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(breedService.create(dto)));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{breedId}")
     public ResponseEntity<ApiResponse<BreedResponseDto>> update(
-            @PathVariable Long id,
+            @PathVariable("breedId") Long breedId,
             @Valid @RequestBody BreedUpdateDto dto) {
-        return ResponseEntity.ok(ApiResponse.success(breedService.update(id, dto)));
+        return ResponseEntity.ok(ApiResponse.success(breedService.update(breedId, dto)));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
-        breedService.delete(id);
+    @DeleteMapping("/{breedId}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("breedId") Long breedId) {
+        breedService.delete(breedId);
         return ResponseEntity.ok(ApiResponse.success(null));
     }
 }
