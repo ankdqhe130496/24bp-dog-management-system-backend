@@ -8,7 +8,6 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
-import vn.edu.fpt.bdbp.dogservice.entity.BreedingStatus;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogHistory;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
@@ -20,21 +19,21 @@ import vn.edu.fpt.bdbp.dogservice.repository.DogHistoryRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogStatusRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.FeedingLevelRepository;
-import vn.edu.fpt.bdbp.dogservice.repository.BreedingStatusRepository;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service xử lý nghiệp vụ quản lý chó và lịch sử trạng thái.
+ */
 public class DogServiceImpl implements DogService {
     private final DogRepository dogRepository;
     private final CoupleRepository coupleRepository;
     private final DogStatusRepository dogStatusRepository;
     private final DogHistoryRepository dogHistoryRepository;
     private final FeedingLevelRepository feedingLevelRepository;
-    private final BreedingStatusRepository breedingStatusRepository;
     private final DogMapper dogMapper;
     private final DogHistoryMapper dogHistoryMapper;
 
@@ -42,7 +41,6 @@ public class DogServiceImpl implements DogService {
                           DogStatusRepository dogStatusRepository,
                           DogHistoryRepository dogHistoryRepository,
                           FeedingLevelRepository feedingLevelRepository,
-                          BreedingStatusRepository breedingStatusRepository,
                           DogMapper dogMapper,
                           DogHistoryMapper dogHistoryMapper) {
         this.dogRepository = dogRepository;
@@ -50,7 +48,6 @@ public class DogServiceImpl implements DogService {
         this.dogStatusRepository = dogStatusRepository;
         this.dogHistoryRepository = dogHistoryRepository;
         this.feedingLevelRepository = feedingLevelRepository;
-        this.breedingStatusRepository = breedingStatusRepository;
         this.dogMapper = dogMapper;
         this.dogHistoryMapper = dogHistoryMapper;
     }
@@ -78,14 +75,12 @@ public class DogServiceImpl implements DogService {
     }
 
     /**
-     * Tạo chó mới: resolve dogStatus và couple (nếu coupleId có), map DTO → entity, lưu và trả DTO.
+     * Tạo chó mới: resolve dogStatus, couple (nếu có), map DTO → entity, lưu và trả DTO.
      **/
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
-        BreedingStatus breedingStatus = breedingStatusRepository.findById(dto.getBreedingStatusId())
-                .orElseThrow(() -> new RuntimeException("Breeding status not found"));
         Couple couple = dto.getCoupleId() != null
                 ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
@@ -94,16 +89,16 @@ public class DogServiceImpl implements DogService {
                 .orElseThrow(() -> new RuntimeException("Feeding level not found"))
                 : null;
 
-        Dog dog = dogMapper.createDtoToNewEntity(dto, status, breedingStatus, couple, feedingLevel);
+        Dog dog = dogMapper.createDtoToNewEntity(dto, status, couple, feedingLevel);
         if (couple != null) {
             applyParentInfoFromCouple(dog, couple);
         }
         Dog saved = dogRepository.save(dog);
 
-        // Lưu lịch sử
-        saveDogHistory(saved, status, "Tạo mới hồ sơ chó");
+        saveDogHistory(saved, saved.getDogStatus(), "Tạo mới hồ sơ chó");
 
-        return dogMapper.entityToResponseDto(saved);
+        Dog forResponse = dogRepository.findByDogCode(saved.getDogCode());
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : saved);
     }
 
     /**
@@ -117,8 +112,6 @@ public class DogServiceImpl implements DogService {
         }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
-        BreedingStatus breedingStatus = breedingStatusRepository.findById(dto.getBreedingStatusId())
-                .orElseThrow(() -> new RuntimeException("Breeding status not found"));
         Couple couple = dto.getCoupleId() != null
                 ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
@@ -127,12 +120,13 @@ public class DogServiceImpl implements DogService {
                 .orElseThrow(() -> new RuntimeException("Feeding level not found"))
                 : null;
 
-        dogMapper.applyUpdateDtoToEntity(dog, dto, status, breedingStatus, couple, feedingLevel);
+        dogMapper.applyUpdateDtoToEntity(dog, dto, status, couple, feedingLevel);
         if (couple != null) {
             applyParentInfoFromCouple(dog, couple);
         }
-        Dog saved = dogRepository.save(dog);
-        return dogMapper.entityToResponseDto(saved);
+        dogRepository.save(dog);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -144,22 +138,20 @@ public class DogServiceImpl implements DogService {
         if (dog == null) {
             throw new RuntimeException("Dog not found");
         }
-        
+
         if (dog.getDogStatus() != null && dog.getDogStatus().getId().equals(statusId)) {
-            return dogMapper.entityToResponseDto(dog); // Trạng thái không đổi
+            return dogMapper.entityToResponseDto(dog);
         }
-        
+
         DogStatus status = dogStatusRepository.findById(statusId)
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
         dog.setDogStatus(status);
-        Dog saved = dogRepository.save(dog);
+        dogRepository.save(dog);
 
-        /**
-         *  Lưu lịch sử sau khi update dog
-         **/
-        saveDogHistory(saved, status, "Cập nhật trạng thái chó");
+        saveDogHistory(dog, status, "Cập nhật trạng thái chó");
 
-        return dogMapper.entityToResponseDto(saved);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -176,8 +168,9 @@ public class DogServiceImpl implements DogService {
                 ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
         dog.setCouple(couple);
-        Dog saved = dogRepository.save(dog);
-        return dogMapper.entityToResponseDto(saved);
+        dogRepository.save(dog);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -190,9 +183,6 @@ public class DogServiceImpl implements DogService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Hàm lưu lịch sử thay đổi của chó, (mới viết thêm chưa test)
-     **/
     private void saveDogHistory(Dog dog, DogStatus status, String note) {
         String username = "";
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

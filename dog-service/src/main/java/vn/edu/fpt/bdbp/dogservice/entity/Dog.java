@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import vn.edu.fpt.bdbp.dogservice.util.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.GenderDbConverter;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,20 +30,13 @@ public class Dog {
     @Column(name = "dog_code", unique = true)
     private String dogCode;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "gender")
+    @Convert(converter = GenderDbConverter.class)
     private Gender gender;
 
     @ManyToOne
     @JoinColumn(name = "dog_status_id", nullable = false)
     private DogStatus dogStatus;
-
-    @ManyToOne
-    @JoinColumn(
-            name = "breeding_status_id",
-            referencedColumnName = "id"
-    )
-    private BreedingStatus breedingStatus;
 
     @Column(name = "is_death")
     private boolean isDeath;

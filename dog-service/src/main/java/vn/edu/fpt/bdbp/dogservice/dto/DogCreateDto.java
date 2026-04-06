@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.entity.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.Gender;
 
 import java.time.LocalDate;
 
@@ -24,9 +24,6 @@ public class DogCreateDto {
     @NotNull
     private Long dogStatusId;
 
-    @NotNull
-    private Long breedingStatusId;
-
     private Long coupleId;
     private Long feedingLevelId;
     private String unitCode;
@@ -45,4 +42,7 @@ public class DogCreateDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+
+    /** Nếu bỏ qua thì mặc định false (còn sống). */
+    private Boolean death;
 }

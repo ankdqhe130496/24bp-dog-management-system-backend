@@ -6,12 +6,8 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class BreedingStatusCreateDto {
+public class DogStatusUpdateDto {
 
     @NotBlank
-    private String code;
-
-    @NotBlank
-    private String name;
+    private String statusName;
 }
-

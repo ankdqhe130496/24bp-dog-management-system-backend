@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service xử lý nghiệp vụ quản lý cân nặng theo từng chó.
+ */
 public class DogWeightServiceImpl implements DogWeightService {
     private final DogWeightRepository dogWeightRepository;
     private final DogRepository dogRepository;
@@ -27,6 +30,9 @@ public class DogWeightServiceImpl implements DogWeightService {
         this.dogWeightMapper = dogWeightMapper;
     }
 
+    /**
+     * Thêm một bản ghi cân nặng cho chó theo dogCode.
+     */
     @Override
     public DogWeightResponseDto addWeight(String dogCode, DogWeightCreateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
@@ -36,6 +42,9 @@ public class DogWeightServiceImpl implements DogWeightService {
         return dogWeightMapper.entityToResponseDto(saved);
     }
 
+    /**
+     * Lấy lịch sử cân nặng của chó, sắp xếp mới nhất trước.
+     */
     @Override
     public List<DogWeightResponseDto> getWeightsByDogCode(String dogCode) {
         return dogWeightRepository.findByDog_DogCodeOrderByWeightDateDesc(dogCode).stream()

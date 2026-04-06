@@ -1,7 +1,11 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
 import vn.edu.fpt.bdbp.dogservice.mapper.CriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
@@ -11,6 +15,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+/**
+ * Service cung cấp dữ liệu danh mục tiêu chí đánh giá.
+ */
 public class CriteriaServiceImpl implements CriteriaService {
 
     private final CriteriaRepository criteriaRepository;
@@ -22,17 +29,49 @@ public class CriteriaServiceImpl implements CriteriaService {
         this.criteriaMapper = criteriaMapper;
     }
 
+    /**
+     * Lấy danh sách toàn bộ tiêu chí.
+     */
     @Override
     public List<CriteriaResponseDto> getAllCriteria() {
-        return criteriaRepository.findAll().stream()
+        return criteriaRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
                 .map(criteriaMapper::entityToResponseDto)
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Lấy chi tiết tiêu chí theo id.
+     */
     @Override
     public CriteriaResponseDto getByCriteriaId(Long id) {
         Criteria c = criteriaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
         return criteriaMapper.entityToResponseDto(c);
+    }
+
+    @Override
+    public CriteriaResponseDto create(CriteriaCreateDto dto) {
+        Criteria entity = criteriaMapper.createDtoToEntity(dto);
+        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+    }
+
+    @Override
+    public CriteriaResponseDto update(Long id, CriteriaUpdateDto dto) {
+        Criteria entity = criteriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+        criteriaMapper.applyUpdateDtoToEntity(entity, dto);
+        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+    }
+
+    @Override
+    public void delete(Long id) {
+        Criteria entity = criteriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+        try {
+            criteriaRepository.delete(entity);
+        } catch (DataIntegrityViolationException e) {
+            throw new RuntimeException(
+                    "Cannot delete criteria: still referenced by dog criteria (id: " + id + ")", e);
+        }
     }
 }

@@ -6,12 +6,10 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class BreedingStatusUpdateDto {
+public class CriteriaUpdateDto {
 
     @NotBlank
-    private String code;
+    private String criteriaName;
 
-    @NotBlank
-    private String name;
+    private String description;
 }
-

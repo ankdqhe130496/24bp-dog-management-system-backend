@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import vn.edu.fpt.bdbp.dogservice.util.CoupleStatus;
 
 import java.time.LocalDate;
 
@@ -16,4 +17,5 @@ public class CoupleResponseDto {
     private String dadDogCode;
     private String momDogCode;
     private LocalDate matingDate;
+    private CoupleStatus status;
 }
