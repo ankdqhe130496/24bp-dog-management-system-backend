@@ -6,6 +6,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
@@ -31,6 +32,21 @@ public class DogController {
         return ResponseEntity.ok(
                 ApiResponse.success(dogService.getAllDog())
         );
+    }
+
+    /**
+     * Chó cái chó giống sẵn sàng phối (khi đã chọn chó đực chó giống {@code maleDogCode}).
+     */
+    @GetMapping("/breeding/females-ready")
+    public ResponseEntity<ApiResponse<List<DogResponseDto>>> listFemaleBreedingReady(
+            @RequestParam String maleDogCode) {
+        return ResponseEntity.ok(ApiResponse.success(dogService.listFemaleBreedingReadyForMale(maleDogCode)));
+    }
+
+    /** Danh sách option sẵn sàng phối (tiếng Việt). */
+    @GetMapping("/breeding-readiness/options")
+    public ResponseEntity<ApiResponse<List<String>>> getBreedingReadinessOptions() {
+        return ResponseEntity.ok(ApiResponse.success(dogService.getBreedingReadinessOptions()));
     }
 
     /** Lấy chi tiết một chó theo dogCode. */
@@ -83,5 +99,13 @@ public class DogController {
         return ResponseEntity.ok(
                 ApiResponse.success(dogService.updateDogCouple(dogCode, coupleId))
         );
+    }
+
+    /** Cập nhật sẵn sàng phối (chó cái chó giống): Sẵn sàng phối / Chưa sẵn sàng phối. */
+    @PatchMapping("/{dogCode}/breeding-readiness")
+    public ResponseEntity<ApiResponse<DogResponseDto>> updateBreedingReadiness(
+            @PathVariable String dogCode,
+            @Validated @RequestBody BreedingReadinessUpdateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(dogService.updateBreedingReadiness(dogCode, dto)));
     }
 }

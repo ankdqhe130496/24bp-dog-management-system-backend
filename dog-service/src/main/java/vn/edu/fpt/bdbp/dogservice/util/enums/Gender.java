@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.dogservice.util;
+package vn.edu.fpt.bdbp.dogservice.util.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

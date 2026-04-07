@@ -9,6 +9,7 @@ import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
 import vn.edu.fpt.bdbp.dogservice.entity.FeedingLevel;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
 
 /**
  * Map giữa Dog entity và Dog DTO (create, update, response). Dùng trong DogService.
@@ -57,6 +58,9 @@ public class DogMapper {
                 entity.getMomDogCode(),
                 entity.getMomDogBirthyear(),
                 entity.getMomDogAddress(),
+                entity.getBreedingReadiness() != null
+                        ? entity.getBreedingReadiness()
+                        : BreedingReadinessStatus.NOT_APPLICABLE,
                 entity.isDeath()
         );
     }

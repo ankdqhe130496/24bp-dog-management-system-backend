@@ -4,8 +4,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.util.Gender;
-import vn.edu.fpt.bdbp.dogservice.util.GenderDbConverter;
+import vn.edu.fpt.bdbp.dogservice.util.converter.BreedingReadinessDbConverter;
+import vn.edu.fpt.bdbp.dogservice.util.converter.GenderDbConverter;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,6 +43,11 @@ public class Dog {
 
     @Column(name = "is_death")
     private boolean isDeath;
+
+    /** Sẵn sàng phối (chó cái + chó giống); lưu theo label tiếng Việt. Cột DB: thêm thủ công nếu chưa có. */
+    @Column(name = "breeding_readiness", length = 50)
+    @Convert(converter = BreedingReadinessDbConverter.class)
+    private BreedingReadinessStatus breedingReadiness;
 
     @Column(name = "dad_dog_name")
     private String dadDogName;
