@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.dogservice.service;
 
+import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
@@ -43,4 +44,19 @@ public interface DogService {
      * Lấy lịch sử trạng thái của chó.
      **/
     List<DogHistoryResponseDto> getDogHistory(String dogCode);
+
+    /**
+     * Cập nhật riêng trạng thái sẵn sàng phối (chó cái chó giống).
+     **/
+    DogResponseDto updateBreedingReadiness(String dogCode, BreedingReadinessUpdateDto dto);
+
+    /**
+     * Danh sách chó cái chó giống sẵn sàng phối khi đã chọn một chó đực (mã chó giống).
+     **/
+    List<DogResponseDto> listFemaleBreedingReadyForMale(String maleDogCode);
+
+    /**
+     * Danh sách lựa chọn sẵn sàng phối hiển thị cho UI (tiếng Việt).
+     **/
+    List<String> getBreedingReadinessOptions();
 }

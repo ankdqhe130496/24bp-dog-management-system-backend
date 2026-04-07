@@ -5,6 +5,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedUpdateDto;
@@ -13,7 +14,6 @@ import vn.edu.fpt.bdbp.dogservice.mapper.BreedMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.BreedRepository;
 import vn.edu.fpt.bdbp.dogservice.service.BreedService;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -45,7 +45,7 @@ public class BreedServiceImpl implements BreedService {
     @Override
     public BreedResponseDto create(BreedCreateDto dto) {
         Breed entity = breedMapper.createDtoToEntity(dto);
-        LocalDateTime now = LocalDateTime.now();
+        var now = DateUtil.now();
         String user = currentUsername();
         entity.setCreatedAt(now);
         entity.setCreatedBy(user);
@@ -59,7 +59,7 @@ public class BreedServiceImpl implements BreedService {
         Breed entity = breedRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Breed not found with id: " + id));
         breedMapper.applyUpdateDtoToEntity(entity, dto);
-        entity.setUpdatedAt(LocalDateTime.now());
+        entity.setUpdatedAt(DateUtil.now());
         entity.setUpdatedBy(currentUsername());
         return breedMapper.entityToResponseDto(breedRepository.save(entity));
     }

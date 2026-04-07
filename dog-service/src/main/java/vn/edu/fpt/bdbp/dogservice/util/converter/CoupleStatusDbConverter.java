@@ -1,7 +1,8 @@
-package vn.edu.fpt.bdbp.dogservice.util;
+package vn.edu.fpt.bdbp.dogservice.util.converter;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
+import vn.edu.fpt.bdbp.dogservice.util.enums.CoupleStatus;
 
 @Converter(autoApply = false)
 public class CoupleStatusDbConverter implements AttributeConverter<CoupleStatus, String> {
@@ -16,4 +17,3 @@ public class CoupleStatusDbConverter implements AttributeConverter<CoupleStatus,
         return CoupleStatus.fromLabel(dbData);
     }
 }
-

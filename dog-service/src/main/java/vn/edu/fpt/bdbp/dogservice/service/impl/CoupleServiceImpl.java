@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
@@ -12,6 +13,8 @@ import vn.edu.fpt.bdbp.dogservice.mapper.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
+import vn.edu.fpt.bdbp.dogservice.util.enums.CoupleStatus;
+import vn.edu.fpt.bdbp.dogservice.util.validator.CoupleStatusTransitionValidator;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -76,5 +79,19 @@ public class CoupleServiceImpl implements CoupleService {
                 .map(dog -> dogMapper.entityToResponseDto(dog))
                 .collect(Collectors.toList());
         return coupleMapper.entityAndDogsToResponseDto(couple, dogDtos);
+    }
+
+    @Override
+    public CoupleResponseDto updateCoupleStatus(Long coupleId, CoupleStatus newStatus) {
+        Couple couple = coupleRepository.findById(coupleId)
+                .orElseThrow(() -> new RuntimeException("Couple not found"));
+        CoupleStatus currentStatus = couple.getStatus();
+        if (currentStatus == null) {
+            throw new BadRequestException("Trạng thái cặp đôi hiện tại không hợp lệ.");
+        }
+        CoupleStatusTransitionValidator.assertAllowedTransition(currentStatus, newStatus);
+        couple.setStatus(newStatus);
+        Couple saved = coupleRepository.save(couple);
+        return coupleMapper.entityToResponseDto(saved);
     }
 }
