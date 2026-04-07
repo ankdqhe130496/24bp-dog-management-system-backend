@@ -63,7 +63,7 @@ public class DogController {
         );
     }
 
-    /** Cập nhật trạng thái chó theo dogCode */
+    /** Cập nhật trạng thái chó theo dogCode (dog_status_id trong bảng 24dp_dms_dog_status). */
     @PatchMapping("/{dogCode}/status")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogStatus(
             @PathVariable String dogCode,

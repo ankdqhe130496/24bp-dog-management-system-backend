@@ -1,7 +1,11 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
 import vn.edu.fpt.bdbp.dogservice.mapper.CriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
@@ -30,7 +34,7 @@ public class CriteriaServiceImpl implements CriteriaService {
      */
     @Override
     public List<CriteriaResponseDto> getAllCriteria() {
-        return criteriaRepository.findAll().stream()
+        return criteriaRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
                 .map(criteriaMapper::entityToResponseDto)
                 .collect(Collectors.toList());
     }
@@ -43,5 +47,31 @@ public class CriteriaServiceImpl implements CriteriaService {
         Criteria c = criteriaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
         return criteriaMapper.entityToResponseDto(c);
+    }
+
+    @Override
+    public CriteriaResponseDto create(CriteriaCreateDto dto) {
+        Criteria entity = criteriaMapper.createDtoToEntity(dto);
+        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+    }
+
+    @Override
+    public CriteriaResponseDto update(Long id, CriteriaUpdateDto dto) {
+        Criteria entity = criteriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+        criteriaMapper.applyUpdateDtoToEntity(entity, dto);
+        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+    }
+
+    @Override
+    public void delete(Long id) {
+        Criteria entity = criteriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+        try {
+            criteriaRepository.delete(entity);
+        } catch (DataIntegrityViolationException e) {
+            throw new RuntimeException(
+                    "Cannot delete criteria: still referenced by dog criteria (id: " + id + ")", e);
+        }
     }
 }

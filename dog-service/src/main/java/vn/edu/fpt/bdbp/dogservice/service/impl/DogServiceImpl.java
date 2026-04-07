@@ -75,7 +75,7 @@ public class DogServiceImpl implements DogService {
     }
 
     /**
-     * Tạo chó mới: resolve dogStatus và couple (nếu coupleId có), map DTO → entity, lưu và trả DTO.
+     * Tạo chó mới: resolve dogStatus, couple (nếu có), map DTO → entity, lưu và trả DTO.
      **/
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
@@ -95,10 +95,10 @@ public class DogServiceImpl implements DogService {
         }
         Dog saved = dogRepository.save(dog);
 
-        // Lưu lịch sử
-        saveDogHistory(saved, status, "Tạo mới hồ sơ chó");
+        saveDogHistory(saved, saved.getDogStatus(), "Tạo mới hồ sơ chó");
 
-        return dogMapper.entityToResponseDto(saved);
+        Dog forResponse = dogRepository.findByDogCode(saved.getDogCode());
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : saved);
     }
 
     /**
@@ -124,8 +124,9 @@ public class DogServiceImpl implements DogService {
         if (couple != null) {
             applyParentInfoFromCouple(dog, couple);
         }
-        Dog saved = dogRepository.save(dog);
-        return dogMapper.entityToResponseDto(saved);
+        dogRepository.save(dog);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -137,22 +138,20 @@ public class DogServiceImpl implements DogService {
         if (dog == null) {
             throw new RuntimeException("Dog not found");
         }
-        
+
         if (dog.getDogStatus() != null && dog.getDogStatus().getId().equals(statusId)) {
-            return dogMapper.entityToResponseDto(dog); // Trạng thái không đổi
+            return dogMapper.entityToResponseDto(dog);
         }
-        
+
         DogStatus status = dogStatusRepository.findById(statusId)
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
         dog.setDogStatus(status);
-        Dog saved = dogRepository.save(dog);
+        dogRepository.save(dog);
 
-        /**
-         *  Lưu lịch sử sau khi update dog
-         **/
-        saveDogHistory(saved, status, "Cập nhật trạng thái chó");
+        saveDogHistory(dog, status, "Cập nhật trạng thái chó");
 
-        return dogMapper.entityToResponseDto(saved);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -169,8 +168,9 @@ public class DogServiceImpl implements DogService {
                 ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
         dog.setCouple(couple);
-        Dog saved = dogRepository.save(dog);
-        return dogMapper.entityToResponseDto(saved);
+        dogRepository.save(dog);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -183,9 +183,6 @@ public class DogServiceImpl implements DogService {
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Hàm lưu lịch sử thay đổi của chó, (mới viết thêm chưa test)
-     **/
     private void saveDogHistory(Dog dog, DogStatus status, String note) {
         String username = "";
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

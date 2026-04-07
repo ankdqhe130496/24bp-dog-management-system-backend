@@ -30,7 +30,7 @@ public interface DogService {
     DogResponseDto updateDog(String dogCode, DogUpdateDto dto);
 
     /**
-     * Cập nhật trạng thái chó (đổi dog_status_id).
+     * Cập nhật trạng thái chó (dog_status_id).
      **/
     DogResponseDto updateDogStatus(String dogCode, Long statusId);
 

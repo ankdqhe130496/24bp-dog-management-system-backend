@@ -15,10 +15,12 @@ public class DogHistoryMapper {
         if (entity == null) {
             return null;
         }
+        DogStatus st = entity.getDogStatus();
         return new DogHistoryResponseDto(
                 entity.getId(),
                 entity.getDog() != null ? entity.getDog().getDogCode() : null,
-                entity.getDogStatus() != null ? entity.getDogStatus().getId() : null,
+                st != null ? st.getId() : null,
+                st != null ? st.getStatusName() : null,
                 entity.getNote(),
                 entity.getCreatedBy(),
                 entity.getApproveBy(),

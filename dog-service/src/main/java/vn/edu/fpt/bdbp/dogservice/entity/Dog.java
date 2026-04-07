@@ -1,4 +1,4 @@
-    package vn.edu.fpt.bdbp.dogservice.entity;
+package vn.edu.fpt.bdbp.dogservice.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

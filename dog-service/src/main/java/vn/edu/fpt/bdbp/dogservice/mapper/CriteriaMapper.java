@@ -1,7 +1,9 @@
 package vn.edu.fpt.bdbp.dogservice.mapper;
 
 import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
 
 /**
@@ -20,6 +22,24 @@ public class CriteriaMapper {
                 entity.getCriteriaName(),
                 entity.getDescription()
         );
+    }
+
+    public Criteria createDtoToEntity(CriteriaCreateDto dto) {
+        if (dto == null) {
+            return null;
+        }
+        Criteria entity = new Criteria();
+        entity.setCriteriaName(dto.getCriteriaName());
+        entity.setDescription(dto.getDescription());
+        return entity;
+    }
+
+    public void applyUpdateDtoToEntity(Criteria entity, CriteriaUpdateDto dto) {
+        if (entity == null || dto == null) {
+            return;
+        }
+        entity.setCriteriaName(dto.getCriteriaName());
+        entity.setDescription(dto.getDescription());
     }
 }
 

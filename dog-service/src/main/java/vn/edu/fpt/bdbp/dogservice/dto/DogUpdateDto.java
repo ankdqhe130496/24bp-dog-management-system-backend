@@ -42,4 +42,8 @@ public class DogUpdateDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+
+    /** Bắt buộc trên PUT: gửi JSON boolean {@code true}/{@code false} (key {@code death}). */
+    @NotNull
+    private Boolean death;
 }
