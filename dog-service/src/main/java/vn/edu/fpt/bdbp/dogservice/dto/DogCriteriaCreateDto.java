@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.dogservice.dto;
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,5 +17,6 @@ public class DogCriteriaCreateDto {
     private Long criteriaId;
 
     @NotNull(message = "scoreScale is required")
+    @Min(0)
     private Integer scoreScale;
 }

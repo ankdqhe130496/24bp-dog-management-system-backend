@@ -22,5 +22,9 @@ public class Criteria {
 
     @Column(name = "description")
     private String description;
+
+    /** Điểm tối đa cho tiêu chí này (điểm nhập cho chó phải trong [0, maxScore]). */
+    @Column(name = "max_score", nullable = false)
+    private Integer maxScore;
 }
 

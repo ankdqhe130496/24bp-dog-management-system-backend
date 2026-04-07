@@ -20,7 +20,8 @@ public class CriteriaMapper {
         return new CriteriaResponseDto(
                 entity.getId(),
                 entity.getCriteriaName(),
-                entity.getDescription()
+                entity.getDescription(),
+                entity.getMaxScore()
         );
     }
 
@@ -40,6 +41,7 @@ public class CriteriaMapper {
         }
         entity.setCriteriaName(dto.getCriteriaName());
         entity.setDescription(dto.getDescription());
+        entity.setMaxScore(dto.getMaxScore());
     }
 }
 

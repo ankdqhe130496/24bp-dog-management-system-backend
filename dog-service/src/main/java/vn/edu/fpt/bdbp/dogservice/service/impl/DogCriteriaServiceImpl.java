@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
@@ -63,6 +64,7 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
             throw new RuntimeException("Criteria already assigned to this dog");
         }
 
+        assertScoreInRange(dto.getScoreScale(), criteria);
         DogCriteria dogCri = dogCriteriaMapper.createDtoToEntity(dto, dog, criteria);
         DogCriteria saved = dogCriteriaRepository.save(dogCri);
         return dogCriteriaMapper.entityToResponseDto(saved);
@@ -91,8 +93,26 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
         if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
             throw new RuntimeException("DogCriteria does not belong to this dog");
         }
+        Criteria criteria = dc.getCriteria();
+        if (criteria == null) {
+            throw new RuntimeException("Criteria not loaded for dogCriteria id: " + dogCriteriaId);
+        }
+        assertScoreInRange(dto.getScoreScale(), criteria);
         dogCriteriaMapper.applyUpdateScoreDto(dc, dto);
         DogCriteria saved = dogCriteriaRepository.save(dc);
         return dogCriteriaMapper.entityToResponseDto(saved);
+    }
+
+    private static void assertScoreInRange(Integer score, Criteria criteria) {
+        if (score == null) {
+            throw new BadRequestException("Điểm không được để trống.");
+        }
+        if (criteria.getMaxScore() == null) {
+            throw new BadRequestException("Tiêu chí chưa cấu hình điểm tối đa.");
+        }
+        if (score < 0 || score > criteria.getMaxScore()) {
+            throw new BadRequestException(
+                    String.format("Điểm phải từ 0 đến %d (theo tiêu chí).", criteria.getMaxScore()));
+        }
     }
 }
