@@ -15,4 +15,6 @@ public interface DogCriteriaRepository extends JpaRepository<DogCriteria, Long> 
 
     /** Kiểm tra đã gán tiêu chí cho chó chưa (tránh trùng). */
     Optional<DogCriteria> findByDog_DogCodeAndCriteria_Id(String dogCode, Long criteriaId);
+
+    List<DogCriteria> findByCriteria_Id(Long criteriaId);
 }
