@@ -26,6 +26,9 @@ public class DogCreateDto {
 
     private Long coupleId;
     private Long feedingLevelId;
+    /** FK 24dp_dms_breed; có thể null. */
+    private Long breedId;
+    private String color;
     private String unitCode;
     private String unitName;
     private String birthPlace;

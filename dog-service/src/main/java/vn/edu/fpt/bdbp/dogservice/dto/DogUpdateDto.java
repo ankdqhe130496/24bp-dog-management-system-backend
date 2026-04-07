@@ -23,6 +23,8 @@ public class DogUpdateDto {
 
     private Long coupleId;
     private Long feedingLevelId;
+    private Long breedId;
+    private String color;
 
     private String unitCode;
     private String unitName;

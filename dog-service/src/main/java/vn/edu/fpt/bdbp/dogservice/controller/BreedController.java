@@ -1,0 +1,51 @@
+package vn.edu.fpt.bdbp.dogservice.controller;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.dogservice.dto.BreedCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.BreedResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.BreedUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.service.BreedService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(CommonConstants.API_PREFIX + "/dogs/breeds")
+@RequiredArgsConstructor
+public class BreedController {
+
+    private final BreedService breedService;
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<BreedResponseDto>>> getAll() {
+        return ResponseEntity.ok(ApiResponse.success(breedService.getAll()));
+    }
+
+    @GetMapping("/{breedId}")
+    public ResponseEntity<ApiResponse<BreedResponseDto>> getById(@PathVariable("breedId") Long breedId) {
+        return ResponseEntity.ok(ApiResponse.success(breedService.getById(breedId)));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<BreedResponseDto>> create(@Valid @RequestBody BreedCreateDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(breedService.create(dto)));
+    }
+
+    @PutMapping("/{breedId}")
+    public ResponseEntity<ApiResponse<BreedResponseDto>> update(
+            @PathVariable("breedId") Long breedId,
+            @Valid @RequestBody BreedUpdateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(breedService.update(breedId, dto)));
+    }
+
+    @DeleteMapping("/{breedId}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("breedId") Long breedId) {
+        breedService.delete(breedId);
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+}
