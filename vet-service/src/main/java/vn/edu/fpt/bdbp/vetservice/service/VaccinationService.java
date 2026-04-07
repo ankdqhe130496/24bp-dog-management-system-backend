@@ -7,6 +7,7 @@ import vn.edu.fpt.bdbp.vetservice.entity.Drug;
 import vn.edu.fpt.bdbp.vetservice.entity.Vaccination;
 import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository;
 import vn.edu.fpt.bdbp.vetservice.repository.VaccinationRepository;
+import vn.edu.fpt.bdbp.vetservice.repository.MedicalRecordRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,6 +18,10 @@ public class VaccinationService {
 
     private final VaccinationRepository repository;
     private final DrugRepository drugRepository;
+
+    // --- TIÊM THÊM 2 SERVICE/REPO NÀY ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+    private final MedicalRecordRepository medicalRecordRepository;
+    private final AppointmentService appointmentService;
 
     @Transactional
     public Vaccination create(Vaccination vaccination) {
@@ -44,7 +49,20 @@ public class VaccinationService {
             vaccination.setCreatedAt(LocalDateTime.now());
         }
 
-        return repository.save(vaccination);
+        Vaccination savedVaccination = repository.save(vaccination);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+        if (savedVaccination.getNextDueDate() != null) {
+            medicalRecordRepository.findByDogCode(savedVaccination.getDogCode())
+                    .ifPresent(record -> appointmentService.createAutoAppointment(
+                            record,
+                            savedVaccination.getNextDueDate(),
+                            "Tiêm nhắc vaccine: " + savedVaccination.getTargetDisease(),
+                            savedVaccination.getVeterinarian()
+                    ));
+        }
+
+        return savedVaccination;
     }
 
     public List<Vaccination> getAll() {
@@ -71,6 +89,20 @@ public class VaccinationService {
         vaccination.setTargetDisease(updated.getTargetDisease());
         vaccination.setNextDueDate(updated.getNextDueDate());
         vaccination.setNote(updated.getNote());
-        return repository.save(vaccination);
+
+        Vaccination savedVaccination = repository.save(vaccination);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG LÚC CẬP NHẬT ---
+        if (savedVaccination.getNextDueDate() != null) {
+            medicalRecordRepository.findByDogCode(savedVaccination.getDogCode())
+                    .ifPresent(record -> appointmentService.createAutoAppointment(
+                            record,
+                            savedVaccination.getNextDueDate(),
+                            "Tiêm nhắc vaccine: " + savedVaccination.getTargetDisease(),
+                            savedVaccination.getVeterinarian()
+                    ));
+        }
+
+        return savedVaccination;
     }
 }

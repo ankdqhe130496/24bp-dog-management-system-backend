@@ -24,6 +24,9 @@ public class VisitService {
     private final DrugRepository drugRepository;
     private final DiseaseDictionaryRepository diseaseDictionaryRepository;
 
+    // --- TIÊM APPOINTMENT SERVICE VÀO ĐÂY ---
+    private final AppointmentService appointmentService;
+
     /**
      * Trả về trực tiếp danh sách Entity Visit
      */
@@ -61,6 +64,7 @@ public class VisitService {
         visit.setSymptoms(request.getSymptoms());
         visit.setNote(request.getNote());
         visit.setSurgicalProcedure(request.getSurgicalProcedure());
+        visit.setNextDueDate(request.getNextDueDate());
 
         // 3. Xử lý Bệnh lý (ĐÂY LÀ CHỖ FIX LỖI DANH MỤC "Chưa phân loại")
         if (request.getDiseaseDictionaryId() != null) {
@@ -112,6 +116,16 @@ public class VisitService {
         }
         medicalRecordRepository.save(record);
 
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+        if (savedVisit.getNextDueDate() != null) {
+            appointmentService.createAutoAppointment(
+                    record,
+                    savedVisit.getNextDueDate(),
+                    "Tái khám: " + savedVisit.getDiseaseName(),
+                    savedVisit.getVeterinarian()
+            );
+        }
+
         return savedVisit;
     }
 
@@ -130,6 +144,7 @@ public class VisitService {
         visit.setSymptoms(request.getSymptoms());
         visit.setNote(request.getNote());
         visit.setSurgicalProcedure(request.getSurgicalProcedure());
+        visit.setNextDueDate(request.getNextDueDate()); // ĐÃ THÊM DÒNG NÀY VÀO ĐÂY
 
         // 3. Xử lý Bệnh lý (Tự động nhảy Category dựa trên ID)
         if (request.getDiseaseDictionaryId() != null) {
@@ -166,7 +181,19 @@ public class VisitService {
         }
 
         // 5. Lưu lại (Hibernate sẽ tự DELETE thuốc cũ và INSERT thuốc mới)
-        return repository.save(visit);
+        Visit savedVisit = repository.save(visit);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG KHI UPDATE (NẾU CÓ) ---
+        if (savedVisit.getNextDueDate() != null) {
+            appointmentService.createAutoAppointment(
+                    savedVisit.getMedicalRecord(),
+                    savedVisit.getNextDueDate(),
+                    "Tái khám: " + savedVisit.getDiseaseName(),
+                    savedVisit.getVeterinarian()
+            );
+        }
+
+        return savedVisit;
     }
 
     @Transactional

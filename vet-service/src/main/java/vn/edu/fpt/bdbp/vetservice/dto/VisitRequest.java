@@ -11,6 +11,7 @@ public class VisitRequest {
     private String diseaseName;
     private String symptoms;
     private String note;
+    private LocalDate nextDueDate;
 
     // --- BỔ SUNG THEO TÀI LIỆU Y KHOA ---
     private String surgicalProcedure; // Ghi nhận thủ thuật (Khâu, nẹp, nắn khớp...) [cite: 250, 252, 273, 281]

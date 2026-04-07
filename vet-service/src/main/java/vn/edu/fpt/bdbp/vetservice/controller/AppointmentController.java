@@ -51,4 +51,11 @@ public class AppointmentController {
         appointmentService.deleteAppointment(id);
         return ResponseEntity.ok("Đã xóa lịch hẹn thành công!");
     }
+    // --- 6. TẠO LỊCH KHÁM HÀNG LOẠT (CHIẾN DỊCH Y TẾ) ---
+    @PostMapping("/bulk-create")
+    public ResponseEntity<String> createBulk(
+            @RequestBody vn.edu.fpt.bdbp.vetservice.dto.BulkAppointmentRequest request) {
+        String result = appointmentService.createBulkAppointments(request);
+        return ResponseEntity.ok(result);
+    }
 }

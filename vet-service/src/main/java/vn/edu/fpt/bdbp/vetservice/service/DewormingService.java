@@ -7,6 +7,7 @@ import vn.edu.fpt.bdbp.vetservice.entity.Deworming;
 import vn.edu.fpt.bdbp.vetservice.entity.Drug;
 import vn.edu.fpt.bdbp.vetservice.repository.DewormingRepository;
 import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository;
+import vn.edu.fpt.bdbp.vetservice.repository.MedicalRecordRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,6 +18,10 @@ public class DewormingService {
 
     private final DewormingRepository repository;
     private final DrugRepository drugRepository;
+
+    // --- TIÊM THÊM 2 SERVICE/REPO NÀY ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+    private final MedicalRecordRepository medicalRecordRepository;
+    private final AppointmentService appointmentService;
 
     @Transactional
     public Deworming create(Deworming deworming) {
@@ -47,7 +52,20 @@ public class DewormingService {
         }
 
         // 3. Lưu xuống DB
-        return repository.save(deworming);
+        Deworming savedDeworming = repository.save(deworming);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+        if (savedDeworming.getNextDueDate() != null) {
+            medicalRecordRepository.findByDogCode(savedDeworming.getDogCode())
+                    .ifPresent(record -> appointmentService.createAutoAppointment(
+                            record,
+                            savedDeworming.getNextDueDate(),
+                            "Tẩy ký sinh trùng nhắc lại: " + savedDeworming.getParasiteType(),
+                            savedDeworming.getVeterinarian()
+                    ));
+        }
+
+        return savedDeworming;
     }
 
 
@@ -85,7 +103,20 @@ public class DewormingService {
             deworming.setDrug(updated.getDrug());
         }
 
-        return repository.save(deworming);
+        Deworming savedDeworming = repository.save(deworming);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG LÚC CẬP NHẬT ---
+        if (savedDeworming.getNextDueDate() != null) {
+            medicalRecordRepository.findByDogCode(savedDeworming.getDogCode())
+                    .ifPresent(record -> appointmentService.createAutoAppointment(
+                            record,
+                            savedDeworming.getNextDueDate(),
+                            "Tẩy ký sinh trùng nhắc lại: " + savedDeworming.getParasiteType(),
+                            savedDeworming.getVeterinarian()
+                    ));
+        }
+
+        return savedDeworming;
     }
 
     @Transactional
