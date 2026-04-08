@@ -37,6 +37,7 @@ public class DogCriteriaMapper {
                 dc.getId(),
                 dc.getCriteria() != null ? dc.getCriteria().getId() : null,
                 dc.getCriteria() != null ? dc.getCriteria().getCriteriaName() : null,
+                dc.getCriteria() != null ? dc.getCriteria().getMaxScore() : null,
                 dc.getScoreScale(),
                 dc.getDog() != null ? dc.getDog().getDogCode() : null
         );

@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
@@ -12,6 +13,10 @@ import vn.edu.fpt.bdbp.dogservice.mapper.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
+import vn.edu.fpt.bdbp.dogservice.util.enums.CoupleStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.ParentSource;
+import vn.edu.fpt.bdbp.dogservice.util.validator.CoupleStatusTransitionValidator;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -39,6 +44,26 @@ public class CoupleServiceImpl implements CoupleService {
      **/
     @Override
     public CoupleResponseDto createCouple(CoupleCreateDto dto) {
+        Dog dad = dogRepository.findByDogCode(dto.getDadDogCode());
+        if (dad == null) {
+            throw new BadRequestException("Không tìm thấy chó đực theo mã: " + dto.getDadDogCode());
+        }
+        Dog mom = dogRepository.findByDogCode(dto.getMomDogCode());
+        if (mom == null) {
+            throw new BadRequestException("Không tìm thấy chó cái theo mã: " + dto.getMomDogCode());
+        }
+        if (dad.isDeath()) {
+            throw new BadRequestException("Chó bố đã báo tử, không thể tạo cặp.");
+        }
+        if (mom.isDeath()) {
+            throw new BadRequestException("Chó mẹ đã báo tử, không thể tạo cặp.");
+        }
+        if (dad.getGender() != Gender.MALE) {
+            throw new BadRequestException("Mã chó bố không phải giới tính đực.");
+        }
+        if (mom.getGender() != Gender.FEMALE) {
+            throw new BadRequestException("Mã chó mẹ không phải giới tính cái.");
+        }
         Couple couple = coupleMapper.createDtoToNewEntity(dto);
         Couple saved = coupleRepository.save(couple);
         return coupleMapper.entityToResponseDto(saved);
@@ -71,10 +96,32 @@ public class CoupleServiceImpl implements CoupleService {
     public CoupleDogsResponseDto getDogsByCoupleId(Long coupleId) {
         Couple couple = coupleRepository.findById(coupleId)
                 .orElseThrow(() -> new RuntimeException("Couple not found"));
-        List<Dog> dogs = dogRepository.findByCouple_Id(coupleId);
+        List<Dog> dogs = dogRepository.findChildrenByCoupleReference(
+                coupleId,
+                ParentSource.COUPLE_EVENT,
+                couple.getDadDogCode(),
+                couple.getMomDogCode()
+        );
         List<DogResponseDto> dogDtos = dogs.stream()
                 .map(dog -> dogMapper.entityToResponseDto(dog))
                 .collect(Collectors.toList());
         return coupleMapper.entityAndDogsToResponseDto(couple, dogDtos);
+    }
+
+    @Override
+    public CoupleResponseDto updateCoupleStatus(Long coupleId, CoupleStatus newStatus) {
+        Couple couple = coupleRepository.findById(coupleId)
+                .orElseThrow(() -> new RuntimeException("Couple not found"));
+        if (newStatus == null) {
+            throw new BadRequestException("Trạng thái cặp đôi mới không được để trống.");
+        }
+        CoupleStatus currentStatus = couple.getStatus();
+        if (currentStatus == null) {
+            throw new BadRequestException("Trạng thái cặp đôi hiện tại không hợp lệ.");
+        }
+        CoupleStatusTransitionValidator.assertAllowedTransition(currentStatus, newStatus);
+        couple.setStatus(newStatus);
+        Couple saved = coupleRepository.save(couple);
+        return coupleMapper.entityToResponseDto(saved);
     }
 }

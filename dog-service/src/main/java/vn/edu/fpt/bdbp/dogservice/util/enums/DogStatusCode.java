@@ -1,12 +1,11 @@
-package vn.edu.fpt.bdbp.dogservice.util;
+package vn.edu.fpt.bdbp.dogservice.util.enums;
 
 import lombok.Getter;
 
 import java.text.Normalizer;
 
 /**
- * Mã trạng thái chó dùng trong logic code; cột {@code status_name} trong DB nên khớp {@link #label}
- * (tiếng Việt) để map ổn định. Không thay thế entity {@link vn.edu.fpt.bdbp.dogservice.entity.DogStatus}.
+ * Mã trạng thái chó dùng trong logic code; cột {@code status_name} trong DB nên khớp {@link #label}.
  */
 @Getter
 public enum DogStatusCode {
@@ -35,7 +34,6 @@ public enum DogStatusCode {
         throw new IllegalArgumentException("Invalid dog status code value: " + value);
     }
 
-    /** Map theo label (tiếng Việt) hoặc số / tên enum — dùng khi cần convert so với DB. */
     public static DogStatusCode fromLabel(String label) {
         if (label == null) {
             return null;

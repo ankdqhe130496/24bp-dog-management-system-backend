@@ -10,6 +10,7 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CoupleStatusUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
 
 import java.util.List;
@@ -51,5 +52,14 @@ public class CoupleController {
     public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long coupleId) {
         CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(coupleId);
         return ResponseEntity.ok(ApiResponse.success(result));
+    }
+
+    /** Cập nhật trạng thái cặp đôi theo workflow. */
+    @PatchMapping("/{coupleId}/status")
+    public ResponseEntity<ApiResponse<CoupleResponseDto>> updateCoupleStatus(
+            @PathVariable Long coupleId,
+            @Valid @RequestBody CoupleStatusUpdateDto dto) {
+        CoupleResponseDto updated = coupleService.updateCoupleStatus(coupleId, dto.getStatus());
+        return ResponseEntity.ok(ApiResponse.success(updated));
     }
 }

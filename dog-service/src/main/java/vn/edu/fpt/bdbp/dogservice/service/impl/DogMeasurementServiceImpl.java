@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.dogservice.dto.DogMeasurementCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogMeasurementResponseDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
@@ -12,7 +13,6 @@ import vn.edu.fpt.bdbp.dogservice.repository.DogMeasurementRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.service.DogMeasurementService;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,10 +39,10 @@ public class DogMeasurementServiceImpl implements DogMeasurementService {
             throw new RuntimeException("Dog not found");
         }
         DogMeasurement entity = dogMeasurementMapper.createDtoToEntity(dto, dog);
-        LocalDateTime measuredAt = dto.getMeasuredAt() != null ? dto.getMeasuredAt() : LocalDateTime.now();
+        var measuredAt = dto.getMeasuredAt() != null ? dto.getMeasuredAt() : DateUtil.now();
         entity.setMeasuredAt(measuredAt);
 
-        LocalDateTime now = LocalDateTime.now();
+        var now = DateUtil.now();
         String user = currentUsername();
         entity.setCreatedAt(now);
         entity.setCreatedBy(user);

@@ -4,8 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.util.CoupleStatus;
-import vn.edu.fpt.bdbp.dogservice.util.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.CoupleStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.ParentSource;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,5 +54,8 @@ public class DogResponseDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+    private ParentSource parentSource;
+    /** Sẵn sàng phối (chó cái chó giống); các trường hợp khác là Không áp dụng. */
+    private BreedingReadinessStatus breedingReadiness;
     private boolean death;
 }

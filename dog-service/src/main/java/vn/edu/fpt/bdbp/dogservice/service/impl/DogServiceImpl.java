@@ -3,6 +3,9 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
@@ -22,8 +25,13 @@ import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogStatusRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.FeedingLevelRepository;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.DogStatusCode;
+import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.ParentSource;
+import vn.edu.fpt.bdbp.dogservice.util.validator.DogStatusTransitionValidator;
 
-import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -85,6 +93,10 @@ public class DogServiceImpl implements DogService {
      **/
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
+        Dog existed = dogRepository.findByDogCode(dto.getDogCode());
+        if (existed != null) {
+            throw new BadRequestException("Dog code đã tồn tại: " + dto.getDogCode());
+        }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
         Couple couple = dto.getCoupleId() != null
@@ -99,7 +111,11 @@ public class DogServiceImpl implements DogService {
         Dog dog = dogMapper.createDtoToNewEntity(dto, status, couple, feedingLevel, breed);
         if (couple != null) {
             applyParentInfoFromCouple(dog, couple);
+            dog.setParentSource(ParentSource.COUPLE_EVENT);
+        } else {
+            dog.setParentSource(ParentSource.MANUAL);
         }
+        applyBreedingReadinessAfterCreate(dog, dto.getBreedingReadiness());
         applyAuditOnCreate(dog);
         Dog saved = dogRepository.save(dog);
 
@@ -118,8 +134,12 @@ public class DogServiceImpl implements DogService {
         if (dog == null) {
             throw new RuntimeException("Dog not found");
         }
+        if (dog.isDeath()) {
+            throw new BadRequestException("Chó đã báo tử, không thể cập nhật thông tin.");
+        }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
+        validateStatusOnUpdate(dog, status);
         Couple couple = dto.getCoupleId() != null
                 ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
@@ -129,10 +149,32 @@ public class DogServiceImpl implements DogService {
                 : null;
         Breed breed = resolveBreed(dto.getBreedId());
 
+        boolean parentInfoLocked = hasAnyParentInfo(dog);
+        String dadNameBefore = dog.getDadDogName();
+        String dadCodeBefore = dog.getDadDogCode();
+        Integer dadBirthYearBefore = dog.getDadDogBirthyear();
+        String dadAddressBefore = dog.getDadDogAddress();
+        String momNameBefore = dog.getMomDogName();
+        String momCodeBefore = dog.getMomDogCode();
+        Integer momBirthYearBefore = dog.getMomDogBirthyear();
+        String momAddressBefore = dog.getMomDogAddress();
+
         dogMapper.applyUpdateDtoToEntity(dog, dto, status, couple, feedingLevel, breed);
-        if (couple != null) {
+        applyBreedingReadinessAfterUpdate(dog, dto.getBreedingReadiness());
+        if (!parentInfoLocked && couple != null) {
             applyParentInfoFromCouple(dog, couple);
         }
+        if (parentInfoLocked) {
+            dog.setDadDogName(dadNameBefore);
+            dog.setDadDogCode(dadCodeBefore);
+            dog.setDadDogBirthyear(dadBirthYearBefore);
+            dog.setDadDogAddress(dadAddressBefore);
+            dog.setMomDogName(momNameBefore);
+            dog.setMomDogCode(momCodeBefore);
+            dog.setMomDogBirthyear(momBirthYearBefore);
+            dog.setMomDogAddress(momAddressBefore);
+        }
+        syncParentSource(dog);
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
@@ -153,9 +195,15 @@ public class DogServiceImpl implements DogService {
             return dogMapper.entityToResponseDto(dog);
         }
 
+        if (dog.isDeath()) {
+            throw new BadRequestException("Không thể đổi trạng thái chó đã báo tử.");
+        }
+
         DogStatus status = dogStatusRepository.findById(statusId)
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
+        DogStatusTransitionValidator.assertAllowedTransition(dog.getDogStatus(), status);
         dog.setDogStatus(status);
+        applyBreedingReadinessAfterStatusChange(dog);
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
 
@@ -175,10 +223,19 @@ public class DogServiceImpl implements DogService {
         if (dog == null) {
             throw new RuntimeException("Dog not found");
         }
+        if (dog.isDeath()) {
+            throw new BadRequestException("Chó đã báo tử, không thể cập nhật thông tin.");
+        }
         Couple couple = coupleId != null
                 ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
         dog.setCouple(couple);
+        if (couple != null) {
+            applyParentInfoFromCouple(dog, couple);
+            dog.setParentSource(ParentSource.COUPLE_EVENT);
+        } else {
+            syncParentSource(dog);
+        }
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
@@ -195,6 +252,139 @@ public class DogServiceImpl implements DogService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public DogResponseDto updateBreedingReadiness(String dogCode, BreedingReadinessUpdateDto dto) {
+        Dog dog = dogRepository.findByDogCode(dogCode);
+        if (dog == null) {
+            throw new RuntimeException("Dog not found");
+        }
+        if (dog.isDeath()) {
+            throw new BadRequestException("Chó đã báo tử, không thể cập nhật thông tin.");
+        }
+        if (!isEligibleBreedingFemale(dog)) {
+            throw new BadRequestException("Chỉ chó cái trạng thái chó giống mới cập nhật sẵn sàng phối.");
+        }
+        BreedingReadinessStatus r = dto.getBreedingReadiness();
+        if (r != BreedingReadinessStatus.READY && r != BreedingReadinessStatus.NOT_READY) {
+            throw new BadRequestException("Chỉ được đặt Sẵn sàng phối hoặc Chưa sẵn sàng phối.");
+        }
+        dog.setBreedingReadiness(r);
+        applyAuditOnUpdate(dog);
+        dogRepository.save(dog);
+        Dog forResponse = dogRepository.findByDogCode(dogCode);
+        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
+    }
+
+    @Override
+    public List<DogResponseDto> listFemaleBreedingReadyForMale(String maleDogCode) {
+        Dog male = dogRepository.findByDogCode(maleDogCode);
+        if (male == null) {
+            throw new RuntimeException("Dog not found");
+        }
+        if (male.isDeath()) {
+            throw new BadRequestException("Chó đực đã báo tử.");
+        }
+        if (male.getGender() != Gender.MALE) {
+            throw new BadRequestException("Mã chó không phải chó đực.");
+        }
+        if (male.getDogStatus() == null) {
+            throw new BadRequestException("Thiếu trạng thái chó.");
+        }
+        if (DogStatusTransitionValidator.resolveWorkflowCode(male.getDogStatus()) != DogStatusCode.BREEDING) {
+            throw new BadRequestException("Chó đực phải đang ở trạng thái chó giống.");
+        }
+        List<Dog> females = dogRepository.findFemaleBreedingReadyByStatus(
+                Gender.FEMALE,
+                BreedingReadinessStatus.READY,
+                male.getDogStatus().getId(),
+                maleDogCode
+        );
+        return females.stream().map(dogMapper::entityToResponseDto).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<String> getBreedingReadinessOptions() {
+        return Arrays.stream(BreedingReadinessStatus.values())
+                .map(BreedingReadinessStatus::getLabel)
+                .collect(Collectors.toList());
+    }
+
+    /** Chuyển trạng thái theo workflow, không cho nhảy cóc. */
+    private void validateStatusOnUpdate(Dog dog, DogStatus newStatus) {
+        boolean statusChanging = dog.getDogStatus() == null
+                || !dog.getDogStatus().getId().equals(newStatus.getId());
+
+        if (statusChanging) {
+            DogStatusTransitionValidator.assertAllowedTransition(dog.getDogStatus(), newStatus);
+        }
+    }
+
+    private boolean isEligibleBreedingFemale(Dog dog) {
+        if (dog.isDeath() || dog.getGender() != Gender.FEMALE || dog.getDogStatus() == null) {
+            return false;
+        }
+        return DogStatusTransitionValidator.resolveWorkflowCode(dog.getDogStatus()) == DogStatusCode.BREEDING;
+    }
+
+    private void applyBreedingReadinessAfterCreate(Dog dog, BreedingReadinessStatus requested) {
+        if (!isEligibleBreedingFemale(dog)) {
+            if (requested == BreedingReadinessStatus.READY || requested == BreedingReadinessStatus.NOT_READY) {
+                throw new BadRequestException("Chỉ chó cái chó giống còn sống mới được đặt sẵn sàng phối.");
+            }
+            dog.setBreedingReadiness(BreedingReadinessStatus.NOT_APPLICABLE);
+            return;
+        }
+        if (requested == null || requested == BreedingReadinessStatus.NOT_APPLICABLE) {
+            dog.setBreedingReadiness(BreedingReadinessStatus.NOT_READY);
+            return;
+        }
+        if (requested != BreedingReadinessStatus.READY && requested != BreedingReadinessStatus.NOT_READY) {
+            dog.setBreedingReadiness(BreedingReadinessStatus.NOT_READY);
+            return;
+        }
+        dog.setBreedingReadiness(requested);
+    }
+
+    private void applyBreedingReadinessAfterUpdate(Dog dog, BreedingReadinessStatus requested) {
+        if (!isEligibleBreedingFemale(dog)) {
+            if (requested == BreedingReadinessStatus.READY || requested == BreedingReadinessStatus.NOT_READY) {
+                throw new BadRequestException("Chỉ chó cái chó giống còn sống mới được đặt sẵn sàng phối.");
+            }
+            dog.setBreedingReadiness(BreedingReadinessStatus.NOT_APPLICABLE);
+            return;
+        }
+        if (requested == BreedingReadinessStatus.NOT_APPLICABLE) {
+            throw new BadRequestException("Chó cái chó giống phải dùng Sẵn sàng phối hoặc Chưa sẵn sàng phối (hoặc PATCH riêng).");
+        }
+        if (requested == null) {
+            if (dog.getBreedingReadiness() == null
+                    || dog.getBreedingReadiness() == BreedingReadinessStatus.NOT_APPLICABLE) {
+                dog.setBreedingReadiness(BreedingReadinessStatus.NOT_READY);
+            }
+            return;
+        }
+        dog.setBreedingReadiness(requested);
+    }
+
+    private void applyBreedingReadinessAfterStatusChange(Dog dog) {
+        if (!isEligibleBreedingFemale(dog)) {
+            dog.setBreedingReadiness(BreedingReadinessStatus.NOT_APPLICABLE);
+            return;
+        }
+        if (dog.getBreedingReadiness() == null
+                || dog.getBreedingReadiness() == BreedingReadinessStatus.NOT_APPLICABLE) {
+            dog.setBreedingReadiness(BreedingReadinessStatus.NOT_READY);
+        }
+    }
+
+    private static void syncParentSource(Dog dog) {
+        if (dog.getCouple() != null) {
+            dog.setParentSource(ParentSource.COUPLE_EVENT);
+            return;
+        }
+        dog.setParentSource(ParentSource.MANUAL);
+    }
+
     private Breed resolveBreed(Long breedId) {
         if (breedId == null) {
             return null;
@@ -204,7 +394,7 @@ public class DogServiceImpl implements DogService {
     }
 
     private void applyAuditOnCreate(Dog dog) {
-        LocalDateTime now = LocalDateTime.now();
+        var now = DateUtil.now();
         String u = currentUsername();
         dog.setCreatedAt(now);
         dog.setCreatedBy(u);
@@ -213,8 +403,23 @@ public class DogServiceImpl implements DogService {
     }
 
     private void applyAuditOnUpdate(Dog dog) {
-        dog.setUpdatedAt(LocalDateTime.now());
+        dog.setUpdatedAt(DateUtil.now());
         dog.setUpdatedBy(currentUsername());
+    }
+
+    private static boolean hasAnyParentInfo(Dog dog) {
+        return hasText(dog.getDadDogName())
+                || hasText(dog.getDadDogCode())
+                || dog.getDadDogBirthyear() != null
+                || hasText(dog.getDadDogAddress())
+                || hasText(dog.getMomDogName())
+                || hasText(dog.getMomDogCode())
+                || dog.getMomDogBirthyear() != null
+                || hasText(dog.getMomDogAddress());
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
     }
 
     private static String currentUsername() {
