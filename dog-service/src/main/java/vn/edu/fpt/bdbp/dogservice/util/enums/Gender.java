@@ -25,7 +25,7 @@ public enum Gender {
                 return gender;
             }
         }
-        throw new IllegalArgumentException("Invalid gender value: " + value);
+        throw new IllegalArgumentException("Giá trị giới tính không hợp lệ: " + value);
     }
 
     public static Gender fromLabel(String label) {
@@ -49,7 +49,7 @@ public enum Gender {
                 return gender;
             }
         }
-        throw new IllegalArgumentException("Invalid gender label: " + label);
+        throw new IllegalArgumentException("Nhãn giới tính không hợp lệ: " + label);
     }
 
     private static String normalize(String s) {

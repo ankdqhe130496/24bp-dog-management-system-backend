@@ -14,10 +14,10 @@ public final class PaginationUtil {
 
     public static <T> PagedResponseDto<T> paginate(List<T> source, int page, int size) {
         if (page < 0) {
-            throw new BadRequestException("page phải >= 0");
+            throw new BadRequestException("Số trang phải >= 0");
         }
         if (size <= 0) {
-            throw new BadRequestException("size phải > 0");
+            throw new BadRequestException("Kích thước trang phải > 0");
         }
         List<T> safe = source == null ? Collections.emptyList() : source;
         int totalItems = safe.size();

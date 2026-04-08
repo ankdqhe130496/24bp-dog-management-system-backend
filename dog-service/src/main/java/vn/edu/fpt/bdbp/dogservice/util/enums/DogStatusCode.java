@@ -31,7 +31,7 @@ public enum DogStatusCode {
                 return s;
             }
         }
-        throw new IllegalArgumentException("Invalid dog status code value: " + value);
+        throw new IllegalArgumentException("Mã trạng thái chó không hợp lệ: " + value);
     }
 
     public static DogStatusCode fromLabel(String label) {
@@ -53,7 +53,7 @@ public enum DogStatusCode {
                 return s;
             }
         }
-        throw new IllegalArgumentException("Invalid dog status code label: " + label);
+        throw new IllegalArgumentException("Nhãn trạng thái chó không hợp lệ: " + label);
     }
 
     private static String normalize(String s) {

@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.dogservice.dto.DogStatusCreateDto;
@@ -35,7 +36,7 @@ public class DogStatusServiceImpl implements DogStatusService {
     @Override
     public DogStatusResponseDto getById(Long id) {
         DogStatus entity = dogStatusRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Dog status not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó với id: " + id));
         return dogStatusMapper.entityToResponseDto(entity);
     }
 
@@ -48,7 +49,7 @@ public class DogStatusServiceImpl implements DogStatusService {
     @Override
     public DogStatusResponseDto update(Long id, DogStatusUpdateDto dto) {
         DogStatus entity = dogStatusRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Dog status not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó với id: " + id));
         dogStatusMapper.applyUpdateDtoToEntity(entity, dto);
         return dogStatusMapper.entityToResponseDto(dogStatusRepository.save(entity));
     }
@@ -56,12 +57,12 @@ public class DogStatusServiceImpl implements DogStatusService {
     @Override
     public void delete(Long id) {
         DogStatus entity = dogStatusRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Dog status not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó với id: " + id));
         try {
             dogStatusRepository.delete(entity);
         } catch (DataIntegrityViolationException e) {
-            throw new RuntimeException(
-                    "Cannot delete dog status: still referenced by dog or history records (id: " + id + ")", e);
+            throw new BadRequestException(
+                    "Không xóa được trạng thái chó: vẫn đang được chó hoặc lịch sử tham chiếu (id: " + id + ").", e);
         }
     }
 }

@@ -31,7 +31,7 @@ public final class CoupleStatusTransitionValidator {
         Set<CoupleStatus> allowed = ALLOWED.get(from);
         if (allowed == null || !allowed.contains(to)) {
             throw new BadRequestException(
-                    String.format("Chuyển trạng thái cặp đôi không hợp lệ: %s -> %s", from.getLabel(), to.getLabel()));
+                    String.format("Chuyển trạng thái cặp đôi không hợp lệ: %s sang %s", from.getLabel(), to.getLabel()));
         }
     }
 }
