@@ -29,9 +29,4 @@ public class RedisTokenServiceImpl implements RedisTokenService {
         }
     }
 
-    @Override
-    public boolean isTokenRevoked(String token) {
-        String jti = jwtService.extractJti(token);
-        return redisTemplate.opsForValue().get(PREFIX + jti) != null;
-    }
 }

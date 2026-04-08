@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -14,7 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.edu.fpt.bdbp.authservice.dto.AuthResponse;
 import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
-import vn.edu.fpt.bdbp.authservice.service.*;
+import vn.edu.fpt.bdbp.authservice.service.AuthService;
+import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.constants.MessageConstants;
@@ -39,7 +41,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<AuthResponse>> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
 
         String token = authService.login(request);
         userHistoryService.log(request.getUsername(), "LOGIN", getMessage(MessageConstants.AUTH_LOGIN_ACTION), true, getMessage(MessageConstants.AUTH_LOGIN_SUCCESS));
@@ -48,7 +50,7 @@ public class AuthController {
 
     @PostMapping("/register")
     @PreAuthorize("hasAuthority('USER_CREATE')")
-    public ResponseEntity<ApiResponse<String>> register(@RequestBody RegisterRequest request,
+    public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody RegisterRequest request,
                                                         HttpServletRequest httpRequest) {
         String username = getUsername(httpRequest);
         authService.register(request);

@@ -17,13 +17,8 @@ import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.service.*;
 import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -36,7 +31,6 @@ public class AuthServiceImpl implements AuthService {
     private final MessageSource messageSource;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final UserHistoryService userHistoryService;
 
     private String getMessage(String code, Object... args) {
         return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
@@ -58,7 +52,7 @@ public class AuthServiceImpl implements AuthService {
     public void register(RegisterRequest request) {
 
         if (userService.existsByUsername(request.getUsername())) {
-            throw new RuntimeException(getMessage(MessageConstants.USER_NOT_EXISTED));
+            throw new BadRequestException(getMessage(MessageConstants.AUTH_USERNAME_EXISTED));
         }
         RoleEntity role = roleRepository.findById(request.getRoleId())
                 .orElseThrow(() -> new RuntimeException(MessageConstants.ROLE_NOT_EXISTED));

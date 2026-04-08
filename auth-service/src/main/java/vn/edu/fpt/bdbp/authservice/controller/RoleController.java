@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -39,7 +40,7 @@ public class RoleController {
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleResponse>> createRole(
-            @RequestBody RoleRequest request,
+            @Valid @RequestBody RoleRequest request,
             HttpServletRequest httpRequest
     ) {
         String username = getUsername(httpRequest);
@@ -61,7 +62,7 @@ public class RoleController {
     @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleResponse>> updateRole(
             @PathVariable Long id,
-            @RequestBody RoleRequest request,
+            @Valid @RequestBody RoleRequest request,
             HttpServletRequest httpRequest
     ) {
         String username = getUsername(httpRequest);
@@ -86,7 +87,7 @@ public class RoleController {
     @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleResponse>> assignPermissions(
             @PathVariable Long id,
-            @RequestBody RoleRequest request,
+            @Valid @RequestBody RoleRequest request,
             HttpServletRequest httpRequest
     ) {
         String username = getUsername(httpRequest);

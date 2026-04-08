@@ -1,6 +1,8 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
@@ -17,7 +19,6 @@ import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping(ApiConstants.API_USER)
@@ -55,7 +56,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> assignRole(
             @PathVariable Long id,
-            @RequestBody AssignRoleRequest req,
+            @Valid @RequestBody AssignRoleRequest req,
             HttpServletRequest request
     ) {
         String username = getUsername(request);
@@ -68,7 +69,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(
             @PathVariable Long id,
-            @RequestBody UpdateUserRequest req,
+            @Valid @RequestBody UpdateUserRequest req,
             HttpServletRequest request
     ) {
         String username = getUsername(request);
@@ -81,7 +82,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> updateUserStatus(
             @PathVariable Long id,
-            @RequestBody UpdateUserRequest req,
+            @Valid @RequestBody UpdateUserRequest req,
             HttpServletRequest request
     ) {
         String username = getUsername(request);

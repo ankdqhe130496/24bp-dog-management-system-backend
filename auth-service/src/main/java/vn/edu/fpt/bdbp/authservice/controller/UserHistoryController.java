@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +20,7 @@ public class UserHistoryController {
 
     @PostMapping("/log")
     public ResponseEntity<ApiResponse<String>> log(
-            @RequestBody UserHistoryLogRequest request
+            @Valid @RequestBody UserHistoryLogRequest request
     ) {
         service.log(request);
         return ResponseEntity.ok(ApiResponse.success("Log success"));
