@@ -5,6 +5,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedResponseDto;
@@ -38,7 +39,7 @@ public class BreedServiceImpl implements BreedService {
     @Override
     public BreedResponseDto getById(Long id) {
         Breed entity = breedRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Breed not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giống chó với id: " + id));
         return breedMapper.entityToResponseDto(entity);
     }
 
@@ -57,7 +58,7 @@ public class BreedServiceImpl implements BreedService {
     @Override
     public BreedResponseDto update(Long id, BreedUpdateDto dto) {
         Breed entity = breedRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Breed not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giống chó với id: " + id));
         breedMapper.applyUpdateDtoToEntity(entity, dto);
         entity.setUpdatedAt(DateUtil.now());
         entity.setUpdatedBy(currentUsername());
@@ -75,11 +76,11 @@ public class BreedServiceImpl implements BreedService {
     @Override
     public void delete(Long id) {
         Breed entity = breedRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Breed not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giống chó với id: " + id));
         try {
             breedRepository.delete(entity);
         } catch (DataIntegrityViolationException e) {
-            throw new RuntimeException("Cannot delete breed: still referenced by dog (id: " + id + ")", e);
+            throw new BadRequestException("Không xóa được giống chó: vẫn đang được chó tham chiếu (id: " + id + ").", e);
         }
     }
 }

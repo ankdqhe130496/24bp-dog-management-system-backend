@@ -26,7 +26,7 @@ public enum CoupleStatus {
                 return status;
             }
         }
-        throw new IllegalArgumentException("Invalid couple status: " + value);
+        throw new IllegalArgumentException("Giá trị trạng thái cặp đôi không hợp lệ: " + value);
     }
 
     public static CoupleStatus fromLabel(String label) {
@@ -52,7 +52,7 @@ public enum CoupleStatus {
                 return status;
             }
         }
-        throw new IllegalArgumentException("Invalid couple status label: " + label);
+        throw new IllegalArgumentException("Nhãn trạng thái cặp đôi không hợp lệ: " + label);
     }
 
     private static String normalize(String s) {

@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelUpdateDto;
@@ -43,7 +44,7 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
     @Override
     public FeedingLevelResponseDto getById(Long id) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Feeding level not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn với id: " + id));
         return feedingLevelMapper.entityToResponseDto(entity);
     }
 
@@ -62,7 +63,7 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
     @Override
     public FeedingLevelResponseDto update(Long id, FeedingLevelUpdateDto dto) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Feeding level not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn với id: " + id));
         feedingLevelMapper.applyUpdateDtoToEntity(entity, dto);
         return feedingLevelMapper.entityToResponseDto(feedingLevelRepository.save(entity));
     }
@@ -73,7 +74,7 @@ public class FeedingLevelServiceImpl implements FeedingLevelService {
     @Override
     public void delete(Long id) {
         FeedingLevel entity = feedingLevelRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Feeding level not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn với id: " + id));
         feedingLevelRepository.delete(entity);
     }
 }

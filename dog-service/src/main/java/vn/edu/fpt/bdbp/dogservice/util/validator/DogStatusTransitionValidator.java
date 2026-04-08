@@ -32,7 +32,7 @@ public final class DogStatusTransitionValidator {
 
     public static DogStatusCode resolveWorkflowCode(DogStatus status) {
         if (status == null) {
-            throw new BadRequestException("Trạng thái chó không hợp lệ (null)");
+            throw new BadRequestException("Trạng thái chó không hợp lệ (thiếu dữ liệu)");
         }
         try {
             return DogStatusCode.fromLabel(status.getStatusName());
@@ -41,8 +41,8 @@ public final class DogStatusTransitionValidator {
                 return DogStatusCode.fromValue(status.getId().intValue());
             } catch (IllegalArgumentException e2) {
                 throw new BadRequestException(
-                        "Không map được trạng thái với quy trình (id=" + status.getId()
-                                + ", tên=\"" + status.getStatusName() + "\"). Kiểm tra bảng dog_status.");
+                        "Không gắn được trạng thái với quy trình (id=" + status.getId()
+                                + ", tên=\"" + status.getStatusName() + "\"). Kiểm tra dữ liệu trạng thái chó.");
             }
         }
     }
@@ -66,7 +66,7 @@ public final class DogStatusTransitionValidator {
         Set<DogStatusCode> allowed = ALLOWED.get(fromCode);
         if (allowed == null || !allowed.contains(toCode)) {
             throw new BadRequestException(
-                    String.format("Chuyển trạng thái không hợp lệ: %s -> %s", fromCode.getLabel(), toCode.getLabel()));
+                    String.format("Chuyển trạng thái không hợp lệ: %s sang %s", fromCode.getLabel(), toCode.getLabel()));
         }
     }
 }
