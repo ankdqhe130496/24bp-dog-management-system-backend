@@ -54,14 +54,16 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     @Override
     public DogCriteriaResponseDto addCriteriaToDog(String dogCode, DogCriteriaCreateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
-        if (dog == null) throw new RuntimeException("Dog not found with dogCode: " + dogCode);
+        if (dog == null) {
+            throw new BadRequestException("Dog không tồn tại với dogCode: " + dogCode);
+        }
 
         Criteria criteria = criteriaRepository.findById(dto.getCriteriaId())
-                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + dto.getCriteriaId()));
+                .orElseThrow(() -> new BadRequestException("Criteria không tồn tại với id: " + dto.getCriteriaId()));
 
         //check duplicate dog and criteria existed or not
         if (dogCriteriaRepository.findByDog_DogCodeAndCriteria_Id(dogCode, dto.getCriteriaId()).isPresent()) {
-            throw new RuntimeException("Criteria already assigned to this dog");
+            throw new BadRequestException("Criteria đã được gán cho chó này.");
         }
 
         assertScoreInRange(dto.getScoreScale(), criteria);
@@ -76,9 +78,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     @Override
     public void removeCriteriaFromDog(String dogCode, Long dogCriteriaId) {
         DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)
-                .orElseThrow(() -> new RuntimeException("DogCriteria not found with id: " + dogCriteriaId));
+                .orElseThrow(() -> new BadRequestException("DogCriteria không tồn tại với id: " + dogCriteriaId));
         if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
-            throw new RuntimeException("DogCriteria does not belong to this dog");
+            throw new BadRequestException("DogCriteria không thuộc về chó này.");
         }
         dogCriteriaRepository.delete(dc);
     }
@@ -89,13 +91,13 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     @Override
     public DogCriteriaResponseDto updateScoreScale(String dogCode, Long dogCriteriaId, DogCriteriaUpdateScoreDto dto) {
         DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)
-                .orElseThrow(() -> new RuntimeException("DogCriteria not found with id: " + dogCriteriaId));
+                .orElseThrow(() -> new BadRequestException("DogCriteria không tồn tại với id: " + dogCriteriaId));
         if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
-            throw new RuntimeException("DogCriteria does not belong to this dog");
+            throw new BadRequestException("DogCriteria không thuộc về chó này.");
         }
         Criteria criteria = dc.getCriteria();
         if (criteria == null) {
-            throw new RuntimeException("Criteria not loaded for dogCriteria id: " + dogCriteriaId);
+            throw new BadRequestException("Không tìm thấy tiêu chí của dogCriteria id: " + dogCriteriaId);
         }
         assertScoreInRange(dto.getScoreScale(), criteria);
         dogCriteriaMapper.applyUpdateScoreDto(dc, dto);

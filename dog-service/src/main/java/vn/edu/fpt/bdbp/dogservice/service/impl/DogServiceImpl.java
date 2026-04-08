@@ -28,6 +28,7 @@ import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
 import vn.edu.fpt.bdbp.dogservice.util.enums.DogStatusCode;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.ParentSource;
 import vn.edu.fpt.bdbp.dogservice.util.validator.DogStatusTransitionValidator;
 
 import java.util.Arrays;
@@ -92,6 +93,10 @@ public class DogServiceImpl implements DogService {
      **/
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
+        Dog existed = dogRepository.findByDogCode(dto.getDogCode());
+        if (existed != null) {
+            throw new BadRequestException("Dog code đã tồn tại: " + dto.getDogCode());
+        }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
                 .orElseThrow(() -> new RuntimeException("Dog status not found"));
         Couple couple = dto.getCoupleId() != null
@@ -106,6 +111,9 @@ public class DogServiceImpl implements DogService {
         Dog dog = dogMapper.createDtoToNewEntity(dto, status, couple, feedingLevel, breed);
         if (couple != null) {
             applyParentInfoFromCouple(dog, couple);
+            dog.setParentSource(ParentSource.COUPLE_EVENT);
+        } else {
+            dog.setParentSource(ParentSource.MANUAL);
         }
         applyBreedingReadinessAfterCreate(dog, dto.getBreedingReadiness());
         applyAuditOnCreate(dog);
@@ -166,6 +174,7 @@ public class DogServiceImpl implements DogService {
             dog.setMomDogBirthyear(momBirthYearBefore);
             dog.setMomDogAddress(momAddressBefore);
         }
+        syncParentSource(dog);
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
@@ -221,6 +230,12 @@ public class DogServiceImpl implements DogService {
                 ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
                 : null;
         dog.setCouple(couple);
+        if (couple != null) {
+            applyParentInfoFromCouple(dog, couple);
+            dog.setParentSource(ParentSource.COUPLE_EVENT);
+        } else {
+            syncParentSource(dog);
+        }
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
@@ -360,6 +375,14 @@ public class DogServiceImpl implements DogService {
                 || dog.getBreedingReadiness() == BreedingReadinessStatus.NOT_APPLICABLE) {
             dog.setBreedingReadiness(BreedingReadinessStatus.NOT_READY);
         }
+    }
+
+    private static void syncParentSource(Dog dog) {
+        if (dog.getCouple() != null) {
+            dog.setParentSource(ParentSource.COUPLE_EVENT);
+            return;
+        }
+        dog.setParentSource(ParentSource.MANUAL);
     }
 
     private Breed resolveBreed(Long breedId) {

@@ -58,6 +58,7 @@ public class DogMapper {
                 entity.getMomDogCode(),
                 entity.getMomDogBirthyear(),
                 entity.getMomDogAddress(),
+                entity.getParentSource(),
                 entity.getBreedingReadiness() != null
                         ? entity.getBreedingReadiness()
                         : BreedingReadinessStatus.NOT_APPLICABLE,
