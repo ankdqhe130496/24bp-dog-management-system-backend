@@ -10,7 +10,9 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogCriteriaService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -26,9 +28,12 @@ public class DogCriteriaController {
 
     /** Danh sách tiêu chí đã gán cho chó. */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<DogCriteriaResponseDto>>> getCriteriaByDogCode(
-            @PathVariable String dogCode) {
-        return ResponseEntity.ok(ApiResponse.success(dogCriteriaService.getCriteriaByDogCode(dogCode)));
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogCriteriaResponseDto>>> getCriteriaByDogCode(
+            @PathVariable String dogCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(dogCriteriaService.getCriteriaByDogCode(dogCode), page, size)));
     }
 
     /** Gán một tiêu chí cho chó (body: criteriaId). */

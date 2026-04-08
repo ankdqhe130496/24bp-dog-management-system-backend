@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogStatusCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogStatusResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogStatusUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogStatusService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -25,8 +27,11 @@ public class DogStatusController {
     private final DogStatusService dogStatusService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<DogStatusResponseDto>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(dogStatusService.getAll()));
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogStatusResponseDto>>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(dogStatusService.getAll(), page, size)));
     }
 
     @GetMapping("/{dogStatusId}")
