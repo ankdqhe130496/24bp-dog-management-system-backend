@@ -10,7 +10,9 @@ import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.CriteriaService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -26,8 +28,11 @@ public class CriteriaController {
 
     /** Lấy tất cả tiêu chí. */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<CriteriaResponseDto>>> getAllCriteria() {
-        return ResponseEntity.ok(ApiResponse.success(criteriaService.getAllCriteria()));
+    public ResponseEntity<ApiResponse<PagedResponseDto<CriteriaResponseDto>>> getAllCriteria(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(criteriaService.getAllCriteria(), page, size)));
     }
 
     /** Lấy chi tiết một tiêu chí theo id. */

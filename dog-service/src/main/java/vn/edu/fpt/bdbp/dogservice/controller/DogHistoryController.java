@@ -5,7 +5,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -21,7 +23,11 @@ public class DogHistoryController {
 
     /** Lấy danh sách lịch sử trạng thái của chó theo dogCode. */
     @GetMapping("/{dogCode}/history")
-    public ResponseEntity<ApiResponse<List<DogHistoryResponseDto>>> getDogHistory(@PathVariable String dogCode) {
-        return ResponseEntity.ok(ApiResponse.success(dogService.getDogHistory(dogCode)));
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogHistoryResponseDto>>> getDogHistory(
+            @PathVariable String dogCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(dogService.getDogHistory(dogCode), page, size)));
     }
 }

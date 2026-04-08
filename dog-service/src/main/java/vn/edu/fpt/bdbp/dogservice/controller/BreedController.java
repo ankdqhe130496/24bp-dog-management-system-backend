@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.BreedService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -22,8 +24,11 @@ public class BreedController {
     private final BreedService breedService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<BreedResponseDto>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(breedService.getAll()));
+    public ResponseEntity<ApiResponse<PagedResponseDto<BreedResponseDto>>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(breedService.getAll(), page, size)));
     }
 
     @GetMapping("/{breedId}")
