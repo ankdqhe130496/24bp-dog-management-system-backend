@@ -43,7 +43,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<?>> handleException(Exception ex,
                                                           HttpServletRequest request) {
         String username = getUsername(request);
-        log.error("Unhandled exception", ex);
         historyLogService.log(username, "SYSTEM_ERROR", request.getRequestURI(), false, ex.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error(ResponseCode.ERROR, MessageConstants.INTERNAL_ERROR));
@@ -51,6 +50,6 @@ public class GlobalExceptionHandler {
 
     private String getUsername(HttpServletRequest request) {
         String user = request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
-        return (user != null && !user.isBlank()) ? user : "anonymous";
+        return (user != null && !user.isBlank()) ? user : ConfigConstants.ANONYMOUS;
     }
 }

@@ -30,13 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @Nonnull HttpServletResponse response,
             @Nonnull FilterChain filterChain
     ) throws ServletException, IOException {
-        log.info("doFilterInternal");
 
-        String uri = request.getRequestURI();
-        String method = request.getMethod();
-        log.info("Incoming request: {} {}", method, uri);
-        log.info(request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY));
-        log.info(request.getHeader(ConfigConstants.HEADER_X_AUTHORITIES_KEY));
         String authHeader = request.getHeader(ConfigConstants.HEADER_X_AUTHORITIES_KEY);
         if(authHeader != null){
             List<SimpleGrantedAuthority> authorities =
@@ -57,9 +51,5 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
         filterChain.doFilter(request, response);
     }
-
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getServletPath().startsWith("/api/auth/");
-    }
+    
 }

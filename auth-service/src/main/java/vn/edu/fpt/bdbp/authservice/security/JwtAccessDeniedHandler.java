@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.authservice.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,13 +22,10 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
             HttpServletResponse response,
             AccessDeniedException accessDeniedException
     ) throws IOException {
-
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-        response.setContentType("application/json");
-
+        response.setContentType(ConfigConstants.APPLICATION_JSON);
         ApiResponse<Void> body =
                 ApiResponse.error(ResponseCode.FORBIDDEN, MessageConstants.MESSAGE_PERMISSIONS_DENIED);
-
         new ObjectMapper().writeValue(response.getOutputStream(), body);
     }
 }

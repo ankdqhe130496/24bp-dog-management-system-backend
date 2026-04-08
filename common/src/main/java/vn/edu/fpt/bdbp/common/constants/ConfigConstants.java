@@ -13,4 +13,6 @@ public interface ConfigConstants {
     String USERNAME_KEY = "username";
     String AUTHORITIES_KEY = "authorities";
 
+    String ANONYMOUS = "anonymous";
+    String APPLICATION_JSON = "application/json";
 }
