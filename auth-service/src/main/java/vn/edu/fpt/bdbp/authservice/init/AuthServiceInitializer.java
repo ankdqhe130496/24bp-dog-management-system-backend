@@ -17,12 +17,6 @@ import vn.edu.fpt.bdbp.authservice.util.PermissionConstants;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- */
 @Component
 @RequiredArgsConstructor
 @Transactional
@@ -33,13 +27,9 @@ public class AuthServiceInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    /**
-     * @param args
-     */
     @Override
     public void run(String... args) {
 
-        // 1. Init permissions
         Set<PermissionEntity> adminPermissions = new HashSet<>();
         for (PermissionResponse permissionDTO : PermissionConstants.ADMIN_PERMISSIONS) {
             PermissionEntity permissionEntity = new PermissionEntity();
@@ -54,7 +44,6 @@ public class AuthServiceInitializer implements CommandLineRunner {
             adminPermissions.add(p);
         }
 
-        // 2. Init admin role
         RoleEntity adminRole = roleRepository.findByName("ADMIN")
                 .orElseGet(() -> {
                     RoleEntity role = new RoleEntity();
@@ -63,13 +52,11 @@ public class AuthServiceInitializer implements CommandLineRunner {
                     return roleRepository.save(role);
                 });
 
-        // Nếu role đã tồn tại nhưng thiếu permission
         if (!adminRole.getPermissions().containsAll(adminPermissions)) {
             adminRole.getPermissions().addAll(adminPermissions);
             roleRepository.save(adminRole);
         }
 
-        // 3. Init admin account (chỉ khi chưa tồn tại)
         if (!userRepository.existsByUsername("admin")) {
             UserEntity admin = new UserEntity();
             admin.setUsername("admin");

@@ -1,6 +1,5 @@
 package vn.edu.fpt.bdbp.authservice.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 @Data

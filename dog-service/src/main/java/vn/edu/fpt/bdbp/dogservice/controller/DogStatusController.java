@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogStatusCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogStatusResponseDto;
@@ -18,7 +18,7 @@ import java.util.List;
  * CRUD bảng tra cứu trạng thái chó (24dp_dms_dog_status).
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs/statuses")
+@RequestMapping(MessageConstants.API_PREFIX + "/dogs/statuses")
 @RequiredArgsConstructor
 public class DogStatusController {
 

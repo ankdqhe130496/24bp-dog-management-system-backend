@@ -12,12 +12,7 @@ import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
+
 @RestControllerAdvice
 @RequiredArgsConstructor
 @Slf4j

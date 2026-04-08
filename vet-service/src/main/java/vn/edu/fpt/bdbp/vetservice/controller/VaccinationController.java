@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.vetservice.entity.Vaccination;
 import vn.edu.fpt.bdbp.vetservice.service.VaccinationService;
@@ -12,7 +12,7 @@ import vn.edu.fpt.bdbp.vetservice.service.VaccinationService;
 import java.util.List;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/vaccinations")
+@RequestMapping(MessageConstants.API_PREFIX + "/vaccinations")
 @RequiredArgsConstructor
 public class VaccinationController {
 

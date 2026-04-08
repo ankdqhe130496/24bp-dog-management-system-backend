@@ -17,16 +17,9 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
-import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 17/03/2026
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -36,12 +29,11 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
-    private final UserHistoryService historyLogService;
 
     @Override
     public Page<UserResponse> getAllUsers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
-        Page<UserResponse> result = userRepository.findAll(pageable)
+        return userRepository.findAll(pageable)
                 .map(user -> {
                     UserResponse dto = UserMapper.toDTO(user);
 
@@ -51,7 +43,6 @@ public class UserServiceImpl implements UserService {
                     }
                     return dto;
                 });
-        return result;
     }
 
     @Override
@@ -116,18 +107,14 @@ public class UserServiceImpl implements UserService {
         long activeUsers = userRepository.countUsers(true, null);
         long inactiveUsers = userRepository.countUsers(false, null);
         long adminUsers = userRepository.countUsers(null, "ADMIN");
-
         long totalRoles = roleRepository.countRoles(null);
-
-        DashboardResponse response = DashboardResponse.builder()
+        return DashboardResponse.builder()
                 .totalUsers(totalUsers)
                 .activeUsers(activeUsers)
                 .inactiveUsers(inactiveUsers)
                 .adminUsers(adminUsers)
                 .totalRoles(totalRoles)
                 .build();
-
-        return response;
     }
 
     // ================= PRIVATE =================

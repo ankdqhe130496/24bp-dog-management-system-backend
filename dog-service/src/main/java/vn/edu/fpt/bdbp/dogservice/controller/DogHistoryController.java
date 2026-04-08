@@ -1,5 +1,5 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +13,7 @@ import java.util.List;
  * API lịch sử thay đổi trạng thái chó.
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs")
+@RequestMapping(MessageConstants.API_PREFIX + "/dogs")
 @RequiredArgsConstructor
 public class DogHistoryController {
 

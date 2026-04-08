@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedResponseDto;
@@ -15,7 +15,7 @@ import vn.edu.fpt.bdbp.dogservice.service.BreedService;
 import java.util.List;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs/breeds")
+@RequestMapping(MessageConstants.API_PREFIX + "/dogs/breeds")
 @RequiredArgsConstructor
 public class BreedController {
 

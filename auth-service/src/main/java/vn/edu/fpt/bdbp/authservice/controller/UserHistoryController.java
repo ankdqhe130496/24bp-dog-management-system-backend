@@ -7,11 +7,11 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.authservice.dto.UserHistoryLogRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserHistoryResponse;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 @RestController
-@RequestMapping(CommonConstants.API_USER_HISTORY)
+@RequestMapping(ApiConstants.API_USER_HISTORY)
 @RequiredArgsConstructor
 public class UserHistoryController {
 

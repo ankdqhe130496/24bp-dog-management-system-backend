@@ -1,6 +1,8 @@
 package vn.edu.fpt.bdbp.authservice.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,48 +13,41 @@ import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserResponse;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
-import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 11/03/2026
- *
- *
- */
 @RestController
-@RequestMapping(CommonConstants.API_USER)
+@RequestMapping(ApiConstants.API_USER)
 @RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
     private final UserHistoryService userHistoryService;
+    private final MessageSource messageSource;
+
+    private String getMessage(String code, Object... args) {
+        return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
+    }
 
     private String getUsername(HttpServletRequest request) {
-        return request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        return request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
     }
 
     @GetMapping
     @PreAuthorize("hasAuthority('USER_VIEW')")
     public ResponseEntity<ApiResponse<Page<UserResponse>>> getAllUsers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            HttpServletRequest request
+            @RequestParam(defaultValue = "10") int size
     ) {
-        String username = getUsername(request);
-        userHistoryService.log(username, "USER_VIEW", "Xem danh sách user", true, MessageConstants.VIEW_USER_LIST_SUCCESS);
         return ResponseEntity.ok(ApiResponse.success(userService.getAllUsers(page, size)));
     }
 
     @GetMapping("/stats")
     @PreAuthorize("hasAuthority('USER_VIEW')")
-    public ApiResponse<DashboardResponse> getDashboardStats(HttpServletRequest request) {
-        String username = getUsername(request);
-        userHistoryService.log(username, "USER_VIEW", "Xem dashboard", true, "SUCCESS");
+    public ApiResponse<DashboardResponse> getDashboardStats() {
         return ApiResponse.success(userService.getDashboard());
     }
 
@@ -65,8 +60,8 @@ public class UserController {
     ) {
         String username = getUsername(request);
         userService.assignRole(id, req.getRoleId());
-        userHistoryService.log(username, "USER_UPDATE", "Phân quyền", true, MessageConstants.ASSIGN_ROLE_SUCCESS);
-        return ResponseEntity.ok(ApiResponse.success(MessageConstants.ASSIGN_ROLE_SUCCESS));
+        userHistoryService.log(username, "USER_UPDATE", getMessage(MessageConstants.USER_ASSIGN_ROLE_ACTION), true,getMessage(MessageConstants.USER_ASSIGN_ROLE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.USER_ASSIGN_ROLE_SUCCESS)));
     }
 
     @PutMapping("/{id}")
@@ -78,7 +73,7 @@ public class UserController {
     ) {
         String username = getUsername(request);
         UserResponse user = userService.updateUser(id, req);
-        userHistoryService.log(username, "USER_UPDATE", "Cập nhật user", true, MessageConstants.UPDATE_USER_SUCCESS);
+        userHistoryService.log(username, "USER_UPDATE", getMessage(MessageConstants.USER_UPDATE_ACTION), true, getMessage(MessageConstants.USER_UPDATE_SUCCESS));
         return ResponseEntity.ok(ApiResponse.success(user));
     }
 
@@ -91,7 +86,10 @@ public class UserController {
     ) {
         String username = getUsername(request);
         userService.updateStatus(id, req.isEnabled());
-        userHistoryService.log(username,"USER_UPDATE", req.isEnabled() ? "Kích hoạt user" : "Vô hiệu user",true,MessageConstants.UPDATE_USER_STATUS_SUCCESS);
-        return ResponseEntity.ok(ApiResponse.success(MessageConstants.UPDATE_USER_STATUS_SUCCESS));
+        userHistoryService.log(username,"USER_UPDATE",
+                getMessage(req.isEnabled() ? MessageConstants.USER_ACTIVE_ACTION : MessageConstants.USER_DEACTIVE_ACTION) ,
+                true,
+                getMessage(req.isEnabled() ? MessageConstants.USER_ACTIVE_SUCCESS : MessageConstants.USER_DEACTIVE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.USER_UPDATE_SUCCESS)));
     }
 }

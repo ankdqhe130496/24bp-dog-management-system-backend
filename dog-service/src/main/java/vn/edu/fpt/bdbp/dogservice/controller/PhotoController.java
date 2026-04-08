@@ -3,7 +3,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
@@ -14,7 +14,7 @@ import java.util.List;
  * API ảnh chó: upload và lấy danh sách ảnh theo dogCode.
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs/{dogCode}/photos")
+@RequestMapping(MessageConstants.API_PREFIX + "/dogs/{dogCode}/photos")
 public class PhotoController {
     private final PhotoService photoService;
 

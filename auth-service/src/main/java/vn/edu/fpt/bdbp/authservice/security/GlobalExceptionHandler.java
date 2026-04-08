@@ -8,19 +8,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
-import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.exception.NotFoundException;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @RestControllerAdvice
 @RequiredArgsConstructor
 @Slf4j
@@ -33,7 +27,7 @@ public class GlobalExceptionHandler {
                                                          HttpServletRequest request) {
         String username = getUsername(request);
         historyLogService.log(username, "NOT_FOUND", request.getRequestURI(), false, ex.getMessage());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error(ResponseCode.NOT_FOUND, ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponse.error(ResponseCode.NOT_FOUND, ex.getMessage()));
     }
 
     @ExceptionHandler(BadRequestException.class)
@@ -56,7 +50,7 @@ public class GlobalExceptionHandler {
     }
 
     private String getUsername(HttpServletRequest request) {
-        String user = request.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String user = request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
         return (user != null && !user.isBlank()) ? user : "anonymous";
     }
 }

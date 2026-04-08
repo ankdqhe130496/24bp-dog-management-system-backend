@@ -15,14 +15,6 @@ import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 15/03/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 15/03/2026
- *
- *
- */
 @Service
 @RequiredArgsConstructor
 public class UserHistoryServiceImpl implements UserHistoryService {

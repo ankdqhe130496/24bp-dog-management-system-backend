@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
@@ -19,7 +19,7 @@ import java.util.List;
  * API quản lý cặp đôi (ghép đôi) và danh sách chó con theo cặp.
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs/couples")
+@RequestMapping(MessageConstants.API_PREFIX + "/dogs/couples")
 @RequiredArgsConstructor
 public class CoupleController {
     private final CoupleService coupleService;

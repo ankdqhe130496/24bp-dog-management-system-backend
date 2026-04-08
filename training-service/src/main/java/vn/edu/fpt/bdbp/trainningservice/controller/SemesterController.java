@@ -8,7 +8,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
@@ -19,7 +21,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @RestController
-@RequestMapping(CommonConstants.API_TRAINING_SEMESTER)
+@RequestMapping(ApiConstants.API_TRAINING_SEMESTER)
 @RequiredArgsConstructor
 public class SemesterController {
 
@@ -34,7 +36,7 @@ public class SemesterController {
     public ResponseEntity<ApiResponse<SemesterResponse>> create(@RequestBody SemesterRequest request,
                                                  HttpServletRequest http) {
 
-        String username = http.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = http.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
         Semester s = semesterService.create(
                 request.getName(),
                 request.getStartDate(),

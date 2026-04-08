@@ -15,7 +15,7 @@ import reactor.core.publisher.Mono;
 import vn.edu.fpt.bdbp.apigateway.service.JwtService;
 import vn.edu.fpt.bdbp.apigateway.service.RedisTokenService;
 import vn.edu.fpt.bdbp.apigateway.util.MessageConstants;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 
 import java.util.List;
 
@@ -133,14 +133,15 @@ public class GateWayFilter implements GatewayFilter {
         log.info("populateRequestWithHeaders");
 
         Claims claims = jwtService.extractAllClaims(token);
-        List<String> authorities = claims.get(CommonConstants.AUTHORITIES_KEY, List.class);
+        List<String> authorities = claims.get(ConfigConstants.AUTHORITIES_KEY, List.class);
 
         String authorityHeader = String.join(",", authorities);
 
 
         ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
-                .header(CommonConstants.HEADER_X_USERNAME_KEY, claims.get(CommonConstants.USERNAME_KEY, String.class))
-                .header(CommonConstants.HEADER_X_AUTHORITIES_KEY, authorityHeader)
+                .header(ConfigConstants.HEADER_X_USERNAME_KEY, claims.get(ConfigConstants.USERNAME_KEY, String.class))
+                .header(ConfigConstants.HEADER_X_USERNAME_KEY, claims.get(ConfigConstants.USERNAME_KEY, String.class))
+                .header(ConfigConstants.HEADER_X_AUTHORITIES_KEY, authorityHeader)
                 .build();
 
         return exchange.mutate()

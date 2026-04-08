@@ -9,20 +9,12 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.repository.PermissionRepository;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
-import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
-import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -46,9 +38,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public List<RoleEntity> getAllRoles() {
-        List<RoleEntity> roles = roleRepository.findAll();
-
-        return roles;
+        return roleRepository.findAll();
     }
 
     @Override
