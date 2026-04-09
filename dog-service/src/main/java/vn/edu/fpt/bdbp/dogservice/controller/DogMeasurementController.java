@@ -9,7 +9,9 @@ import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogMeasurementCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogMeasurementResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogMeasurementService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -32,8 +34,11 @@ public class DogMeasurementController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<DogMeasurementResponseDto>>> getMeasurements(
-            @PathVariable String dogCode) {
-        return ResponseEntity.ok(ApiResponse.success(dogMeasurementService.getMeasurementsByDogCode(dogCode)));
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogMeasurementResponseDto>>> getMeasurements(
+            @PathVariable String dogCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(dogMeasurementService.getMeasurementsByDogCode(dogCode), page, size)));
     }
 }

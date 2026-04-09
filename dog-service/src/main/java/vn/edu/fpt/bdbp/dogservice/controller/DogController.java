@@ -10,7 +10,9 @@ import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -28,9 +30,11 @@ public class DogController {
 
     /** Lấy danh sách tất cả chó. */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogs() {
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> getAllDogs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(
-                ApiResponse.success(dogService.getAllDog())
+                ApiResponse.success(PaginationUtil.paginate(dogService.getAllDog(), page, size))
         );
     }
 
@@ -38,15 +42,21 @@ public class DogController {
      * Chó cái chó giống sẵn sàng phối (khi đã chọn chó đực chó giống {@code maleDogCode}).
      */
     @GetMapping("/breeding/females-ready")
-    public ResponseEntity<ApiResponse<List<DogResponseDto>>> listFemaleBreedingReady(
-            @RequestParam String maleDogCode) {
-        return ResponseEntity.ok(ApiResponse.success(dogService.listFemaleBreedingReadyForMale(maleDogCode)));
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> listFemaleBreedingReady(
+            @RequestParam String maleDogCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(dogService.listFemaleBreedingReadyForMale(maleDogCode), page, size)));
     }
 
     /** Danh sách option sẵn sàng phối (tiếng Việt). */
     @GetMapping("/breeding-readiness/options")
-    public ResponseEntity<ApiResponse<List<String>>> getBreedingReadinessOptions() {
-        return ResponseEntity.ok(ApiResponse.success(dogService.getBreedingReadinessOptions()));
+    public ResponseEntity<ApiResponse<PagedResponseDto<String>>> getBreedingReadinessOptions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(dogService.getBreedingReadinessOptions(), page, size)));
     }
 
     /** Lấy chi tiết một chó theo dogCode. */

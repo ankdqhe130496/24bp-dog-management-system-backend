@@ -83,7 +83,7 @@ public class DogServiceImpl implements DogService {
     public DogResponseDto getByDogCode(String dogCode) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
         return dogMapper.entityToResponseDto(dog);
     }
@@ -95,16 +95,16 @@ public class DogServiceImpl implements DogService {
     public DogResponseDto createDog(DogCreateDto dto) {
         Dog existed = dogRepository.findByDogCode(dto.getDogCode());
         if (existed != null) {
-            throw new BadRequestException("Dog code đã tồn tại: " + dto.getDogCode());
+            throw new BadRequestException("Mã chó đã tồn tại: " + dto.getDogCode());
         }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
-                .orElseThrow(() -> new RuntimeException("Dog status not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó."));
         Couple couple = dto.getCoupleId() != null
-                ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
+                ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."))
                 : null;
         FeedingLevel feedingLevel = dto.getFeedingLevelId() != null
                 ? feedingLevelRepository.findById(dto.getFeedingLevelId())
-                .orElseThrow(() -> new RuntimeException("Feeding level not found"))
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn."))
                 : null;
         Breed breed = resolveBreed(dto.getBreedId());
 
@@ -132,20 +132,20 @@ public class DogServiceImpl implements DogService {
     public DogResponseDto updateDog(String dogCode, DogUpdateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
         if (dog.isDeath()) {
             throw new BadRequestException("Chó đã báo tử, không thể cập nhật thông tin.");
         }
         DogStatus status = dogStatusRepository.findById(dto.getDogStatusId())
-                .orElseThrow(() -> new RuntimeException("Dog status not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó."));
         validateStatusOnUpdate(dog, status);
         Couple couple = dto.getCoupleId() != null
-                ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new RuntimeException("Couple not found"))
+                ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."))
                 : null;
         FeedingLevel feedingLevel = dto.getFeedingLevelId() != null
                 ? feedingLevelRepository.findById(dto.getFeedingLevelId())
-                .orElseThrow(() -> new RuntimeException("Feeding level not found"))
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn."))
                 : null;
         Breed breed = resolveBreed(dto.getBreedId());
 
@@ -188,7 +188,7 @@ public class DogServiceImpl implements DogService {
     public DogResponseDto updateDogStatus(String dogCode, Long statusId) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
 
         if (dog.getDogStatus() != null && dog.getDogStatus().getId().equals(statusId)) {
@@ -200,7 +200,7 @@ public class DogServiceImpl implements DogService {
         }
 
         DogStatus status = dogStatusRepository.findById(statusId)
-                .orElseThrow(() -> new RuntimeException("Dog status not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó."));
         DogStatusTransitionValidator.assertAllowedTransition(dog.getDogStatus(), status);
         dog.setDogStatus(status);
         applyBreedingReadinessAfterStatusChange(dog);
@@ -221,13 +221,13 @@ public class DogServiceImpl implements DogService {
     public DogResponseDto updateDogCouple(String dogCode, Long coupleId) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
         if (dog.isDeath()) {
             throw new BadRequestException("Chó đã báo tử, không thể cập nhật thông tin.");
         }
         Couple couple = coupleId != null
-                ? coupleRepository.findById(coupleId).orElseThrow(() -> new RuntimeException("Couple not found"))
+                ? coupleRepository.findById(coupleId).orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."))
                 : null;
         dog.setCouple(couple);
         if (couple != null) {
@@ -256,7 +256,7 @@ public class DogServiceImpl implements DogService {
     public DogResponseDto updateBreedingReadiness(String dogCode, BreedingReadinessUpdateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
         if (dog.isDeath()) {
             throw new BadRequestException("Chó đã báo tử, không thể cập nhật thông tin.");
@@ -279,7 +279,7 @@ public class DogServiceImpl implements DogService {
     public List<DogResponseDto> listFemaleBreedingReadyForMale(String maleDogCode) {
         Dog male = dogRepository.findByDogCode(maleDogCode);
         if (male == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + maleDogCode);
         }
         if (male.isDeath()) {
             throw new BadRequestException("Chó đực đã báo tử.");
@@ -354,7 +354,7 @@ public class DogServiceImpl implements DogService {
             return;
         }
         if (requested == BreedingReadinessStatus.NOT_APPLICABLE) {
-            throw new BadRequestException("Chó cái chó giống phải dùng Sẵn sàng phối hoặc Chưa sẵn sàng phối (hoặc PATCH riêng).");
+            throw new BadRequestException("Chó cái chó giống phải dùng Sẵn sàng phối hoặc Chưa sẵn sàng phối (hoặc cập nhật riêng trường sẵn sàng phối).");
         }
         if (requested == null) {
             if (dog.getBreedingReadiness() == null
@@ -390,7 +390,7 @@ public class DogServiceImpl implements DogService {
             return null;
         }
         return breedRepository.findById(breedId)
-                .orElseThrow(() -> new RuntimeException("Breed not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy giống chó."));
     }
 
     private void applyAuditOnCreate(Dog dog) {

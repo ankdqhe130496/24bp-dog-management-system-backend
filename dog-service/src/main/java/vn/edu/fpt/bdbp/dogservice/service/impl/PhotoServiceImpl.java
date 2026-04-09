@@ -1,9 +1,8 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
@@ -33,11 +32,11 @@ public class PhotoServiceImpl implements PhotoService {
     public void uploadDogPhoto(String dogCode, MultipartFile file) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
 
         if (file.isEmpty()) {
-            throw new RuntimeException("File is empty");
+            throw new BadRequestException("Tệp tải lên rỗng.");
         }
 
         try {
@@ -46,7 +45,7 @@ public class PhotoServiceImpl implements PhotoService {
             photo.setData(file.getBytes());
             photoRepository.save(photo);
         } catch (IOException e) {
-            throw new RuntimeException("Cannot read file", e);
+            throw new BadRequestException("Không đọc được nội dung file.", e);
         }
     }
 

@@ -51,7 +51,7 @@ public class CriteriaServiceImpl implements CriteriaService {
     @Override
     public CriteriaResponseDto getByCriteriaId(Long id) {
         Criteria c = criteriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + id));
         return criteriaMapper.entityToResponseDto(c);
     }
 
@@ -64,7 +64,7 @@ public class CriteriaServiceImpl implements CriteriaService {
     @Override
     public CriteriaResponseDto update(Long id, CriteriaUpdateDto dto) {
         Criteria entity = criteriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + id));
         Integer newMax = dto.getMaxScore();
         if (newMax != null) {
             for (DogCriteria dc : dogCriteriaRepository.findByCriteria_Id(id)) {
@@ -83,12 +83,12 @@ public class CriteriaServiceImpl implements CriteriaService {
     @Override
     public void delete(Long id) {
         Criteria entity = criteriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + id));
         try {
             criteriaRepository.delete(entity);
         } catch (DataIntegrityViolationException e) {
-            throw new RuntimeException(
-                    "Cannot delete criteria: still referenced by dog criteria (id: " + id + ")", e);
+            throw new BadRequestException(
+                    "Không xóa được tiêu chí: vẫn đang được tiêu chí chó tham chiếu (id: " + id + ").", e);
         }
     }
 }

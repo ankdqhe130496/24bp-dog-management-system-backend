@@ -29,7 +29,7 @@ public enum BreedingReadinessStatus {
                 return s;
             }
         }
-        throw new IllegalArgumentException("Invalid breeding readiness value: " + value);
+        throw new IllegalArgumentException("Giá trị sẵn sàng phối không hợp lệ: " + value);
     }
 
     public static BreedingReadinessStatus fromLabel(String label) {
@@ -51,7 +51,7 @@ public enum BreedingReadinessStatus {
                 return s;
             }
         }
-        throw new IllegalArgumentException("Invalid breeding readiness label: " + label);
+        throw new IllegalArgumentException("Nhãn sẵn sàng phối không hợp lệ: " + label);
     }
 
     private static String normalize(String s) {

@@ -75,7 +75,7 @@ public class CoupleServiceImpl implements CoupleService {
     @Override
     public CoupleResponseDto getByCoupleId(Long id) {
         Couple couple = coupleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Couple not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."));
         return coupleMapper.entityToResponseDto(couple);
     }
 
@@ -95,7 +95,7 @@ public class CoupleServiceImpl implements CoupleService {
     @Override
     public CoupleDogsResponseDto getDogsByCoupleId(Long coupleId) {
         Couple couple = coupleRepository.findById(coupleId)
-                .orElseThrow(() -> new RuntimeException("Couple not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."));
         List<Dog> dogs = dogRepository.findChildrenByCoupleReference(
                 coupleId,
                 ParentSource.COUPLE_EVENT,
@@ -111,7 +111,7 @@ public class CoupleServiceImpl implements CoupleService {
     @Override
     public CoupleResponseDto updateCoupleStatus(Long coupleId, CoupleStatus newStatus) {
         Couple couple = coupleRepository.findById(coupleId)
-                .orElseThrow(() -> new RuntimeException("Couple not found"));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."));
         if (newStatus == null) {
             throw new BadRequestException("Trạng thái cặp đôi mới không được để trống.");
         }

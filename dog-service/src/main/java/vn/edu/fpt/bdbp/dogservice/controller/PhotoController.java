@@ -5,8 +5,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -36,11 +38,13 @@ public class PhotoController {
 
     /** Lấy danh sách ảnh của chó theo dogCode. */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Photo>>> getPhotos(
-            @PathVariable String dogCode
+    public ResponseEntity<ApiResponse<PagedResponseDto<Photo>>> getPhotos(
+            @PathVariable String dogCode,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
         return ResponseEntity.ok(
-                ApiResponse.success(photoService.getPhotosByDogCode(dogCode))
+                ApiResponse.success(PaginationUtil.paginate(photoService.getPhotosByDogCode(dogCode), page, size))
         );
     }
 }

@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.dogservice.dto.DogMeasurementCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogMeasurementResponseDto;
@@ -36,7 +37,7 @@ public class DogMeasurementServiceImpl implements DogMeasurementService {
     public DogMeasurementResponseDto addMeasurement(String dogCode, DogMeasurementCreateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
-            throw new RuntimeException("Dog not found");
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
         DogMeasurement entity = dogMeasurementMapper.createDtoToEntity(dto, dog);
         var measuredAt = dto.getMeasuredAt() != null ? dto.getMeasuredAt() : DateUtil.now();

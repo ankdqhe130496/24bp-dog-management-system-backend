@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.CommonConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.FeedingLevelUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.FeedingLevelService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -25,8 +27,11 @@ public class FeedingLevelController {
      * Get all feeding levels.
      */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<FeedingLevelResponseDto>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success(feedingLevelService.getAll()));
+    public ResponseEntity<ApiResponse<PagedResponseDto<FeedingLevelResponseDto>>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(feedingLevelService.getAll(), page, size)));
     }
 
     /**

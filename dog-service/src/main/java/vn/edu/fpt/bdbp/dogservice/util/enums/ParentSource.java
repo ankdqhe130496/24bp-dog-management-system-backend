@@ -33,7 +33,7 @@ public enum ParentSource {
                 return s;
             }
         }
-        throw new IllegalArgumentException("Invalid parent source: " + label);
+        throw new IllegalArgumentException("Nguồn bố mẹ không hợp lệ: " + label);
     }
 
     private static String normalize(String s) {
