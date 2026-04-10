@@ -25,7 +25,6 @@ public class Mapper {
                 .name(s.getName())
                 .active(s.isActive())
                 .description(s.getDescription())
-                .weight(s.getWeight())
                 .syllabuses(s.getSyllabuses().stream().map(Mapper::toSyllabusSubjectResponse).toList())
                 .build();
     }

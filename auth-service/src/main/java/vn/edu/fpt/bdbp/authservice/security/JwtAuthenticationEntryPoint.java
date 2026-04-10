@@ -11,6 +11,7 @@ import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
 import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
@@ -36,7 +37,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(ConfigConstants.APPLICATION_JSON);
 
-            ApiResponse<Void> body = ApiResponse.error(ResponseCode.UNAUTHORIZED, messageUtil.getMessage(MessageConstants.AUTH_UNAUTHORIZED));
+            ApiResponse<Void> body = ApiResponse.error(ResponseCode.UNAUTHORIZED, messageUtil.getMessage(CommonMessageConstants.AUTH_UNAUTHORIZED));
 
             objectMapper.writeValue(response.getOutputStream(), body);
     }

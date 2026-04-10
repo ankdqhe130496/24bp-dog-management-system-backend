@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.authservice.service.Impl;
+package vn.edu.fpt.bdbp.authservice.service.impl;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -53,7 +53,14 @@ public class JwtServiceImpl implements JwtService {
                 .parseClaimsJws(token)
                 .getBody();
     }
+    @Override
+    public boolean isInvalid(String token) {
+        return this.isTokenExpired(token);
+    }
 
+    private boolean isTokenExpired(String token) {
+        return extractAllClaims(token).getExpiration().before(DateUtil.nowDate());
+    }
     @Override
     public Date extractExpiration(String token) {
         return extractAllClaims(token).getExpiration();

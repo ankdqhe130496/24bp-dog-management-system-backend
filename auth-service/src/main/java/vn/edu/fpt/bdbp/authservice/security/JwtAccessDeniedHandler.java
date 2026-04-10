@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
-import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,14 +36,8 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
         response.setContentType(ConfigConstants.APPLICATION_JSON);
         historyLogService.log(username, "FORBIDDEN", request.getRequestURI(), false, accessDeniedException.getMessage());
         ApiResponse<Void> body =
-                ApiResponse.error(ResponseCode.FORBIDDEN, messageUtil.getMessage(MessageConstants.MESSAGE_PERMISSIONS_DENIED));
+                ApiResponse.error(ResponseCode.FORBIDDEN, messageUtil.getMessage(CommonMessageConstants.MESSAGE_PERMISSIONS_DENIED));
         objectMapper.writeValue(response.getOutputStream(), body);
     }
 
-    private String getUsername(HttpServletRequest request) {
-        String user = request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
-        return (user != null && !user.isBlank())
-                ? user
-                : ConfigConstants.ANONYMOUS;
-    }
 }
