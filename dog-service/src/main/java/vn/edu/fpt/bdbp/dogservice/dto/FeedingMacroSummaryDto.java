@@ -11,8 +11,10 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class FeedingLevelResponseDto {
-    private Long id;
-    private String nameFeedingLevel;
-    private BigDecimal cost;
+public class FeedingMacroSummaryDto {
+    private BigDecimal totalWeightG;
+    private BigDecimal totalProteinG;
+    private BigDecimal totalFatG;
+    private BigDecimal totalCarbG;
+    private BigDecimal totalFiberG;
 }

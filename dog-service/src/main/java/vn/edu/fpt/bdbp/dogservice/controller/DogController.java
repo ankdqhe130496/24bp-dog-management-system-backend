@@ -10,9 +10,12 @@ import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogCurrentFeedingPlanResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
+import vn.edu.fpt.bdbp.dogservice.service.FeedingPlanService;
 import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
 
 import java.util.List;
 
@@ -23,9 +26,11 @@ import java.util.List;
 @RequestMapping(CommonConstants.API_PREFIX + "/dogs")
 public class DogController {
     private final DogService dogService;
+    private final FeedingPlanService feedingPlanService;
 
-    public DogController(DogService dogService) {
+    public DogController(DogService dogService, FeedingPlanService feedingPlanService) {
         this.dogService = dogService;
+        this.feedingPlanService = feedingPlanService;
     }
 
     /** Lấy danh sách tất cả chó. */
@@ -117,5 +122,11 @@ public class DogController {
             @PathVariable String dogCode,
             @Validated @RequestBody BreedingReadinessUpdateDto dto) {
         return ResponseEntity.ok(ApiResponse.success(dogService.updateBreedingReadiness(dogCode, dto)));
+    }
+
+    /** Lấy kế hoạch ăn hiện hành: ưu tiên DOG (cá biệt), sau DOG_STATUS (theo trạng thái), sau đó theo giai đoạn (stage). */
+    @GetMapping("/{dogCode}/feeding/current-plan")
+    public ResponseEntity<ApiResponse<DogCurrentFeedingPlanResponseDto>> getCurrentFeedingPlan(@PathVariable String dogCode) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.getCurrentPlanForDog(dogCode, DateUtil.now())));
     }
 }
