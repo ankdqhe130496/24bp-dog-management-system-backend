@@ -7,12 +7,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
-import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.trainningservice.util.TrainingServiceUtil;
 
 import java.io.IOException;
@@ -35,7 +34,7 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler {
         response.setContentType(ConfigConstants.APPLICATION_JSON);
         historyLogService.log(username, "FORBIDDEN", request.getRequestURI(), false, accessDeniedException.getMessage());
         ApiResponse<Void> body =
-                ApiResponse.error(ResponseCode.FORBIDDEN, MessageConstants.MESSAGE_PERMISSIONS_DENIED);
+                ApiResponse.error(ResponseCode.FORBIDDEN, CommonMessageConstants.MESSAGE_PERMISSIONS_DENIED);
         objectMapper.writeValue(response.getOutputStream(), body);
     }
 

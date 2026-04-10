@@ -17,6 +17,8 @@ import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.GradeService;
 import vn.edu.fpt.bdbp.trainningservice.util.GradeStatus;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -31,19 +33,20 @@ public class GradeServiceImpl implements GradeService {
     private final MajorRepository majorRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
     private final SyllabusComponentRepository syllabusComponentRepository;
+    private final MessageUtil messageUtil;
 
     @Override
     @Transactional
     public void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId, String username) {
 
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new BadRequestException("Semester not found"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SEMESTER_NOT_EXIST)));
 
         Major major = majorRepository.findById(majorId)
-                .orElseThrow(() -> new BadRequestException("Major not found"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.MAJOR_NOT_EXIST)));
         for (DogGradeRequest dog : dogs) {
             if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(dog.getDogCode(), semesterId, 2)){
-                throw new BadRequestException("Mã chó " + dog.getDogCode() + "đã phân chuyên ngaành");
+                throw new BadRequestException(messageUtil.getMessage(MessageConstants.GRADE_REQUEST_DOG_EXIST, dog.getDogCode()));
             }
             Grade grade = new Grade();
             grade.setDogId(dog.getDogId());
@@ -58,7 +61,6 @@ public class GradeServiceImpl implements GradeService {
         }
     }
 
-    // ================= ADD SCORE =================
     @Override
     public void addScore(Long gradeId, Long subjectId, Long componentWeightId, Double value) {
 
@@ -66,35 +68,28 @@ public class GradeServiceImpl implements GradeService {
         Subject subject = getSubjectOrThrow(subjectId);
         SyllabusComponent syllabusComponent = getSyllabusComponentOrThrow(componentWeightId);
         if(!syllabusComponent.getChildren().isEmpty()){
-            throw new BadRequestException("Không thể thêm điểm");
+            throw new BadRequestException(messageUtil.getMessage(MessageConstants.SCORE_ADD_FAIL));
         }
         GradeDetail detail = getOrCreateDetail(grade, subject);
-
         Score score = new Score();
         score.setSyllabusComponent(syllabusComponent);
         score.setValue(value);
-
         detail.addScore(score);
         calculateAverageGradeDetail(detail);
         calculateGrade(grade);
         gradeRepository.save(grade);
     }
 
-    // ================= CALCULATE =================
     @Override
     public Double calculateAverage(Long gradeId, Long subjectId) {
 
         Grade grade = getGradeOrThrow(gradeId);
-
         GradeDetail detail = grade.getDetails().stream()
                 .filter(d -> d.getSubject().getId().equals(subjectId))
                 .findFirst()
-                .orElseThrow(() -> new BadRequestException("Subject không thuộc grade"));
-
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.GRADE_SUBJECT_NOT_EXIST)));
         double result = calculateAverageGradeDetail(detail);
-
         gradeRepository.save(grade);
-
         return result;
     }
 
@@ -102,12 +97,9 @@ public class GradeServiceImpl implements GradeService {
 
         Map<Long, List<Score>> grouped = detail.getScores().stream()
                 .collect(Collectors.groupingBy(s -> s.getSyllabusComponent().getId()));
-
         List<SyllabusComponent> roots =
                 syllabusComponentRepository.findBySyllabusIdAndParentIsNull(detail.getSyllabus().getId());
-
         double total = 0;
-
         for (SyllabusComponent root : roots) {
             total += calculateComponentScore(root, grouped) * root.getWeight();
         }
@@ -119,8 +111,6 @@ public class GradeServiceImpl implements GradeService {
             SyllabusComponent component,
             Map<Long, List<Score>> grouped
     ) {
-
-        // LEAF
         if (component.getChildren() == null || component.getChildren().isEmpty()) {
             List<Score> scores = grouped.get(component.getId());
 
@@ -131,21 +121,16 @@ public class GradeServiceImpl implements GradeService {
                     .average()
                     .orElse(0);
         }
-
-        // NODE CHA → weighted average
         double numerator = 0;
         double denominator = 0;
 
         for (SyllabusComponent child : component.getChildren()) {
             double childScore = calculateComponentScore(child, grouped);
             double weight = child.getWeight(); // 1, 2 hoặc 0.4, 0.6
-
             numerator += childScore * weight;
             denominator += weight;
         }
-
         if (denominator == 0) return 0;
-
         return numerator / denominator;
     }
 
@@ -154,7 +139,6 @@ public class GradeServiceImpl implements GradeService {
         double totalAvg = 0;
         int totalWeight = 0;
         for (GradeDetail gradeDetail: grade.getDetails()) {
-
             double value = gradeDetail.getAverageScore();
             int weight = gradeDetail.getWeight();
             totalWeight += weight;
@@ -162,7 +146,6 @@ public class GradeServiceImpl implements GradeService {
         }
         total = totalAvg/(totalWeight <= 0 ? 1 : totalWeight);
         grade.setAverage(total);
-
     }
 
     @Override
@@ -181,21 +164,19 @@ public class GradeServiceImpl implements GradeService {
         return getGradeOrThrow(gradeId).getDetails();
     }
 
-    // ================= PRIVATE METHODS =================
-
     private Grade getGradeOrThrow(Long id) {
         return gradeRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.GRADE_NOT_EXIST)));
     }
 
     private Subject getSubjectOrThrow(Long id) {
         return subjectRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
     }
 
     private SyllabusComponent getSyllabusComponentOrThrow(Long id) {
         return syllabusComponentRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("ComponentWeight không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.COMPONENT_NOT_EXIST)));
     }
 
     private GradeDetail getOrCreateDetail(Grade grade, Subject subject) {
@@ -210,8 +191,6 @@ public class GradeServiceImpl implements GradeService {
                     return newDetail;
                 });
     }
-
-
 
     @Override
     public List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId) {
@@ -255,23 +234,18 @@ public class GradeServiceImpl implements GradeService {
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
         Page<Grade> grades = gradeRepository.findAllWithDetails(semesterId, majorId, pageable);
-
         Map<Long, SubjectWithDogsResponse> subjectMap = new HashMap<>();
-
         for (Grade grade : grades) {
             Long dogId = grade.getDogId();
             String dogCode = grade.getDogCode();
             String dogName = grade.getDogName();
-
             for (GradeDetail detail : grade.getDetails()) {
                 Long subjectId = detail.getSubject().getId();
                 String subjectName = detail.getSubject().getName();
-
                 SubjectWithDogsResponse subjectRes = subjectMap.computeIfAbsent(
                         subjectId,
                         id -> new SubjectWithDogsResponse(id, subjectName, new ArrayList<>())
                 );
-
                 DogGradeResponse dogRes = subjectRes.getDogs().stream()
                         .filter(d -> d.getDogId().equals(dogId))
                         .findFirst()
@@ -284,7 +258,6 @@ public class GradeServiceImpl implements GradeService {
                             subjectRes.getDogs().add(newDog);
                             return newDog;
                         });
-
                 dogRes.getScore().addAll(
                         detail.getScores().stream()
                                 .map(Mapper::toScoreResponse)
@@ -303,30 +276,24 @@ public class GradeServiceImpl implements GradeService {
     @Override
     @Transactional
     public void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId) {
-
         List<String> errors = new ArrayList<>();
-
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
 
             Sheet sheet = workbook.getSheetAt(0);
             SyllabusComponent componentWeight = syllabusComponentRepository.findById(componentId)
-                    .orElseThrow(() -> new RuntimeException("ComponentWeight không tồn tại"));
+                    .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.COMPONENT_NOT_EXIST)));
             List<String> dogCodes = new ArrayList<>();
             Map<Integer, Double> scoreMap = new HashMap<>();
-
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
                 Row row = sheet.getRow(i);
                 if (row == null) continue;
-
                 try {
                     String dogCode = row.getCell(0).getStringCellValue().trim();
                     Double score = row.getCell(1).getNumericCellValue();
-
                     dogCodes.add(dogCode);
                     scoreMap.put(i, score);
-
                 } catch (Exception e) {
-                    errors.add("Row " + i + " invalid format");
+                    errors.add(messageUtil.getMessage(MessageConstants.EXCEL_ROW_INVALID_FORMAT, i));
                 }
             }
             List<Grade> grades = gradeRepository
@@ -343,13 +310,13 @@ public class GradeServiceImpl implements GradeService {
 
                     Grade grade = gradeMap.get(dogCode);
                     if (grade == null) {
-                        errors.add("Row " + i + ": không tìm thấy grade " + dogCode);
+                        errors.add(messageUtil.getMessage(MessageConstants.EXCEL_ROW_DOG_NOT_FOUND, dogCode));
                         continue;
                     }
                     GradeDetail detail = grade.getDetails().stream()
                             .filter(d -> d.getSubject().getId().equals(subjectId))
                             .findFirst()
-                            .orElseThrow(() -> new BadRequestException("Grade detail không tồn tại"));
+                            .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.GRADEDETAIL_NOT_EXIST)));
                     Score newScore = new Score();
                     newScore.setSyllabusComponent(componentWeight);
                     newScore.setValue(scoreValue);
@@ -357,30 +324,30 @@ public class GradeServiceImpl implements GradeService {
                     calculateAverageGradeDetail(detail);;
                     calculateGrade(grade);
                 } catch (Exception e) {
-                    errors.add("Row " + i + ": lỗi xử lý");
+                    errors.add(messageUtil.getMessage(MessageConstants.EXCEL_ROW_ACCESS_FAIL, i));
                 }
             }
             if (!errors.isEmpty()) {
-                throw new RuntimeException("Import lỗi: " + errors);
+                throw new RuntimeException(messageUtil.getMessage(MessageConstants.EXCEL_IMPORT_FAIL) + errors);
             }
         } catch (Exception e) {
-            throw new RuntimeException("Import failed: " + e.getMessage());
+            throw new RuntimeException(messageUtil.getMessage(MessageConstants.EXCEL_IMPORT_FAIL) + e.getMessage());
         }
     }
 
     @Override
     public void updateSatus(Long gradeId, int status, String username) {
         Grade grade = gradeRepository.findById(gradeId)
-                .orElseThrow(() -> new BadRequestException("Grade không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.GRADE_NOT_EXIST)));
         GradeStatus current = grade.getStatusEnum();
         GradeStatus target = GradeStatus.fromValue(status);
         if(gradeRepository.existsByDogCodeAndSemesterIdAndStatus(grade.getDogCode(), grade.getSemester().getId(), GradeStatus.APPROVED.getValue()) && target != GradeStatus.REJECTED){
-            throw new BadRequestException("Kì này đã phân ngành");
+            throw new BadRequestException(messageUtil.getMessage(MessageConstants.GRADE_REQUEST_DOG_EXIST, grade.getDogCode()));
         }
         switch (target) {
             case CONFIRMED: // confirm
                 if (current != GradeStatus.READY) {
-                    throw new BadRequestException("Chỉ status 0 mới có thể confirm");
+                    throw new BadRequestException(messageUtil.getMessage(MessageConstants.STATUS_INVALID));
                 }
                 grade.setConfirmBy(username);
                 grade.setConfirmAt(DateUtil.now());
@@ -389,7 +356,7 @@ public class GradeServiceImpl implements GradeService {
 
             case APPROVED: // approved
                 if (current != GradeStatus.CONFIRMED) {
-                    throw new BadRequestException("Chỉ status 1 mới có thể approved");
+                    throw new BadRequestException(messageUtil.getMessage(MessageConstants.STATUS_INVALID));
                 }
                 grade.setStatusEnum(GradeStatus.APPROVED);
                 List<SemesterSubject> subjects = semesterSubjectRepository.findBySemesterAndMajorOrDefault(grade.getSemester().getId(),grade.getMajor().getId());
@@ -414,7 +381,7 @@ public class GradeServiceImpl implements GradeService {
                 grade.setApproveAt(DateUtil.now());
                 break;
             default:
-                throw new BadRequestException("Status vô hiệu");
+                throw new BadRequestException(messageUtil.getMessage(MessageConstants.STATUS_INVALID));
         }
         gradeRepository.save(grade);
     }

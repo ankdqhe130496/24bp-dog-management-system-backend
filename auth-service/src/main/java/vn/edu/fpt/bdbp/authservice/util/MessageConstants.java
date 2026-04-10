@@ -2,9 +2,6 @@ package vn.edu.fpt.bdbp.authservice.util;
 
 public class MessageConstants {
 
-    // ==================== COMMON ====================
-    public static final String INTERNAL_ERROR = "common.error.internal";
-
     // ==================== AUTH ====================
     public static final String AUTH_USERNAME_EXISTED = "auth.username.existed";
     public static final String AUTH_LOGIN_ACTION = "auth.login.action";
@@ -13,7 +10,6 @@ public class MessageConstants {
     public static final String AUTH_LOGIN_SUCCESS = "auth.login.success";
     public static final String AUTH_LOGOUT_FAIL = "auth.logout.fail";
     public static final String AUTH_LOGIN_FAIL = "auth.login.fail";
-    public static final String AUTH_UNAUTHORIZED = "auth.unauthorized";
 
 
     // ==================== ROLE ====================
@@ -21,8 +17,6 @@ public class MessageConstants {
     public static final String ROLE_CREATE_ACTION = "role.create.action";
     public static final String ROLE_CREATE_FAIL = "role.create.fail";
     public static final String ROLE_CREATE_SUCCESS = "role.create.success";
-    public static final String ROLE_VIEW_LIST_SUCCESS = "role.view.list.success";
-    public static final String ROLE_VIEW_ACTION = "role.view.action";
     public static final String ROLE_UPDATE_SUCCESS = "role.update.success";
     public static final String ROLE_UPDATE_ACTION = "role.update.action";
     public static final String ROLE_DELETE_SUCCESS = "role.delete.success";
@@ -42,13 +36,7 @@ public class MessageConstants {
     public static final String USER_DEACTIVE_ACTION = "user.deactive.action";
     public static final String USER_REGISTER_SUCCESS = "user.register.success";
     public static final String USER_REGISTER_ACTION = "user.register.action";
-    public static final String USER_VIEW_LIST_SUCCESS = "user.view.list.success";
-    public static final String USER_VIEW_ACTION = "user.view.action";
-    public static final String USER_VIEW_DASHBOARD_SUCCESS = "user.view.dashboard.success";
 
-    // ==================== PERMISSION ====================
-    public static final String PERMISSION_VIEW_LIST_SUCCESS = "permission.view.list.success";
-    public static final String MESSAGE_PERMISSIONS_DENIED = "permission.access.deny";
     public static final String MESSAGE_TOKEN_INVALID = "token.invalid";
 
     // ==================== HISTORY ====================

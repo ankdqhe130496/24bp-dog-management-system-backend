@@ -19,7 +19,7 @@ public class MessageSourceConfig {
 
         messageSource.setBasenames(
                 "classpath:i18n/messages",
-                "classpath:validation/ValidationMessages"
+                "classpath:i18n/validation/ValidationMessages"
         );
         messageSource.setDefaultEncoding("UTF-8");
         messageSource.setDefaultLocale(Locale.forLanguageTag("vi"));

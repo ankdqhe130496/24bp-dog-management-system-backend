@@ -16,4 +16,5 @@ public class SyllabusRequest {
     private Long subjectId;
     private List<SyllabusComponentRequest> components;
     private List<SyllabusWeekRequest> weeks;
+
 }

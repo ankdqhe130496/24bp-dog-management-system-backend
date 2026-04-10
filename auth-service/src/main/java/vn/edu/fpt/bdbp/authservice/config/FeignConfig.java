@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 
 @Configuration
 public class FeignConfig {
@@ -18,10 +19,10 @@ public class FeignConfig {
 
             if (attributes != null) {
                 HttpServletRequest request = attributes.getRequest();
-                String token = request.getHeader("Authorization");
+                String token = request.getHeader(ConfigConstants.AUTHORIZATION_KEY);
 
                 if (token != null) {
-                    requestTemplate.header("Authorization", token);
+                    requestTemplate.header(ConfigConstants.AUTHORIZATION_KEY, token);
                 }
             }
         };

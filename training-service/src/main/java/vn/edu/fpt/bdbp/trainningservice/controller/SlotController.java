@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.trainningservice.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -7,8 +8,13 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.trainningservice.dto.RescheduleRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SlotRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SlotResponse;
+import vn.edu.fpt.bdbp.trainningservice.entity.Slot;
+import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
 import vn.edu.fpt.bdbp.trainningservice.service.SlotService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
+import vn.edu.fpt.bdbp.trainningservice.util.TrainingServiceUtil;
 
 @RestController
 @RequestMapping("/api/slots")
@@ -16,12 +22,24 @@ import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 public class SlotController {
 
     private final SlotService slotService;
+    private final HistoryLogService historyClient;
+    private final MessageUtil messageUtil;
 
-    // ===== Tạo slot =====
     @PostMapping
     @PreAuthorize("hasAuthority('SLOT_CREATE')")
-    public ResponseEntity<SlotResponse> create(@RequestBody SlotRequest req) {
-        return ResponseEntity.ok(Mapper.toSlotResponse(slotService.create(req)));
+    public ResponseEntity<SlotResponse> create(
+            @RequestBody SlotRequest req,
+            HttpServletRequest httpServletRequest
+    ) {
+        String username = TrainingServiceUtil.getUsername(httpServletRequest);
+        Slot slot = slotService.create(req);
+        historyClient.log(
+                username,
+                "SLOT_CREATE",
+                messageUtil.getMessage(MessageConstants.SLOT_CREATE_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SLOT_CREATE_SUCCESS));
+        return ResponseEntity.ok(Mapper.toSlotResponse(slot));
     }
 
     @GetMapping("/{id}")

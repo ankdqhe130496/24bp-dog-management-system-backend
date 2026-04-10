@@ -7,12 +7,6 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Major;
 
 import java.util.Optional;
 
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @Repository
 public interface MajorRepository extends JpaRepository<Major, Long> {
 

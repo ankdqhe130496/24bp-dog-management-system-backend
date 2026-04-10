@@ -12,8 +12,8 @@ public interface SyllabusService {
     List<Syllabus> getBySubject(Long subjectId);
     Syllabus getById(Long id);
     void updateSyllabus(Long id, SyllabusRequest syllabus, String username);
-    void deleteSyllabus(Long id, String username);
-    void activateSyllabus(Long id, String username);
+    void deleteSyllabus(Long id);
+    void activateSyllabus(Long id);
     List<Syllabus> getBySubjectId(Long subjectId);
     List<SyllabusComponent> getBySyllabusId(Long syllabusId);
     List<Syllabus> getAll();
