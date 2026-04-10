@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.trainningservice.dto.RescheduleRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SlotRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SlotResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Slot;

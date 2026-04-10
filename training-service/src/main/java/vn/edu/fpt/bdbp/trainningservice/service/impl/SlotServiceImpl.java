@@ -2,9 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import vn.edu.fpt.bdbp.trainningservice.dto.RescheduleRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SlotRequest;
-import vn.edu.fpt.bdbp.trainningservice.dto.SlotResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Slot;
 import vn.edu.fpt.bdbp.trainningservice.entity.SyllabusWeek;
 import vn.edu.fpt.bdbp.trainningservice.repository.SlotRepository;
