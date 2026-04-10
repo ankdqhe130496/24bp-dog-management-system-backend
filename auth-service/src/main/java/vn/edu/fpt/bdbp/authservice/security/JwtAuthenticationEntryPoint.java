@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
 import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
@@ -22,22 +23,22 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ObjectMapper objectMapper;
     private final UserHistoryService historyLogService;
+    private final MessageUtil messageUtil;
 
     @Override
     public void commence(HttpServletRequest request,
                          HttpServletResponse response,
                          AuthenticationException ex) throws IOException {
+            String username = AuthServiceUtil.getUsername(request);
 
-        String username = AuthServiceUtil.getUsername(request);
+            historyLogService.log(username, "UNAUTHORIZED", request.getRequestURI(), false, ex.getMessage());
 
-        historyLogService.log(username,"UNAUTHORIZED", request.getRequestURI(),false, ex.getMessage());
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType(ConfigConstants.APPLICATION_JSON);
 
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(ConfigConstants.APPLICATION_JSON);
+            ApiResponse<Void> body = ApiResponse.error(ResponseCode.UNAUTHORIZED, messageUtil.getMessage(MessageConstants.AUTH_UNAUTHORIZED));
 
-        ApiResponse<Void> body = ApiResponse.error(ResponseCode.UNAUTHORIZED, MessageConstants.AUTH_UNAUTHORIZED );
-
-        objectMapper.writeValue(response.getOutputStream(), body);
+            objectMapper.writeValue(response.getOutputStream(), body);
     }
 
 }

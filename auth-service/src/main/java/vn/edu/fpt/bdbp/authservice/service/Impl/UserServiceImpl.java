@@ -120,7 +120,7 @@ public class UserServiceImpl implements UserService {
                 .totalRoles(totalRoles)
                 .build();
     }
-    
+
     private UserEntity getUserOrThrow(Long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.USER_NOT_EXISTED)));

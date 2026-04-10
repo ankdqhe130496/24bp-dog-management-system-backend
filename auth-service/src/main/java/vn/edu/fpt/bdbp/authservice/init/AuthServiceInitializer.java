@@ -60,7 +60,7 @@ public class AuthServiceInitializer implements CommandLineRunner {
         if (!userRepository.existsByUsername("admin")) {
             UserEntity admin = new UserEntity();
             admin.setUsername("admin");
-            admin.setPassword(passwordEncoder.encode("admin@123"));
+            admin.setPassword(passwordEncoder.encode("Admin@123"));
             admin.setRole(adminRole);
             userRepository.save(admin);
         }

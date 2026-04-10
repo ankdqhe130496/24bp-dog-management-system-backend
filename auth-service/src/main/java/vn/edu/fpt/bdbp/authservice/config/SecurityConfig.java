@@ -17,6 +17,7 @@ import vn.edu.fpt.bdbp.authservice.security.JwtAccessDeniedHandler;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationEntryPoint;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationFilter;
 import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 
 @Configuration
 @EnableMethodSecurity
@@ -35,8 +36,8 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/user/**").authenticated()
+                        .requestMatchers(ApiConstants.API_AUTH + "/**").permitAll()
+                        .requestMatchers(ApiConstants.API_USER + "/**").authenticated()
                         .anyRequest().denyAll()
                 )
                 .exceptionHandling(ex -> ex
