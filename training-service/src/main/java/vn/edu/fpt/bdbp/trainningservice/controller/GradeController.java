@@ -6,7 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeBatchRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.GradeDetailResponse;
@@ -27,7 +28,7 @@ import java.util.List;
  * UPDATE DATE: 17/03/2026
  */
 @RestController
-@RequestMapping(CommonConstants.API_TRAINING_GRADE)
+@RequestMapping(ApiConstants.API_TRAINING_GRADE)
 @RequiredArgsConstructor
 public class GradeController {
 
@@ -40,7 +41,7 @@ public class GradeController {
             @RequestBody CreateGradeBatchRequest request,
             HttpServletRequest httpRequest
     ) {
-        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = httpRequest.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
 
         gradeService.createGrades(
                 request.getDogs(),
@@ -87,7 +88,7 @@ public class GradeController {
             @PathVariable Long gradeId,
             HttpServletRequest httpRequest
     ) {
-        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = httpRequest.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
         gradeService.updateSatus(gradeId, GradeStatus.CONFIRMED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
@@ -98,7 +99,7 @@ public class GradeController {
             @PathVariable Long gradeId,
             HttpServletRequest httpRequest
     ) {
-        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = httpRequest.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
         gradeService.updateSatus(gradeId, GradeStatus.APPROVED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
@@ -109,7 +110,7 @@ public class GradeController {
             @PathVariable Long gradeId,
             HttpServletRequest httpRequest
     ) {
-        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = httpRequest.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
         gradeService.updateSatus(gradeId, GradeStatus.REJECTED.getValue(), username);
         return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
     }
@@ -124,7 +125,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
 
-        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = httpRequest.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
 
         gradeService.addScore(
                 gradeId,
@@ -145,7 +146,7 @@ public class GradeController {
             HttpServletRequest httpRequest
     ) {
 
-        String username = httpRequest.getHeader(CommonConstants.HEADER_X_USERNAME_KEY);
+        String username = httpRequest.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
         Double avg = gradeService.calculateAverage(gradeId, subjectId);
         userHistoryClient.log(username, "CALCULATE_AVG", "Tính điểm trung bình", true, "SUCCESS");
         return ResponseEntity.ok(ApiResponse.success(avg));

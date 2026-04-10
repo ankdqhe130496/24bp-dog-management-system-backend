@@ -1,8 +1,7 @@
 package vn.edu.fpt.bdbp.trainningservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,9 +19,9 @@ import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SemesterSubjectServiceImpl implements SemesterSubjectService {
 
-    private static final Logger log = LoggerFactory.getLogger(SemesterSubjectServiceImpl.class);
     private final SemesterSubjectRepository repository;
     private final SemesterRepository semesterRepository;
     private final SubjectRepository subjectRepository;
@@ -131,15 +130,10 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
 
     @Override
     public List<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId) {
-        // Môn của major
         List<SemesterSubject> majorSubjects = semesterSubjectRepository
                 .findBySemesterIdAndMajorIdAndSubjectIsNotNull(semesterId, majorId);
-
-        // Môn chung của kỳ
         List<SemesterSubject> commonSubjects = semesterSubjectRepository
                 .findBySemesterIdAndMajorIsNullAndSubjectIsNotNull(semesterId);
-
-        // Gộp 2 list
         return Stream.concat(
                         commonSubjects.stream(),
                         majorSubjects.stream()
