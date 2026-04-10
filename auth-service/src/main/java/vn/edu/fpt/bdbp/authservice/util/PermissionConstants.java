@@ -3,12 +3,7 @@ package vn.edu.fpt.bdbp.authservice.util;
 import vn.edu.fpt.bdbp.authservice.dto.PermissionResponse;
 
 import java.util.List;
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- */
+
 public final class PermissionConstants {
 
     private PermissionConstants() {}

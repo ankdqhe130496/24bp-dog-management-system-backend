@@ -3,12 +3,9 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.apigateway.service.JwtService;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
 
 import java.nio.charset.StandardCharsets;
@@ -19,7 +16,7 @@ import java.util.Date;
 public class JwtServiceImpl implements JwtService {
 
     private Key getSignKey() {
-        return Keys.hmacShaKeyFor(CommonConstants.SECRET_KEY.getBytes(StandardCharsets.UTF_8));
+        return Keys.hmacShaKeyFor(ConfigConstants.SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 
     @Override

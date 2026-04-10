@@ -20,12 +20,7 @@ import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
 import java.util.*;
 import java.util.stream.Collectors;
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
+
 @Service
 @RequiredArgsConstructor
 public class GradeServiceImpl implements GradeService {

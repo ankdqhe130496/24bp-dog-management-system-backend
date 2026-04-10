@@ -4,7 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode; // Đảm bảo import đúng util này
 import vn.edu.fpt.bdbp.vetservice.entity.Visit;
@@ -17,7 +18,7 @@ import java.util.List;
  * Trả về trực tiếp Entity Visit để đồng bộ với toàn hệ thống.
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/visits")
+@RequestMapping(ApiConstants.API_PREFIX + "/visits")
 @RequiredArgsConstructor
 public class VisitController {
 

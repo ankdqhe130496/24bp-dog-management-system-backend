@@ -7,12 +7,7 @@ import vn.edu.fpt.bdbp.authservice.service.JwtService;
 import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
 
 import java.util.concurrent.TimeUnit;
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 11/03/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 11/03/2026
- */
+
 @Service
 @RequiredArgsConstructor
 public class RedisTokenServiceImpl implements RedisTokenService {
@@ -34,9 +29,4 @@ public class RedisTokenServiceImpl implements RedisTokenService {
         }
     }
 
-    @Override
-    public boolean isTokenRevoked(String token) {
-        String jti = jwtService.extractJti(token);
-        return redisTemplate.opsForValue().get(PREFIX + jti) != null;
-    }
 }

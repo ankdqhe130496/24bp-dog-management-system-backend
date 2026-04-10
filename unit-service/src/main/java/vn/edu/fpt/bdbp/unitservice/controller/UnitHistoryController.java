@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.unitservice.entity.UnitHistory;
 import vn.edu.fpt.bdbp.unitservice.service.UnitHistoryService;
@@ -19,7 +19,7 @@ import java.util.List;
  * UPDATE DATE: 02/03/2026
  */
 @RestController
-@RequestMapping(CommonConstants.API_UNIT_HISTORY)
+@RequestMapping(ApiConstants.API_UNIT_HISTORY)
 @RequiredArgsConstructor
 public class UnitHistoryController {
 

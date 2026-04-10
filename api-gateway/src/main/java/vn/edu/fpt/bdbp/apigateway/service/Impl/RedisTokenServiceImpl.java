@@ -18,19 +18,6 @@ public class RedisTokenServiceImpl implements RedisTokenService {
     private final JwtService jwtService;
 
     @Override
-    public void revokeToken(String token) {
-        String jti = jwtService.extractJti(token);
-
-        long ttlMillis = jwtService.extractExpiration(token).getTime()
-                - System.currentTimeMillis();
-
-        if (ttlMillis > 0) {
-            redisTemplate.opsForValue()
-                    .set(PREFIX + jti, "1", ttlMillis, TimeUnit.MILLISECONDS);
-        }
-    }
-
-    @Override
     public boolean isTokenRevoked(String token) {
         String jti = jwtService.extractJti(token);
         return redisTemplate.opsForValue().get(PREFIX + jti) != null;

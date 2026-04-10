@@ -6,14 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 15/03/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 15/03/2026
- *
- *
- */
+
 @Data
 @Builder
 @AllArgsConstructor

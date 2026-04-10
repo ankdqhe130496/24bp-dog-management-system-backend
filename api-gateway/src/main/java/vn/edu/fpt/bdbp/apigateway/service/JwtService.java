@@ -14,19 +14,10 @@ import java.security.Key;
 import java.util.Date;
 import java.util.UUID;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- */
 public interface JwtService {
 
     Claims extractAllClaims(String token);
-
     boolean isInvalid(String token);
-
     Date extractExpiration(String token);
-
     String extractJti(String token);
 }

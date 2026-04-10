@@ -17,16 +17,12 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
-import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 17/03/2026
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -36,12 +32,12 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
-    private final UserHistoryService historyLogService;
+    private final MessageUtil messageUtil;
 
     @Override
     public Page<UserResponse> getAllUsers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
-        Page<UserResponse> result = userRepository.findAll(pageable)
+        return userRepository.findAll(pageable)
                 .map(user -> {
                     UserResponse dto = UserMapper.toDTO(user);
 
@@ -51,7 +47,6 @@ public class UserServiceImpl implements UserService {
                     }
                     return dto;
                 });
-        return result;
     }
 
     @Override
@@ -62,7 +57,7 @@ public class UserServiceImpl implements UserService {
         user.setUnitId(request.getUnitId());
         if (request.getRoleId() != null) {
             RoleEntity role = roleRepository.findById(request.getRoleId())
-                    .orElseThrow(() -> new RuntimeException("Role không tồn tại"));
+                    .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.ROLE_NOT_EXISTED)));
             user.setRole(role);
         }
         userRepository.save(user);
@@ -81,7 +76,7 @@ public class UserServiceImpl implements UserService {
         UserEntity user = getUserOrThrow(userId);
 
         RoleEntity role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new RuntimeException("Role không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.ROLE_NOT_EXISTED)));
 
         user.setRole(role);
         userRepository.save(user);
@@ -116,24 +111,18 @@ public class UserServiceImpl implements UserService {
         long activeUsers = userRepository.countUsers(true, null);
         long inactiveUsers = userRepository.countUsers(false, null);
         long adminUsers = userRepository.countUsers(null, "ADMIN");
-
         long totalRoles = roleRepository.countRoles(null);
-
-        DashboardResponse response = DashboardResponse.builder()
+        return DashboardResponse.builder()
                 .totalUsers(totalUsers)
                 .activeUsers(activeUsers)
                 .inactiveUsers(inactiveUsers)
                 .adminUsers(adminUsers)
                 .totalRoles(totalRoles)
                 .build();
-
-        return response;
     }
-
-    // ================= PRIVATE =================
 
     private UserEntity getUserOrThrow(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.USER_NOT_EXISTED)));
     }
 }
