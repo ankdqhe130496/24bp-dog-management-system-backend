@@ -16,7 +16,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import vn.edu.fpt.bdbp.authservice.security.JwtAccessDeniedHandler;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationEntryPoint;
 import vn.edu.fpt.bdbp.authservice.security.JwtAuthenticationFilter;
-import vn.edu.fpt.bdbp.authservice.service.Impl.UserDetailsServiceImpl;
+import vn.edu.fpt.bdbp.authservice.service.impl.UserDetailsServiceImpl;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 
 @Configuration
