@@ -16,7 +16,8 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.service.*;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 
 @Service
@@ -28,13 +29,9 @@ public class AuthServiceImpl implements AuthService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final RedisTokenService redisTokenService;
-    private final MessageSource messageSource;
+    private final MessageUtil messageUtil;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-
-    private String getMessage(String code, Object... args) {
-        return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
-    }
 
     @Override
     public String login(LoginRequest request){
@@ -52,7 +49,7 @@ public class AuthServiceImpl implements AuthService {
     public void register(RegisterRequest request) {
 
         if (userService.existsByUsername(request.getUsername())) {
-            throw new BadRequestException(getMessage(MessageConstants.AUTH_USERNAME_EXISTED));
+            throw new BadRequestException(messageUtil.getMessage(MessageConstants.AUTH_USERNAME_EXISTED));
         }
         RoleEntity role = roleRepository.findById(request.getRoleId())
                 .orElseThrow(() -> new RuntimeException(MessageConstants.ROLE_NOT_EXISTED));

@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.common.constants;
+package vn.edu.fpt.bdbp.authservice.util;
 
 public class MessageConstants {
 
@@ -13,6 +13,8 @@ public class MessageConstants {
     public static final String AUTH_LOGIN_SUCCESS = "auth.login.success";
     public static final String AUTH_LOGOUT_FAIL = "auth.logout.fail";
     public static final String AUTH_LOGIN_FAIL = "auth.login.fail";
+    public static final String AUTH_UNAUTHORIZED = "auth.unauthorized";
+
 
     // ==================== ROLE ====================
     public static final String ROLE_NOT_EXISTED = "role.not.existed";
@@ -32,7 +34,6 @@ public class MessageConstants {
     public static final String USER_ASSIGN_ROLE_SUCCESS = "user.assign.role.success";
     public static final String USER_ASSIGN_ROLE_ACTION = "user.assign.role.action";
     public static final String USER_NOT_EXISTED = "user.not.existed";
-    public static final String USER_EXISTED = "user.existed";
     public static final String USER_UPDATE_SUCCESS = "user.update.success";
     public static final String USER_UPDATE_ACTION = "user.update.action";
     public static final String USER_ACTIVE_SUCCESS = "user.active.success";
@@ -47,6 +48,9 @@ public class MessageConstants {
 
     // ==================== PERMISSION ====================
     public static final String PERMISSION_VIEW_LIST_SUCCESS = "permission.view.list.success";
-    public static final String MESSAGE_PERMISSIONS_DENIED = "permission.acces.deny";
+    public static final String MESSAGE_PERMISSIONS_DENIED = "permission.access.deny";
     public static final String MESSAGE_TOKEN_INVALID = "token.invalid";
+
+    // ==================== HISTORY ====================
+    public static final String HISTORY_LOG_SUCCESS = "history.log.success";
 }

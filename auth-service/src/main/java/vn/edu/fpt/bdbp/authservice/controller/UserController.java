@@ -15,9 +15,12 @@ import vn.edu.fpt.bdbp.authservice.dto.UpdateUserRequest;
 import vn.edu.fpt.bdbp.authservice.dto.UserResponse;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
+import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 @RestController
@@ -27,15 +30,7 @@ public class UserController {
 
     private final UserService userService;
     private final UserHistoryService userHistoryService;
-    private final MessageSource messageSource;
-
-    private String getMessage(String code, Object... args) {
-        return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
-    }
-
-    private String getUsername(HttpServletRequest request) {
-        return request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
-    }
+    private final MessageUtil messageUtil;
 
     @GetMapping
     @PreAuthorize("hasAuthority('USER_VIEW')")
@@ -57,12 +52,12 @@ public class UserController {
     public ResponseEntity<ApiResponse<String>> assignRole(
             @PathVariable Long id,
             @Valid @RequestBody AssignRoleRequest req,
-            HttpServletRequest request
+            HttpServletRequest httpRequest
     ) {
-        String username = getUsername(request);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         userService.assignRole(id, req.getRoleId());
-        userHistoryService.log(username, "USER_UPDATE", getMessage(MessageConstants.USER_ASSIGN_ROLE_ACTION), true,getMessage(MessageConstants.USER_ASSIGN_ROLE_SUCCESS));
-        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.USER_ASSIGN_ROLE_SUCCESS)));
+        userHistoryService.log(username, "USER_UPDATE", messageUtil.getMessage(MessageConstants.USER_ASSIGN_ROLE_ACTION), true,messageUtil.getMessage(MessageConstants.USER_ASSIGN_ROLE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.USER_ASSIGN_ROLE_SUCCESS)));
     }
 
     @PutMapping("/{id}")
@@ -70,11 +65,11 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(
             @PathVariable Long id,
             @Valid @RequestBody UpdateUserRequest req,
-            HttpServletRequest request
+            HttpServletRequest httpRequest
     ) {
-        String username = getUsername(request);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         UserResponse user = userService.updateUser(id, req);
-        userHistoryService.log(username, "USER_UPDATE", getMessage(MessageConstants.USER_UPDATE_ACTION), true, getMessage(MessageConstants.USER_UPDATE_SUCCESS));
+        userHistoryService.log(username, "USER_UPDATE", messageUtil.getMessage(MessageConstants.USER_UPDATE_ACTION), true, messageUtil.getMessage(MessageConstants.USER_UPDATE_SUCCESS));
         return ResponseEntity.ok(ApiResponse.success(user));
     }
 
@@ -83,14 +78,14 @@ public class UserController {
     public ResponseEntity<ApiResponse<String>> updateUserStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateUserRequest req,
-            HttpServletRequest request
+            HttpServletRequest httpRequest
     ) {
-        String username = getUsername(request);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         userService.updateStatus(id, req.isEnabled());
         userHistoryService.log(username,"USER_UPDATE",
-                getMessage(req.isEnabled() ? MessageConstants.USER_ACTIVE_ACTION : MessageConstants.USER_DEACTIVE_ACTION) ,
+                messageUtil.getMessage(req.isEnabled() ? MessageConstants.USER_ACTIVE_ACTION : MessageConstants.USER_DEACTIVE_ACTION) ,
                 true,
-                getMessage(req.isEnabled() ? MessageConstants.USER_ACTIVE_SUCCESS : MessageConstants.USER_DEACTIVE_SUCCESS));
-        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.USER_UPDATE_SUCCESS)));
+                messageUtil.getMessage(req.isEnabled() ? MessageConstants.USER_ACTIVE_SUCCESS : MessageConstants.USER_DEACTIVE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.USER_UPDATE_SUCCESS)));
     }
 }

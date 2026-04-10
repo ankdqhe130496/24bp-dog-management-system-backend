@@ -4,7 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.unitservice.entity.Unit;
 import vn.edu.fpt.bdbp.unitservice.service.UnitService;
@@ -18,7 +19,7 @@ import java.util.List;
  * UPDATE DATE: 01/03/2026
  */
 @RestController
-@RequestMapping(MessageConstants.API_PREFIX + "/units")
+@RequestMapping(ApiConstants.API_PREFIX + "/units")
 @RequiredArgsConstructor
 @Slf4j
 public class UnitController {

@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -21,23 +24,22 @@ import java.util.Set;
 public class UserDetailsServiceImpl implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final MessageUtil messageUtil;
 
     @Override
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
         UserEntity user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.USER_NOT_EXISTED)));
         log.info(user.getUsername());
         Set<GrantedAuthority> authorities = new HashSet<>();
 
         RoleEntity role = user.getRole();
         if (role != null) {
-            // ROLE_
             authorities.add(
                     new SimpleGrantedAuthority("ROLE_" + role.getName())
             );
             log.info(role.getName());
-            // permissions
             role.getPermissions().forEach(p ->
                     authorities.add(
                             new SimpleGrantedAuthority(p.getName())

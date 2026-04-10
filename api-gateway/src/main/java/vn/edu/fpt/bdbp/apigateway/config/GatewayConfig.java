@@ -9,18 +9,8 @@ import org.springframework.cloud.netflix.hystrix.EnableHystrix;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 
-
-/**
- * Config gateway
- *  *
- *  *
- *  * CREATE BY: AnKDQ
- *  * CREATE DATE: 25/01/2026
- *  * UPDATE BY: ANKDQ
- *  * UPDATE DATE: 06/02/2026
- */
 @Configuration
 @EnableHystrix
 @Slf4j
@@ -28,13 +18,6 @@ public class GatewayConfig {
     @Autowired
     private GateWayFilter filter;
 
-    /**
-     * Config router
-     *
-     * @param builder
-     * @return
-     *
-     */
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
         log.info(RouterValidator.class.getName());
@@ -43,7 +26,6 @@ public class GatewayConfig {
                         .filters(f -> f.filter(filter))
                         .uri("lb://unit-service"))
 
-                // AUTH-SERVICE : AnKDQ
                 .route("auth-service", r -> r.path(ApiConstants.API_AUTH + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
@@ -51,8 +33,6 @@ public class GatewayConfig {
                 .route("user-service", r -> r.path(ApiConstants.API_USER + "/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://auth-service"))
-
-                // END AUTH-SERVICE
 
                 .route("training-service", r -> r.path(ApiConstants.API_TRAINING + "/**")
                         .filters(f -> f.filter(filter))
@@ -84,13 +64,13 @@ public class GatewayConfig {
                 // END VET-SERVICE
 
                 //START DOG-SERVICE
-                .route("dog-service", r -> r.path(MessageConstants.API_PREFIX + "/dogs/**")
+                .route("dog-service", r -> r.path(ApiConstants.API_PREFIX + "/dogs/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://dog-service"))
                 //END DOG-SERVICE
 
 
-                .route("notification-service", r -> r.path(MessageConstants.API_PREFIX + "/notifications/**")
+                .route("notification-service", r -> r.path(ApiConstants.API_PREFIX + "/notifications/**")
                         .filters(f -> f.filter(filter))
                         .uri("lb://notification-service"))
 

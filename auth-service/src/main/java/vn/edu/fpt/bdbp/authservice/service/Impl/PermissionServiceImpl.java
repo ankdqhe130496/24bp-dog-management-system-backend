@@ -18,7 +18,6 @@ public class PermissionServiceImpl implements PermissionService {
 
     @Override
     public List<PermissionEntity> getAllPermissions() {
-        List<PermissionEntity> permissions = permissionRepository.findAll();
-        return permissions;
+        return permissionRepository.findAll();
     }
 }

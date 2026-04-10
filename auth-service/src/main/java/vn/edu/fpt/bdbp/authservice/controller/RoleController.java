@@ -12,10 +12,12 @@ import vn.edu.fpt.bdbp.authservice.dto.RoleRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RoleResponse;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
+import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.authservice.util.RoleMapper;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 import java.util.List;
@@ -27,15 +29,7 @@ public class RoleController {
 
     private final RoleService roleService;
     private final UserHistoryService userHistoryService;
-    private final MessageSource messageSource;
-
-    private String getMessage(String code, Object... args) {
-        return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
-    }
-
-    private String getUsername(HttpServletRequest request) {
-        return request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
-    }
+    private final MessageUtil messageUtil;
 
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_MANAGE')")
@@ -43,8 +37,8 @@ public class RoleController {
             @Valid @RequestBody RoleRequest request,
             HttpServletRequest httpRequest
     ) {
-        String username = getUsername(httpRequest);
-        userHistoryService.log(username, "ROLE_MANAGE", "Tạo chức vụ", true, getMessage(MessageConstants.ROLE_CREATE_SUCCESS));
+        String username = AuthServiceUtil.getUsername(httpRequest);
+        userHistoryService.log(username, "ROLE_MANAGE", "Tạo chức vụ", true, messageUtil.getMessage(MessageConstants.ROLE_CREATE_SUCCESS));
         RoleResponse role = RoleMapper.toDTO(roleService.createRole(request));
         return ResponseEntity.ok(ApiResponse.success(role));
     }
@@ -65,9 +59,9 @@ public class RoleController {
             @Valid @RequestBody RoleRequest request,
             HttpServletRequest httpRequest
     ) {
-        String username = getUsername(httpRequest);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         RoleResponse role = RoleMapper.toDTO(roleService.updateRole(id, request));
-        userHistoryService.log(username, "ROLE_MANAGE", getMessage(MessageConstants.ROLE_UPDATE_ACTION), true, getMessage(MessageConstants.ROLE_UPDATE_SUCCESS));
+        userHistoryService.log(username, "ROLE_MANAGE", messageUtil.getMessage(MessageConstants.ROLE_UPDATE_ACTION), true, messageUtil.getMessage(MessageConstants.ROLE_UPDATE_SUCCESS));
         return ResponseEntity.ok(ApiResponse.success(role));
     }
 
@@ -77,10 +71,10 @@ public class RoleController {
             @PathVariable Long id,
             HttpServletRequest httpRequest
     ) {
-        String username = getUsername(httpRequest);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         roleService.deleteRole( id);
-        userHistoryService.log(username, "ROLE_MANAGE", getMessage(MessageConstants.ROLE_DELETE_ACTION), true, getMessage(MessageConstants.ROLE_DELETE_SUCCESS));
-        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.ROLE_DELETE_SUCCESS)));
+        userHistoryService.log(username, "ROLE_MANAGE", messageUtil.getMessage(MessageConstants.ROLE_DELETE_ACTION), true, messageUtil.getMessage(MessageConstants.ROLE_DELETE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.ROLE_DELETE_SUCCESS)));
     }
 
     @PutMapping("/{id}/permissions")
@@ -90,8 +84,8 @@ public class RoleController {
             @Valid @RequestBody RoleRequest request,
             HttpServletRequest httpRequest
     ) {
-        String username = getUsername(httpRequest);
-        userHistoryService.log(username, "ROLE_MANAGE", getMessage(MessageConstants.ROLE_ASSIGN_PERMISSION_ACTION), true, getMessage(MessageConstants.ROLE_ASSIGN_PERMISSION_SUCCESS));
+        String username = AuthServiceUtil.getUsername(httpRequest);
+        userHistoryService.log(username, "ROLE_MANAGE", messageUtil.getMessage(MessageConstants.ROLE_ASSIGN_PERMISSION_ACTION), true, messageUtil.getMessage(MessageConstants.ROLE_ASSIGN_PERMISSION_SUCCESS));
         RoleResponse role = RoleMapper.toDTO(roleService.assignPermissions(id, request.getPermissionIds()));
         return ResponseEntity.ok(ApiResponse.success(role));
     }

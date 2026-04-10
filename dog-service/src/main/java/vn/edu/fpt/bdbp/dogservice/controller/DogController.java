@@ -4,7 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
@@ -18,7 +19,7 @@ import java.util.List;
  * API quản lý chó: CRUD, cập nhật trạng thái.
  */
 @RestController
-@RequestMapping(MessageConstants.API_PREFIX + "/dogs")
+@RequestMapping(ApiConstants.API_PREFIX + "/dogs")
 public class DogController {
     private final DogService dogService;
 

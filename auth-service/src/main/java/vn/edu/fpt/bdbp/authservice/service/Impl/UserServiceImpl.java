@@ -18,7 +18,10 @@ import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.repository.UserRepository;
 import vn.edu.fpt.bdbp.authservice.service.UserService;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.authservice.util.UserMapper;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 
 @Service
 @RequiredArgsConstructor
@@ -29,6 +32,7 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UnitClient unitClient;
+    private final MessageUtil messageUtil;
 
     @Override
     public Page<UserResponse> getAllUsers(int page, int size) {
@@ -53,7 +57,7 @@ public class UserServiceImpl implements UserService {
         user.setUnitId(request.getUnitId());
         if (request.getRoleId() != null) {
             RoleEntity role = roleRepository.findById(request.getRoleId())
-                    .orElseThrow(() -> new RuntimeException("Role không tồn tại"));
+                    .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.ROLE_NOT_EXISTED)));
             user.setRole(role);
         }
         userRepository.save(user);
@@ -72,7 +76,7 @@ public class UserServiceImpl implements UserService {
         UserEntity user = getUserOrThrow(userId);
 
         RoleEntity role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new RuntimeException("Role không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.ROLE_NOT_EXISTED)));
 
         user.setRole(role);
         userRepository.save(user);
@@ -116,11 +120,9 @@ public class UserServiceImpl implements UserService {
                 .totalRoles(totalRoles)
                 .build();
     }
-
-    // ================= PRIVATE =================
-
+    
     private UserEntity getUserOrThrow(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.USER_NOT_EXISTED)));
     }
 }

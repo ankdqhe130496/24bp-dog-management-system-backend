@@ -9,7 +9,8 @@ import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.repository.PermissionRepository;
 import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +23,7 @@ public class RoleServiceImpl implements RoleService {
 
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
+    private final MessageUtil messageUtil;
 
     @Override
     public RoleEntity createRole(RoleRequest request) {
@@ -76,6 +78,6 @@ public class RoleServiceImpl implements RoleService {
 
     private RoleEntity getRoleOrThrow(Long id) {
         return roleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(MessageConstants.ROLE_NOT_EXISTED));
+                .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.ROLE_NOT_EXISTED)));
     }
 }

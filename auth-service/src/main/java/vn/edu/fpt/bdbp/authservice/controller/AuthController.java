@@ -17,9 +17,11 @@ import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
 import vn.edu.fpt.bdbp.authservice.service.AuthService;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
+import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
-import vn.edu.fpt.bdbp.common.constants.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
 @RestController
@@ -30,21 +32,13 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserHistoryService userHistoryService;
-    private final MessageSource messageSource;
-
-    private String getMessage(String code, Object... args) {
-        return messageSource.getMessage(code, args, LocaleContextHolder.getLocale());
-    }
-
-    private String getUsername(HttpServletRequest request) {
-        return request.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
-    }
+    private final MessageUtil messageUtil;
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
 
         String token = authService.login(request);
-        userHistoryService.log(request.getUsername(), "LOGIN", getMessage(MessageConstants.AUTH_LOGIN_ACTION), true, getMessage(MessageConstants.AUTH_LOGIN_SUCCESS));
+        userHistoryService.log(request.getUsername(), "LOGIN", messageUtil.getMessage(MessageConstants.AUTH_LOGIN_ACTION), true, messageUtil.getMessage(MessageConstants.AUTH_LOGIN_SUCCESS));
         return ResponseEntity.ok(ApiResponse.success(new AuthResponse(token)));
     }
 
@@ -52,22 +46,22 @@ public class AuthController {
     @PreAuthorize("hasAuthority('USER_CREATE')")
     public ResponseEntity<ApiResponse<String>> register(@Valid @RequestBody RegisterRequest request,
                                                         HttpServletRequest httpRequest) {
-        String username = getUsername(httpRequest);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         authService.register(request);
-        userHistoryService.log(username, "REGISTER", getMessage(MessageConstants.AUTH_LOGOUT_ACTION), true, getMessage(MessageConstants.AUTH_LOGOUT_SUCCESS));
-        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.USER_REGISTER_SUCCESS)));
+        userHistoryService.log(username, "REGISTER", messageUtil.getMessage(MessageConstants.AUTH_LOGOUT_ACTION), true, messageUtil.getMessage(MessageConstants.AUTH_LOGOUT_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.USER_REGISTER_SUCCESS)));
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest request) {
-        String authHeader = request.getHeader(ConfigConstants.AUTHORIZATION_KEY);
-        String username = getUsername(request);
+    public ResponseEntity<ApiResponse<String>> logout(HttpServletRequest httpRequest) {
+        String authHeader = httpRequest.getHeader(ConfigConstants.AUTHORIZATION_KEY);
+        String username = AuthServiceUtil.getUsername(httpRequest);
         if (authHeader == null || !authHeader.startsWith(ConfigConstants.TOKEN_PREFIX)) {
             throw new RuntimeException(MessageConstants.MESSAGE_TOKEN_INVALID);
         }
         String token = authHeader.substring(7);
         authService.logout(token);
-        userHistoryService.log(username, "LOGOUT", getMessage(MessageConstants.USER_REGISTER_ACTION), true, getMessage(MessageConstants.AUTH_LOGOUT_SUCCESS));
-        return ResponseEntity.ok(ApiResponse.success(getMessage(MessageConstants.AUTH_LOGIN_SUCCESS)));
+        userHistoryService.log(username, "LOGOUT", messageUtil.getMessage(MessageConstants.USER_REGISTER_ACTION), true, messageUtil.getMessage(MessageConstants.AUTH_LOGOUT_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.AUTH_LOGIN_SUCCESS)));
     }
 }
