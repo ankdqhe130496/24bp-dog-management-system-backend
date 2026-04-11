@@ -82,5 +82,6 @@ public class MessageConstants {
 
     public static final String COMPONET_WEIGHT_TOTAL = "component.weight.total";
     public static final String TIMETABLE_START_BEFORE_END = "timetable.start.before.end";
+
 }
 
