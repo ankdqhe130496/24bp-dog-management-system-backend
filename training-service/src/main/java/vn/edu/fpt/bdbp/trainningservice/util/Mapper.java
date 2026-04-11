@@ -277,4 +277,37 @@ public class Mapper {
                 .syllabusSlotId(e.getSyllabusSlot().getId())
                 .build();
     }
+
+    public static ClassResponse toClassResponse(ClassEntity entity) {
+        if (entity == null) return null;
+
+        ClassResponse response = new ClassResponse();
+        response.setId(entity.getId());
+        response.setClassCode(entity.getClassCode());
+        response.setName(entity.getName());
+        response.setSemesterId(entity.getSemester().getId());
+        response.setSemesterName(entity.getSemester().getName());
+        response.setMajorId(entity.getMajor() != null ? entity.getMajor().getId() : null);
+        response.setMajorName(entity.getMajor() != null ? entity.getMajor().getName() : null);
+        response.setMaxStudents(entity.getMaxStudents());
+        response.setCurrentStudents(entity.getCurrentStudents());
+        response.setTeacherName(entity.getTeacherName());
+        response.setStartDate(entity.getStartDate());
+        response.setEndDate(entity.getEndDate());
+        response.setActive(entity.getActive());
+        response.setDogCodes(new ArrayList<>(entity.getDogCodes()));
+
+        return response;
+    }
+
+    public static ClassEntity toClassEntity(ClassRequest request) {
+        ClassEntity clazz = new ClassEntity();
+        clazz.setClassCode(request.getClassCode());
+        clazz.setName(request.getName());
+        clazz.setMaxStudents(request.getMaxStudents() != null ? request.getMaxStudents() : 50);
+        clazz.setTeacherName(request.getTeacherName());
+        clazz.setStartDate(request.getStartDate());
+        clazz.setEndDate(request.getEndDate());
+        return clazz;
+    }
 }

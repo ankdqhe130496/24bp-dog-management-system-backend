@@ -1,9 +1,6 @@
 package vn.edu.fpt.bdbp.common.constants;
 
 public class ConfigConstants {
-    public static final String SECRET_KEY = "this_is_a_very_long_secret_key_at_least_32_bytes_long_ok";
-    public static final long EXPIRATION = 3600000;
-
     public static final String TOKEN_PREFIX = "Bearer ";
     public static final String HEADER_X_AUTHORITIES_KEY = "X-Authorities";
     public static final String HEADER_X_USERNAME_KEY = "X-Username";
