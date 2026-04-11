@@ -64,5 +64,4 @@ public class SubjectServiceImpl implements SubjectService {
         return repository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
     }
-
 }

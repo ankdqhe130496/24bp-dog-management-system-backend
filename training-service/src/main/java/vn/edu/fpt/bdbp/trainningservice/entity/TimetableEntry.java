@@ -45,4 +45,5 @@ public class TimetableEntry {
 
     @ManyToOne
     private Slot syllabusSlot;
+
 }

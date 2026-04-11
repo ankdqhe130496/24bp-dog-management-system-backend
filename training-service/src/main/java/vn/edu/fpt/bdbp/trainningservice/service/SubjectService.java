@@ -12,5 +12,4 @@ public interface  SubjectService {
     List<Subject> getAll();
     Page<Subject> getAll(int page, int size);
     Subject findById(Long id);
-
 }

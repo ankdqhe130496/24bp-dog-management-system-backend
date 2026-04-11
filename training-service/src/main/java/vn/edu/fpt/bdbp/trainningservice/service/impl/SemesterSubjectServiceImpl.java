@@ -29,6 +29,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     private final MajorRepository majorRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
     private final SyllabusRepository syllabusRepository;
+    private final MajorSubjectTemplateRepository majorTemplateRepository;
 
     @Override
     public SemesterSubject create(Long semesterId, Long subjectId, Long majorId) {
@@ -108,23 +109,41 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
         for (SubjectRequest request : subjects) {
             Subject subject = subjectRepository.findById(request.getId())
                     .orElseThrow(() -> new RuntimeException("Subject not found"));
-            if(!semesterSubjectRepository.existsBySemesterIdAndSubjectId(semesterId, subject.getId())){
-                SemesterSubject ss = new SemesterSubject();
-                ss.setSemester(semester);
-                ss.setMajor(major);
-                ss.setSubject(subject);
-                ss.setWeight(request.getWeight());
-                log.info("syllabus id " + request.getSyllabusId());
-                if(request.getSyllabusId() !=null){
-                    Syllabus syllabus = syllabusRepository.findById(request.getSyllabusId())
-                            .orElseThrow(() -> new RuntimeException("Syllabus not found"));
-                    ss.setSyllabus(syllabus);
-                    syllabus.setSubject(ss.getSubject());
+            SemesterSubject ss = semesterSubjectRepository
+                    .findBySemesterIdAndSubjectId(semesterId, subject.getId())
+                    .orElse(new SemesterSubject()); // Nếu chưa có thì mới tạo mới
 
+            ss.setSemester(semester);
+            ss.setMajor(major);
+            ss.setSubject(subject);
+            ss.setWeight(request.getWeight());
+
+            if(request.getSyllabusId() != null){
+                Syllabus syllabus = syllabusRepository.findById(request.getSyllabusId()).orElse(null);
+                ss.setSyllabus(syllabus);
+            }
+            semesterSubjectRepository.save(ss);
+        }
+
+        // --- PHẦN 2: CẬP NHẬT KHUNG MẪU (DETAIL) ---
+        if (majorId != null) {
+            // 1. XÓA SẠCH KHUNG CŨ của đúng chuyên ngành này
+            majorTemplateRepository.deleteByMajorId(majorId);
+
+            // 2. GHI ĐÈ KHUNG MỚI (Lấy từ danh sách vừa update ở học kỳ)
+            for (SubjectRequest req : subjects) {
+                Subject s = subjectRepository.findById(req.getId()).orElse(null);
+                Major m = majorRepository.findById(majorId).orElse(null);
+                if (s != null && m != null) {
+                    MajorSubjectTemplate newTemplate = new MajorSubjectTemplate();
+                    newTemplate.setMajor(m);
+                    newTemplate.setSubject(s);
+                    newTemplate.setWeight(req.getWeight());
+                    majorTemplateRepository.save(newTemplate);
                 }
-                semesterSubjectRepository.save(ss);
             }
         }
+
         // xóa record subject = null
         semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
     }

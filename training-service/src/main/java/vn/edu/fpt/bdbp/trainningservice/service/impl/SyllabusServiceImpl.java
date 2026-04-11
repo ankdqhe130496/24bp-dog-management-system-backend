@@ -20,6 +20,7 @@ import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +41,7 @@ public class SyllabusServiceImpl implements SyllabusService {
                 .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
 
         Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
-        syllabus.setVersion(1);
+        syllabus.setVersion(1.0);
         syllabus.setCreateBy(username);
         syllabus.setCreateAt(DateUtil.now());
         syllabus.setActive(true);
@@ -69,12 +70,23 @@ public class SyllabusServiceImpl implements SyllabusService {
 
         // ===== tạo version mới =====
         Syllabus newVersion =  Mapper.toSyllabusEntity(request, old.getSubject());
-        newVersion.setVersion(old.getVersion() + 1);
+        List<Syllabus> list = syllabusRepository.findBySubjectId(request.getSubjectId());
+
+        BigDecimal version = BigDecimal.valueOf(old.getVersion()).add(BigDecimal.ONE);
+        BigDecimal step = new BigDecimal("0.001");
+
+        while (syllabusRepository.existsBySubjectIdAndVersion(request.getSubjectId(), version)) {
+            version = version.add(step);
+        }
+
+        newVersion.setVersion(version.doubleValue());
         newVersion.setCreateBy(username);
         newVersion.setCreateAt(DateUtil.now());
         newVersion.setActive(true);
 
-        syllabusRepository.save(newVersion);
+
+        Syllabus news =  syllabusRepository.save(newVersion);
+        activateSyllabus(news.getId(),username);
     }
 
     @Override
