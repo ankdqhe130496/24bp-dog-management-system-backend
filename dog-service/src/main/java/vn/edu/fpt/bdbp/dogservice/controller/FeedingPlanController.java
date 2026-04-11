@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
 import vn.edu.fpt.bdbp.dogservice.dto.*;
@@ -13,7 +13,7 @@ import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 import vn.edu.fpt.bdbp.dogservice.util.enums.FeedingStageCode;
 
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs/feeding")
+@RequestMapping(ApiConstants.API_PREFIX + "/dogs/feeding")
 public class FeedingPlanController {
     private final FeedingPlanService feedingPlanService;
 
