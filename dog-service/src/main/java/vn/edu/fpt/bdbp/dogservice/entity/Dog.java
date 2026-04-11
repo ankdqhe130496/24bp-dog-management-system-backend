@@ -85,10 +85,6 @@ public class Dog {
     private Couple couple;
 
     @ManyToOne
-    @JoinColumn(name = "feeding_level_id")
-    private FeedingLevel feedingLevel;
-
-    @ManyToOne
     @JoinColumn(name = "breed_id")
     private Breed breed;
 

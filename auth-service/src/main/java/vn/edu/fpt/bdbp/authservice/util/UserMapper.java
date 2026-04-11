@@ -1,23 +1,12 @@
 package vn.edu.fpt.bdbp.authservice.util;
 
-import vn.edu.fpt.bdbp.authservice.dto.RoleResponse;
 import vn.edu.fpt.bdbp.authservice.dto.RoleDTOIgnorePermisson;
 import vn.edu.fpt.bdbp.authservice.dto.UserResponse;
 import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
 
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- */
 public class UserMapper {
-    /**
-     *
-     * @param user
-     * @return
-     */
+
     public static UserResponse toDTO(UserEntity user) {
         UserResponse dto = new UserResponse();
         dto.setId(user.getId());
@@ -34,7 +23,6 @@ public class UserMapper {
 
             dto.setRole(roleDTO);
         }
-
         return dto;
     }
 

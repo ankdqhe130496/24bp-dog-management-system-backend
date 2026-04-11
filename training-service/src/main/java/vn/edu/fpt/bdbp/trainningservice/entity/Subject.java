@@ -31,5 +31,4 @@ public class Subject {
     private boolean active = true;
     @OneToMany(mappedBy = "subject", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Syllabus> syllabuses = new ArrayList<>();
-    private int weight;
 }

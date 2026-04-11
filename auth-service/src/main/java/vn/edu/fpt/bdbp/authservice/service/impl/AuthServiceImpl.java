@@ -1,0 +1,68 @@
+package vn.edu.fpt.bdbp.authservice.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.authservice.dto.LoginRequest;
+import vn.edu.fpt.bdbp.authservice.dto.RegisterRequest;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
+import vn.edu.fpt.bdbp.authservice.entity.UserEntity;
+import vn.edu.fpt.bdbp.authservice.repository.RoleRepository;
+import vn.edu.fpt.bdbp.authservice.service.*;
+import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AuthServiceImpl implements AuthService {
+
+    private final UserService userService;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final RedisTokenService redisTokenService;
+    private final MessageUtil messageUtil;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+
+    @Override
+    public String login(LoginRequest request){
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getUsername(),
+                        request.getPassword()
+                )
+        );
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        return jwtService.generateToken(userDetails);
+    }
+
+    @Override
+    public void register(RegisterRequest request) {
+
+        if (userService.existsByUsername(request.getUsername())) {
+            throw new BadRequestException(messageUtil.getMessage(MessageConstants.AUTH_USERNAME_EXISTED));
+        }
+        RoleEntity role = roleRepository.findById(request.getRoleId())
+                .orElseThrow(() -> new BadRequestException(MessageConstants.ROLE_NOT_EXISTED));
+        UserEntity user = new UserEntity();
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(role);
+        user.setEnabled(true);
+        user.setUnitId(request.getUnitId());
+        userService.save(user);
+    }
+
+    @Override
+    public void logout(String token) {
+        redisTokenService.revokeToken(token);
+    }
+
+}

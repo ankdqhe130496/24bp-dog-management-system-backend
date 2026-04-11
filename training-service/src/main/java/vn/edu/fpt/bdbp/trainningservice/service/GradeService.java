@@ -17,11 +17,8 @@ import java.util.List;
  */
 public interface GradeService {
     void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId, String username);
-
     void addScore(Long gradeId, Long subjectId, Long componentId, Double value);
-
     Double calculateAverage(Long gradeId, Long subjectId);
-
     List<Grade> getAllGrades();
     Page<Grade> getAllGrades(int page, int size);
     List<GradeDetail> getDetailByGradeId(Long gradeId);

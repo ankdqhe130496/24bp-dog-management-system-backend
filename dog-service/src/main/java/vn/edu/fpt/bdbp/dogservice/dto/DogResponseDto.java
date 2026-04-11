@@ -31,7 +31,7 @@ public class DogResponseDto {
     private String coupleMomDogCode;
     private LocalDate coupleMatingDate;
     private CoupleStatus coupleStatus;
-    /** Tên mức ăn từ bảng feeding_level */
+    /** Tên kế hoạch ăn hiện hành (resolve từ FeedingPlan; field giữ tên cũ cho FE). */
     private String feedingLevelName;
     private Long breedId;
     private String breedName;

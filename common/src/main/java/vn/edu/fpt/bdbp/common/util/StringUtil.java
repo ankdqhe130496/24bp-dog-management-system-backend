@@ -1,12 +1,5 @@
 package vn.edu.fpt.bdbp.common.util;
-/**
- *
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- *  *
- */
+
 import java.util.Collection;
 import java.util.UUID;
 import java.text.Normalizer;

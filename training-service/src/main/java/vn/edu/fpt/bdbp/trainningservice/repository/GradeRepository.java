@@ -9,12 +9,6 @@ import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
 
 import java.util.List;
 
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @Repository
 public interface GradeRepository extends JpaRepository<Grade, Long> {
     @Query("""

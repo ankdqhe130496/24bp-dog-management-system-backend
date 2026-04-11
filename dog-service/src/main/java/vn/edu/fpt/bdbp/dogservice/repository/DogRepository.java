@@ -14,23 +14,23 @@ import java.util.List;
 @Repository
 public interface DogRepository extends JpaRepository<Dog, Long> {
 
-    /** Danh sách chó kèm feeding level + couple (map tên trên response). */
+    /** Danh sách chó kèm couple + breed (tên kế hoạch ăn resolve từ FeedingPlan). */
     @Override
-    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed")
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed")
     List<Dog> findAll();
 
-    /** Tìm chó theo dog_code, kèm dog status + feeding level + couple + breed. */
-    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed WHERE d.dogCode = :dogCode")
+    /** Tìm chó theo dog_code, kèm dog status + couple + breed. */
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed WHERE d.dogCode = :dogCode")
     Dog findByDogCode(@Param("dogCode") String dogCode);
 
-    /** Chó thuộc một cặp, kèm dog status + feeding level + couple + breed. */
-    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed WHERE d.couple.id = :coupleId")
+    /** Chó thuộc một cặp, kèm dog status + couple + breed. */
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed WHERE d.couple.id = :coupleId")
     List<Dog> findByCouple_Id(@Param("coupleId") Long coupleId);
 
     /**
      * Lấy chó con theo coupleId hoặc theo cặp mã bố/mẹ (dad_dog_code + mom_dog_code) để không bỏ sót dữ liệu cũ.
      */
-    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed "
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed "
             + "WHERE d.couple.id = :coupleId "
             + "OR (d.parentSource = :coupleEventSource AND d.dadDogCode = :dadDogCode AND d.momDogCode = :momDogCode)")
     List<Dog> findChildrenByCoupleReference(
@@ -43,7 +43,7 @@ public interface DogRepository extends JpaRepository<Dog, Long> {
     /**
      * Chó cái chó giống cùng mã trạng thái (dog_status_id), sẵn sàng phối, còn sống (trừ mã chó đực đang chọn).
      */
-    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.feedingLevel LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed "
+    @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed "
             + "WHERE d.gender = :gender AND d.isDeath = false AND d.breedingReadiness = :readiness "
             + "AND d.dogStatus.id = :dogStatusId AND d.dogCode <> :excludeDogCode")
     List<Dog> findFemaleBreedingReadyByStatus(

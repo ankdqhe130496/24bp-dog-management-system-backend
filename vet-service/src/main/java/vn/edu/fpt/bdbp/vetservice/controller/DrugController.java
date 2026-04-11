@@ -4,7 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.vetservice.entity.Drug;
 import vn.edu.fpt.bdbp.vetservice.service.DrugService;
@@ -17,7 +18,7 @@ import java.util.List;
  * UPDATE DATE:
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/drugs")
+@RequestMapping(ApiConstants.API_PREFIX + "/drugs")
 @RequiredArgsConstructor
 public class DrugController {
 

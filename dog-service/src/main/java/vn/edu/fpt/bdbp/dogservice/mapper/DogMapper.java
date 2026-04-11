@@ -8,7 +8,6 @@ import vn.edu.fpt.bdbp.dogservice.entity.Breed;
 import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
-import vn.edu.fpt.bdbp.dogservice.entity.FeedingLevel;
 import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
 
 /**
@@ -36,7 +35,7 @@ public class DogMapper {
                 couple != null ? couple.getMomDogCode() : null,
                 couple != null ? couple.getMatingDate() : null,
                 couple != null ? couple.getStatus() : null,
-                entity.getFeedingLevel() != null ? entity.getFeedingLevel().getNameFeedingLevel() : null,
+                null,
                 breed != null ? breed.getId() : null,
                 breed != null ? breed.getBreedName() : null,
                 entity.getColor(),
@@ -66,12 +65,11 @@ public class DogMapper {
         );
     }
 
-    /** DogCreateDto → Dog entity mới. dogStatus + couple + feedingLevel + breed do service resolve. */
+    /** DogCreateDto → Dog entity mới. dogStatus + couple + breed do service resolve. */
     public Dog createDtoToNewEntity(
             DogCreateDto dto,
             DogStatus dogStatus,
             Couple couple,
-            FeedingLevel feedingLevel,
             Breed breed
     ) {
         if (dto == null) return null;
@@ -82,7 +80,6 @@ public class DogMapper {
         entity.setGender(dto.getGender());
         entity.setDogStatus(dogStatus);
         entity.setCouple(couple);
-        entity.setFeedingLevel(feedingLevel);
         entity.setBreed(breed);
         entity.setColor(dto.getColor());
         entity.setUnitCode(dto.getUnitCode());
@@ -109,7 +106,6 @@ public class DogMapper {
             DogUpdateDto dto,
             DogStatus dogStatus,
             Couple couple,
-            FeedingLevel feedingLevel,
             Breed breed
     ) {
         if (entity == null || dto == null) return;
@@ -118,7 +114,6 @@ public class DogMapper {
         entity.setGender(dto.getGender());
         entity.setDogStatus(dogStatus);
         entity.setCouple(couple);
-        entity.setFeedingLevel(feedingLevel);
         entity.setBreed(breed);
         entity.setColor(dto.getColor());
         entity.setUnitCode(dto.getUnitCode());

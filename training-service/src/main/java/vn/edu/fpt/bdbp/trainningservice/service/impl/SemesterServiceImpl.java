@@ -10,6 +10,8 @@ import vn.edu.fpt.bdbp.trainningservice.dto.SemesterRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
 import vn.edu.fpt.bdbp.trainningservice.repository.SemesterRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterService;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -25,6 +27,7 @@ import java.util.List;
 public class SemesterServiceImpl implements SemesterService {
 
     private final SemesterRepository semesterRepository;
+    private final MessageUtil messageUtil;
 
     @Override
     public Semester create(String name, LocalDate startDate, LocalDate endDate) {
@@ -61,6 +64,6 @@ public class SemesterServiceImpl implements SemesterService {
 
     private Semester getOrThrow(Long id) {
         return semesterRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Semester không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SEMESTER_NOT_EXIST)));
     }
 }

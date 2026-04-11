@@ -5,13 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-/**
- * CREATE BY: AnKDQ
- * CREATE DATE: 16/03/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 16/03/2026
- */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

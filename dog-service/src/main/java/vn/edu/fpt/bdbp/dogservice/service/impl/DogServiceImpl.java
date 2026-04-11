@@ -15,7 +15,6 @@ import vn.edu.fpt.bdbp.dogservice.entity.Couple;
 import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogHistory;
 import vn.edu.fpt.bdbp.dogservice.entity.DogStatus;
-import vn.edu.fpt.bdbp.dogservice.entity.FeedingLevel;
 import vn.edu.fpt.bdbp.dogservice.mapper.DogHistoryMapper;
 import vn.edu.fpt.bdbp.dogservice.mapper.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.BreedRepository;
@@ -23,8 +22,8 @@ import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogHistoryRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogStatusRepository;
-import vn.edu.fpt.bdbp.dogservice.repository.FeedingLevelRepository;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
+import vn.edu.fpt.bdbp.dogservice.service.FeedingPlanService;
 import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
 import vn.edu.fpt.bdbp.dogservice.util.enums.DogStatusCode;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
@@ -45,7 +44,7 @@ public class DogServiceImpl implements DogService {
     private final DogStatusRepository dogStatusRepository;
     private final BreedRepository breedRepository;
     private final DogHistoryRepository dogHistoryRepository;
-    private final FeedingLevelRepository feedingLevelRepository;
+    private final FeedingPlanService feedingPlanService;
     private final DogMapper dogMapper;
     private final DogHistoryMapper dogHistoryMapper;
 
@@ -53,7 +52,7 @@ public class DogServiceImpl implements DogService {
                           DogStatusRepository dogStatusRepository,
                           BreedRepository breedRepository,
                           DogHistoryRepository dogHistoryRepository,
-                          FeedingLevelRepository feedingLevelRepository,
+                          FeedingPlanService feedingPlanService,
                           DogMapper dogMapper,
                           DogHistoryMapper dogHistoryMapper) {
         this.dogRepository = dogRepository;
@@ -61,7 +60,7 @@ public class DogServiceImpl implements DogService {
         this.dogStatusRepository = dogStatusRepository;
         this.breedRepository = breedRepository;
         this.dogHistoryRepository = dogHistoryRepository;
-        this.feedingLevelRepository = feedingLevelRepository;
+        this.feedingPlanService = feedingPlanService;
         this.dogMapper = dogMapper;
         this.dogHistoryMapper = dogHistoryMapper;
     }
@@ -72,7 +71,7 @@ public class DogServiceImpl implements DogService {
     @Override
     public List<DogResponseDto> getAllDog() {
         return dogRepository.findAll().stream()
-                .map(dogMapper::entityToResponseDto)
+                .map(this::mapDogResponseWithCurrentFeeding)
                 .collect(Collectors.toList());
     }
 
@@ -85,7 +84,7 @@ public class DogServiceImpl implements DogService {
         if (dog == null) {
             throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
         }
-        return dogMapper.entityToResponseDto(dog);
+        return mapDogResponseWithCurrentFeeding(dog);
     }
 
     /**
@@ -102,13 +101,9 @@ public class DogServiceImpl implements DogService {
         Couple couple = dto.getCoupleId() != null
                 ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."))
                 : null;
-        FeedingLevel feedingLevel = dto.getFeedingLevelId() != null
-                ? feedingLevelRepository.findById(dto.getFeedingLevelId())
-                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn."))
-                : null;
         Breed breed = resolveBreed(dto.getBreedId());
 
-        Dog dog = dogMapper.createDtoToNewEntity(dto, status, couple, feedingLevel, breed);
+        Dog dog = dogMapper.createDtoToNewEntity(dto, status, couple, breed);
         if (couple != null) {
             applyParentInfoFromCouple(dog, couple);
             dog.setParentSource(ParentSource.COUPLE_EVENT);
@@ -122,7 +117,7 @@ public class DogServiceImpl implements DogService {
         saveDogHistory(saved, saved.getDogStatus(), "Tạo mới hồ sơ chó");
 
         Dog forResponse = dogRepository.findByDogCode(saved.getDogCode());
-        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : saved);
+        return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : saved);
     }
 
     /**
@@ -143,10 +138,6 @@ public class DogServiceImpl implements DogService {
         Couple couple = dto.getCoupleId() != null
                 ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."))
                 : null;
-        FeedingLevel feedingLevel = dto.getFeedingLevelId() != null
-                ? feedingLevelRepository.findById(dto.getFeedingLevelId())
-                .orElseThrow(() -> new BadRequestException("Không tìm thấy mức ăn."))
-                : null;
         Breed breed = resolveBreed(dto.getBreedId());
 
         boolean parentInfoLocked = hasAnyParentInfo(dog);
@@ -159,7 +150,7 @@ public class DogServiceImpl implements DogService {
         Integer momBirthYearBefore = dog.getMomDogBirthyear();
         String momAddressBefore = dog.getMomDogAddress();
 
-        dogMapper.applyUpdateDtoToEntity(dog, dto, status, couple, feedingLevel, breed);
+        dogMapper.applyUpdateDtoToEntity(dog, dto, status, couple, breed);
         applyBreedingReadinessAfterUpdate(dog, dto.getBreedingReadiness());
         if (!parentInfoLocked && couple != null) {
             applyParentInfoFromCouple(dog, couple);
@@ -178,7 +169,7 @@ public class DogServiceImpl implements DogService {
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
-        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
+        return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -192,7 +183,7 @@ public class DogServiceImpl implements DogService {
         }
 
         if (dog.getDogStatus() != null && dog.getDogStatus().getId().equals(statusId)) {
-            return dogMapper.entityToResponseDto(dog);
+            return mapDogResponseWithCurrentFeeding(dog);
         }
 
         if (dog.isDeath()) {
@@ -210,7 +201,7 @@ public class DogServiceImpl implements DogService {
         saveDogHistory(dog, status, "Cập nhật trạng thái chó");
 
         Dog forResponse = dogRepository.findByDogCode(dogCode);
-        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
+        return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -239,7 +230,7 @@ public class DogServiceImpl implements DogService {
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
-        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
+        return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : dog);
     }
 
     /**
@@ -272,7 +263,7 @@ public class DogServiceImpl implements DogService {
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
-        return dogMapper.entityToResponseDto(forResponse != null ? forResponse : dog);
+        return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : dog);
     }
 
     @Override
@@ -435,6 +426,18 @@ public class DogServiceImpl implements DogService {
 
         DogHistory history = dogHistoryMapper.createHistoryEntity(dog, status, note, username);
         dogHistoryRepository.save(history);
+    }
+
+    private DogResponseDto mapDogResponseWithCurrentFeeding(Dog dog) {
+        DogResponseDto dto = dogMapper.entityToResponseDto(dog);
+        if (dto == null || dog == null || dog.getDogCode() == null) {
+            return dto;
+        }
+        var plan = feedingPlanService.resolveCurrentPlanForDog(dog.getDogCode(), DateUtil.now());
+        if (plan != null) {
+            dto.setFeedingLevelName(plan.getPlanName());
+        }
+        return dto;
     }
 
     /**
