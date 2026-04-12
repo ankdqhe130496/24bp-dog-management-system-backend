@@ -24,7 +24,6 @@ public class FeedingPlanMapper {
                 entity.getStageCode(),
                 entity.getStageCode() != null ? entity.getStageCode().getLabel() : null,
                 entity.getPlanName(),
-                entity.getDailyKcalTarget(),
                 entity.getDailyCostCap(),
                 entity.getCostMode(),
                 entity.getDecisionNo(),
@@ -39,7 +38,6 @@ public class FeedingPlanMapper {
         FeedingPlan entity = new FeedingPlan();
         entity.setStageCode(dto.getStageCode());
         entity.setPlanName(dto.getPlanName());
-        entity.setDailyKcalTarget(dto.getDailyKcalTarget());
         entity.setDailyCostCap(dto.getDailyCostCap());
         entity.setCostMode(FeedingCostMode.MANUAL);
         entity.setDecisionNo(dto.getDecisionNo());
@@ -53,7 +51,6 @@ public class FeedingPlanMapper {
     public void applyPlanUpdate(FeedingPlan entity, FeedingPlanUpdateDto dto) {
         entity.setStageCode(dto.getStageCode());
         entity.setPlanName(dto.getPlanName());
-        entity.setDailyKcalTarget(dto.getDailyKcalTarget());
         entity.setDailyCostCap(dto.getDailyCostCap());
         entity.setDecisionNo(dto.getDecisionNo());
         entity.setDecisionNote(dto.getDecisionNote());

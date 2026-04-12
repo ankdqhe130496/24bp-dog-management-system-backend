@@ -35,4 +35,7 @@ public interface FeedingPlanService {
     DogCurrentFeedingPlanResponseDto getCurrentPlanForDog(String dogCode, LocalDateTime atTime);
 
     FeedingPlan resolveCurrentPlanForDog(String dogCode, LocalDateTime atTime);
+
+    /** Thống kê chó, khẩu phần và chi phí dự kiến/ngày theo trạng thái (chỉ chó còn sống). */
+    DogFeedingStatisticsResponseDto getFeedingStatistics();
 }

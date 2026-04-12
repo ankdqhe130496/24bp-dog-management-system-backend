@@ -19,7 +19,6 @@ public class FeedingPlanResponseDto {
     private FeedingStageCode stageCode;
     private String stageLabel;
     private String planName;
-    private BigDecimal dailyKcalTarget;
     private BigDecimal dailyCostCap;
     private FeedingCostMode costMode;
     private String decisionNo;

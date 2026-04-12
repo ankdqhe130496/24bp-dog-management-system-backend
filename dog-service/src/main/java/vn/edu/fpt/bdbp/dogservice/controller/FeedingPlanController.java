@@ -107,4 +107,10 @@ public class FeedingPlanController {
             @PathVariable String dogCode) {
         return ResponseEntity.ok(ApiResponse.success(feedingPlanService.getCurrentPlanForDog(dogCode, DateUtil.now())));
     }
+
+    /** Thống kê: tổng chó sống, theo trạng thái; khẩu phần & trần chi phí/ngày (theo kế hoạch đang áp dụng). */
+    @GetMapping("/statistics")
+    public ResponseEntity<ApiResponse<DogFeedingStatisticsResponseDto>> feedingStatistics() {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.getFeedingStatistics()));
+    }
 }
