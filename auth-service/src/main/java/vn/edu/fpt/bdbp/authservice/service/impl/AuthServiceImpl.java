@@ -1,9 +1,7 @@
-package vn.edu.fpt.bdbp.authservice.service.Impl;
+package vn.edu.fpt.bdbp.authservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -52,7 +50,7 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException(messageUtil.getMessage(MessageConstants.AUTH_USERNAME_EXISTED));
         }
         RoleEntity role = roleRepository.findById(request.getRoleId())
-                .orElseThrow(() -> new RuntimeException(MessageConstants.ROLE_NOT_EXISTED));
+                .orElseThrow(() -> new BadRequestException(MessageConstants.ROLE_NOT_EXISTED));
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));

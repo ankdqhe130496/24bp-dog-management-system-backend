@@ -7,12 +7,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
-import vn.edu.fpt.bdbp.trainningservice.client.UserHistoryClient;
 import vn.edu.fpt.bdbp.trainningservice.service.HistoryLogService;
-import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.trainningservice.util.TrainingServiceUtil;
 
 import java.io.IOException;
@@ -36,7 +35,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         response.setContentType(ConfigConstants.APPLICATION_JSON);
 
-        ApiResponse<Void> body = ApiResponse.error(ResponseCode.UNAUTHORIZED, MessageConstants.AUTH_UNAUTHORIZED );
+        ApiResponse<Void> body = ApiResponse.error(ResponseCode.UNAUTHORIZED, CommonMessageConstants.AUTH_UNAUTHORIZED );
 
         objectMapper.writeValue(response.getOutputStream(), body);
     }

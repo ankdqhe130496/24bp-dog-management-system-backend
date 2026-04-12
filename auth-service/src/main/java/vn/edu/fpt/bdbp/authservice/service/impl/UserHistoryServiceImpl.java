@@ -1,4 +1,4 @@
-package vn.edu.fpt.bdbp.authservice.service.Impl;
+package vn.edu.fpt.bdbp.authservice.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

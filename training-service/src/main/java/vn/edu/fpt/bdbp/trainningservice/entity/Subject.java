@@ -9,12 +9,6 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * CREATE BY: Hoclhhe176114
- * CREATE DATE:06/02/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,5 +25,4 @@ public class Subject {
     private boolean active = true;
     @OneToMany(mappedBy = "subject", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Syllabus> syllabuses = new ArrayList<>();
-    private int weight;
 }

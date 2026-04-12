@@ -9,6 +9,9 @@ import java.util.Date;
 public interface JwtService {
 
     String generateToken(UserDetails userDetails);
+
+    boolean isInvalid(String token);
+
     Date extractExpiration(String token);
     String extractJti(String token);
 }

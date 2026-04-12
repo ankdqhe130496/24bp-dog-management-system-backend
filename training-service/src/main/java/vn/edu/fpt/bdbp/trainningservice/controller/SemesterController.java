@@ -15,6 +15,9 @@ import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.service.*;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
+import vn.edu.fpt.bdbp.trainningservice.util.TrainingServiceUtil;
 
 import java.util.Comparator;
 import java.util.List;
@@ -29,19 +32,25 @@ public class SemesterController {
     private final SemesterSubjectService semesterSubjectService;
     private final GradeService gradeService;
     private final TimetableService timetableService;
+    private final MessageUtil messageUtil;
 
     @PostMapping
     @PreAuthorize("hasAuthority('SEMESTER_CREATE')")
     public ResponseEntity<ApiResponse<SemesterResponse>> create(@RequestBody SemesterRequest request,
-                                                 HttpServletRequest http) {
+                                                 HttpServletRequest httpRequest) {
 
-        String username = http.getHeader(ConfigConstants.HEADER_X_USERNAME_KEY);
+        String username = TrainingServiceUtil.getUsername(httpRequest);
         Semester s = semesterService.create(
                 request.getName(),
                 request.getStartDate(),
                 request.getEndDate()
         );
-        historyClient.log(username, "CREATE_SEMESTER", "Tạo kỳ học", true, "SUCCESS");
+        historyClient.log(
+                username,
+                "SEMESTER_CREATE",
+                messageUtil.getMessage(MessageConstants.SEMESTER_CREATE_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_CREATE_SUCCESS));
         return ResponseEntity.ok(ApiResponse.success(Mapper.toSemesterResponse(s)));
     }
 
@@ -73,10 +82,18 @@ public class SemesterController {
     @PreAuthorize("hasAuthority('MAJOR_ASSIGN') AND hasAuthority('SEMESTER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> addMajors(
             @PathVariable Long semesterId,
-            @RequestBody List<Long> majorIds
+            @RequestBody List<Long> majorIds,
+            HttpServletRequest httpRequest
     ) {
+        String username = TrainingServiceUtil.getUsername(httpRequest);
         semesterSubjectService.addMajorsToSemester(semesterId, majorIds);
-        return ResponseEntity.ok(ApiResponse.success("Majors added to semester"));
+        historyClient.log(
+                username,
+                "SEMESTER_CREATE",
+                messageUtil.getMessage(MessageConstants.SEMESTER_ADD_MAJOR_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_ADD_MAJOR_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.SEMESTER_ADD_MAJOR_SUCCESS)));
     }
 
     @PostMapping("/{semesterId}/majors/{majorId}/subjects")
@@ -84,10 +101,18 @@ public class SemesterController {
     public ResponseEntity<ApiResponse<String>> addSubjects(
             @PathVariable Long semesterId,
             @PathVariable Long majorId,
-            @RequestBody List<SubjectRequest> subjects
+            @RequestBody List<SubjectRequest> subjects,
+            HttpServletRequest httpRequest
     ) {
+        String username = TrainingServiceUtil.getUsername(httpRequest);
         semesterSubjectService.addSubjectsToMajor(semesterId, majorId, subjects);
-        return ResponseEntity.ok(ApiResponse.success("Subjects added to major"));
+        historyClient.log(
+                username,
+                "SUBJECT_ASSIGN",
+                messageUtil.getMessage(MessageConstants.SEMESTER_MAJOR_ADD_SUBJECT_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_MAJOR_ADD_SUBJECT_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.SEMESTER_MAJOR_ADD_SUBJECT_SUCCESS)));
     }
 
     @GetMapping("/{semesterId}/majors/{majorId}/subjects")
@@ -115,10 +140,18 @@ public class SemesterController {
     @PreAuthorize("hasAuthority('SUBJECT_ASSIGN') AND hasAuthority('SEMESTER_UPDATE')")
     public ResponseEntity<ApiResponse<String>> addCommonSubjects(
             @PathVariable Long semesterId,
-            @RequestBody List<SubjectRequest> subjects
+            @RequestBody List<SubjectRequest> subjects,
+            HttpServletRequest httpRequest
     ) {
         semesterSubjectService.addSubjectsToMajor(semesterId, null, subjects);
-        return ResponseEntity.ok(ApiResponse.success("Common subjects added"));
+        String username = TrainingServiceUtil.getUsername(httpRequest);
+        historyClient.log(
+                username,
+                "SUBJECT_ASSIGN",
+                messageUtil.getMessage(MessageConstants.SEMESTER_ADD_SUBJECT_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_ADD_SUBJECT_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.SEMESTER_ADD_SUBJECT_SUCCESS)));
     }
 
     @GetMapping("/{semesterId}/subjects")
@@ -143,7 +176,6 @@ public class SemesterController {
                 .sorted(Comparator.comparing(TimetableResponse::getDate)
                         .thenComparing(TimetableResponse::getSlotIndex))
                 .toList();
-
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
@@ -151,14 +183,19 @@ public class SemesterController {
     @PreAuthorize("hasAuthority('TIMETABLE_CREATE') AND hasAuthority('SEMESTER_UPDATE')")
     public ResponseEntity<ApiResponse<TimetableResponse>> createTimetable(
             @PathVariable Long semesterId,
-            @RequestBody TimetableRequest request
+            @RequestBody TimetableRequest request,
+            HttpServletRequest httpRequest
     ) {
 
         TimetableEntry entry = timetableService.create(semesterId, request);
-
-        return ResponseEntity.ok(
-                ApiResponse.success(Mapper.toTimetableResponse(entry))
-        );
+        String username = TrainingServiceUtil.getUsername(httpRequest);
+        historyClient.log(
+                username,
+                "TIMETABLE_CREATE",
+                messageUtil.getMessage(MessageConstants.SEMESTER_TIMETABLE_CREATE_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_TIMETABLE_CREATE_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toTimetableResponse(entry)));
     }
 
     @PostMapping("/{semesterId}/subjects/{subjectId}/syllabuses")
@@ -166,10 +203,18 @@ public class SemesterController {
     public ResponseEntity<ApiResponse<String>> selectSyllabus(
             @PathVariable Long semesterId,
             @PathVariable Long subjectId,
-            @RequestBody Long syllabusId
+            @RequestBody Long syllabusId,
+            HttpServletRequest httpRequest
     ) {
         semesterSubjectService.assignSyllabus(semesterId, subjectId, syllabusId);
-        return ResponseEntity.ok(ApiResponse.success("SUCCESS"));
+        String username = TrainingServiceUtil.getUsername(httpRequest);
+        historyClient.log(
+                username,
+                "SYLLABUS_ASSIGN",
+                messageUtil.getMessage(MessageConstants.SEMESTER_SUBJECT_ASSIGN_SYLLABUS_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_SUBJECT_ASSIGN_SYLLABUS_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.SEMESTER_SUBJECT_ASSIGN_SYLLABUS_SUCCESS)));
     }
 
     @PostMapping(value = "/{semesterId}/subjects/{subjectId}/components/{componentId}/import-score", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -178,9 +223,17 @@ public class SemesterController {
             @RequestPart("file") MultipartFile file,
             @PathVariable Long componentId,
             @PathVariable Long semesterId,
-            @PathVariable Long subjectId
+            @PathVariable Long subjectId,
+            HttpServletRequest httpRequest
     ) {
         gradeService.importScore(file, componentId, semesterId, subjectId);
-        return ResponseEntity.ok(ApiResponse.success("Import thành công"));
+        String username = TrainingServiceUtil.getUsername(httpRequest);
+        historyClient.log(
+                username,
+                "ADD_SCORE",
+                messageUtil.getMessage(MessageConstants.SCORE_ADD_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SCORE_ADD_SUCCESS));
+        return ResponseEntity.ok(ApiResponse.success(messageUtil.getMessage(MessageConstants.SCORE_ADD_SUCCESS)));
     }
 }

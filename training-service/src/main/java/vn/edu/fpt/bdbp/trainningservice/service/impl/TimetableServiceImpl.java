@@ -10,6 +10,8 @@ import vn.edu.fpt.bdbp.trainningservice.repository.SemesterRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SlotRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.TimetableRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.TimetableService;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
 import java.util.List;
 
@@ -20,6 +22,7 @@ public class TimetableServiceImpl implements TimetableService {
     private final TimetableRepository timetableRepository;
     private final SemesterRepository semesterRepository;
     private final SlotRepository slotRepository;
+    private final MessageUtil messageUtil;
 
     @Override
     public List<TimetableEntry> getBySemester(Long semesterId) {
@@ -29,13 +32,13 @@ public class TimetableServiceImpl implements TimetableService {
     @Override
     public TimetableEntry create(Long semesterId, TimetableRequest req) {
         if (req.getStartTime().isAfter(req.getEndTime())) {
-            throw new RuntimeException("Start time must be before end time");
+            throw new RuntimeException(messageUtil.getMessage(MessageConstants.TIMETABLE_START_BEFORE_END));
         }
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new RuntimeException("Semester not found"));
+                .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SEMESTER_NOT_EXIST)));
 
         Slot slot = slotRepository.findById(req.getSyllabusSlotId())
-                .orElseThrow(() -> new RuntimeException("Slot not found"));
+                .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SLOT_NOT_EXIST)));
 
         TimetableEntry entry = new TimetableEntry();
         entry.setDate(req.getDate());
@@ -56,7 +59,7 @@ public class TimetableServiceImpl implements TimetableService {
     @Override
     public TimetableEntry update(Long id, TimetableRequest req) {
         TimetableEntry entry = timetableRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Entry not found"));
+                .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.TIMETABLE_NOT_EXIST)));
 
         entry.setDate(req.getDate());
         entry.setStartTime(req.getStartTime());
@@ -69,7 +72,7 @@ public class TimetableServiceImpl implements TimetableService {
 
         if (req.getSyllabusSlotId() != null) {
             Slot slot = slotRepository.findById(req.getSyllabusSlotId())
-                    .orElseThrow(() -> new RuntimeException("Slot not found"));
+                    .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SLOT_NOT_EXIST)));
             entry.setSyllabusSlot(slot);
         }
 

@@ -1,13 +1,13 @@
 services:
 
   mysql:
-    image: mysql:8.0
+    image: mysql:${MYSQL_VERSION}
     container_name: mysql
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
     ports:
-      - "3307:3306"
+      - "${DB_PORT_EXTERNAL}:3306"
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 5s
@@ -20,10 +20,10 @@ services:
       - backend-net
 
   redis:
-    image: redis:7
+    image: redis:${REDIS_VERSION}
     container_name: redis
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT_EXTERNAL}:${REDIS_PORT_INTERNAL}"
     restart: always
     networks:
       - backend-net
@@ -84,8 +84,11 @@ services:
       redis:
         condition: service_started
     environment:
-      SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: 6379
+      - DB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=${REDIS_PORT_INTERNAL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
     networks:
       - backend-net
 
@@ -183,8 +186,10 @@ services:
       - notification-service
       - redis
     environment:
-      SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: 6379
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=${REDIS_PORT_INTERNAL}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
     networks:
       - backend-net
 

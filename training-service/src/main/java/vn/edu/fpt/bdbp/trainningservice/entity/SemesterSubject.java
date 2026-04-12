@@ -6,12 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:17/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @Entity
 @Table(name = "24bp_dms_semester_subject",
         uniqueConstraints = @UniqueConstraint(columnNames = {

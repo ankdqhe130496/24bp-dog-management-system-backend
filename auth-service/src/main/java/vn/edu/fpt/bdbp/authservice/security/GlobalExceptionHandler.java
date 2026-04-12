@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
@@ -47,7 +48,7 @@ public class GlobalExceptionHandler {
         String username = getUsername(request);
         historyLogService.log(username, "SYSTEM_ERROR", request.getRequestURI(), false, ex.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(ResponseCode.ERROR, MessageConstants.INTERNAL_ERROR));
+                .body(ApiResponse.error(ResponseCode.ERROR, CommonMessageConstants.INTERNAL_ERROR));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -61,7 +62,7 @@ public class GlobalExceptionHandler {
                 .stream()
                 .findFirst()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
-                .orElse("Validation error");
+                .orElse("VALIDATION_ERROR");
         historyLogService.log(username, "VALIDATION_ERROR", request.getRequestURI(), false, message);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ResponseCode.BAD_REQUEST, message));

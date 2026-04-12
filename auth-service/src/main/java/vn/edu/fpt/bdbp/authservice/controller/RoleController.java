@@ -3,8 +3,6 @@ package vn.edu.fpt.bdbp.authservice.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +14,6 @@ import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
 import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.authservice.util.RoleMapper;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
-import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 
