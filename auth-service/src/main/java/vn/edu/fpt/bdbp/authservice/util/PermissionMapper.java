@@ -1,9 +1,7 @@
 package vn.edu.fpt.bdbp.authservice.util;
 
 import vn.edu.fpt.bdbp.authservice.dto.PermissionResponse;
-import vn.edu.fpt.bdbp.authservice.dto.RoleResponse;
 import vn.edu.fpt.bdbp.authservice.entity.PermissionEntity;
-import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 
 public class PermissionMapper {
     public static PermissionResponse toDTO(PermissionEntity permission){

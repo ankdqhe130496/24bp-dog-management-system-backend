@@ -8,13 +8,9 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- * CREATE BY: AnKDQHE130496
- * CREATE DATE:27/03/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 27/03/2026
- */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -45,5 +41,24 @@ public class TimetableEntry {
 
     @ManyToOne
     private Slot syllabusSlot;
+
+    @ManyToMany
+    @JoinTable(
+            name = "24bp_dms_timetable_class",
+            joinColumns = @JoinColumn(name = "timetable_id"),
+            inverseJoinColumns = @JoinColumn(name = "class_id")
+    )
+    private List<ClassEntity> classes = new ArrayList<>();
+
+    // Helper methods
+    public void addClass(ClassEntity clazz) {
+        if (!this.classes.contains(clazz)) {
+            this.classes.add(clazz);
+        }
+    }
+
+    public void removeClass(ClassEntity clazz) {
+        this.classes.remove(clazz);
+    }
 
 }

@@ -5,12 +5,17 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import vn.edu.fpt.bdbp.common.constants.CommonConstants;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleCreateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CoupleChildrenPagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleDogsResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CoupleResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CoupleStatusUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
 import java.util.List;
 
@@ -18,7 +23,7 @@ import java.util.List;
  * API quản lý cặp đôi (ghép đôi) và danh sách chó con theo cặp.
  */
 @RestController
-@RequestMapping(CommonConstants.API_PREFIX + "/dogs/couples")
+@RequestMapping(ApiConstants.API_PREFIX + "/dogs/couples")
 @RequiredArgsConstructor
 public class CoupleController {
     private final CoupleService coupleService;
@@ -42,14 +47,33 @@ public class CoupleController {
 
     /** Lấy danh sách tất cả cặp đôi. */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<CoupleResponseDto>>> getAllCouples() {
-        return ResponseEntity.ok(ApiResponse.success(coupleService.getAllCouples()));
+    public ResponseEntity<ApiResponse<PagedResponseDto<CoupleResponseDto>>> getAllCouples(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(coupleService.getAllCouples(), page, size)));
     }
 
     /** Danh sách chó con thuộc cặp đôi (id là coupleId).  */
     @GetMapping("/{coupleId}/children")
-    public ResponseEntity<ApiResponse<CoupleDogsResponseDto>> getDogsByCoupleId(@PathVariable Long coupleId) {
+    public ResponseEntity<ApiResponse<CoupleChildrenPagedResponseDto>> getDogsByCoupleId(
+            @PathVariable Long coupleId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
         CoupleDogsResponseDto result = coupleService.getDogsByCoupleId(coupleId);
-        return ResponseEntity.ok(ApiResponse.success(result));
+        CoupleChildrenPagedResponseDto response = new CoupleChildrenPagedResponseDto(
+                result.getCouple(),
+                PaginationUtil.paginate(result.getDogs(), page, size)
+        );
+        return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    /** Cập nhật trạng thái cặp đôi theo workflow. */
+    @PatchMapping("/{coupleId}/status")
+    public ResponseEntity<ApiResponse<CoupleResponseDto>> updateCoupleStatus(
+            @PathVariable Long coupleId,
+            @Valid @RequestBody CoupleStatusUpdateDto dto) {
+        CoupleResponseDto updated = coupleService.updateCoupleStatus(coupleId, dto.getStatus());
+        return ResponseEntity.ok(ApiResponse.success(updated));
     }
 }

@@ -4,7 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 import jakarta.validation.constraints.NotNull;
-import vn.edu.fpt.bdbp.dogservice.util.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 
 import java.time.LocalDate;
 
@@ -22,7 +23,8 @@ public class DogUpdateDto {
     private Long dogStatusId;
 
     private Long coupleId;
-    private Long feedingLevelId;
+    private Long breedId;
+    private String color;
 
     private String unitCode;
     private String unitName;
@@ -42,4 +44,13 @@ public class DogUpdateDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+
+    /** Bắt buộc trên PUT: gửi JSON boolean {@code true}/{@code false} (key {@code death}). */
+    @NotNull
+    private Boolean death;
+
+    /**
+     * Gửi null nếu không đổi; chỉ hợp lệ khi chó cái + chó giống + còn sống (READY / Chưa sẵn sàng).
+     */
+    private BreedingReadinessStatus breedingReadiness;
 }

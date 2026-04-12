@@ -1,6 +1,7 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCriteriaUpdateScoreDto;
@@ -53,16 +54,19 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     @Override
     public DogCriteriaResponseDto addCriteriaToDog(String dogCode, DogCriteriaCreateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
-        if (dog == null) throw new RuntimeException("Dog not found with dogCode: " + dogCode);
+        if (dog == null) {
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
+        }
 
         Criteria criteria = criteriaRepository.findById(dto.getCriteriaId())
-                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + dto.getCriteriaId()));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + dto.getCriteriaId()));
 
         //check duplicate dog and criteria existed or not
         if (dogCriteriaRepository.findByDog_DogCodeAndCriteria_Id(dogCode, dto.getCriteriaId()).isPresent()) {
-            throw new RuntimeException("Criteria already assigned to this dog");
+            throw new BadRequestException("Tiêu chí này đã được gán cho chó.");
         }
 
+        assertScoreInRange(dto.getScoreScale(), criteria);
         DogCriteria dogCri = dogCriteriaMapper.createDtoToEntity(dto, dog, criteria);
         DogCriteria saved = dogCriteriaRepository.save(dogCri);
         return dogCriteriaMapper.entityToResponseDto(saved);
@@ -74,9 +78,9 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     @Override
     public void removeCriteriaFromDog(String dogCode, Long dogCriteriaId) {
         DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)
-                .orElseThrow(() -> new RuntimeException("DogCriteria not found with id: " + dogCriteriaId));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy bản ghi tiêu chí chó với id: " + dogCriteriaId));
         if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
-            throw new RuntimeException("DogCriteria does not belong to this dog");
+            throw new BadRequestException("Bản ghi tiêu chí chó không thuộc chó này.");
         }
         dogCriteriaRepository.delete(dc);
     }
@@ -87,12 +91,30 @@ public class DogCriteriaServiceImpl implements DogCriteriaService {
     @Override
     public DogCriteriaResponseDto updateScoreScale(String dogCode, Long dogCriteriaId, DogCriteriaUpdateScoreDto dto) {
         DogCriteria dc = dogCriteriaRepository.findById(dogCriteriaId)
-                .orElseThrow(() -> new RuntimeException("DogCriteria not found with id: " + dogCriteriaId));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy bản ghi tiêu chí chó với id: " + dogCriteriaId));
         if (dc.getDog() == null || !dogCode.equals(dc.getDog().getDogCode())) {
-            throw new RuntimeException("DogCriteria does not belong to this dog");
+            throw new BadRequestException("Bản ghi tiêu chí chó không thuộc chó này.");
         }
+        Criteria criteria = dc.getCriteria();
+        if (criteria == null) {
+            throw new BadRequestException("Không tìm thấy tiêu chí gắn với bản ghi id: " + dogCriteriaId);
+        }
+        assertScoreInRange(dto.getScoreScale(), criteria);
         dogCriteriaMapper.applyUpdateScoreDto(dc, dto);
         DogCriteria saved = dogCriteriaRepository.save(dc);
         return dogCriteriaMapper.entityToResponseDto(saved);
+    }
+
+    private static void assertScoreInRange(Integer score, Criteria criteria) {
+        if (score == null) {
+            throw new BadRequestException("Điểm không được để trống.");
+        }
+        if (criteria.getMaxScore() == null) {
+            throw new BadRequestException("Tiêu chí chưa cấu hình điểm tối đa.");
+        }
+        if (score < 0 || score > criteria.getMaxScore()) {
+            throw new BadRequestException(
+                    String.format("Điểm phải từ 0 đến %d (theo tiêu chí).", criteria.getMaxScore()));
+        }
     }
 }

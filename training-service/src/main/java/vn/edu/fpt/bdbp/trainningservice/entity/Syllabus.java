@@ -20,15 +20,15 @@ public class Syllabus {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String title; // tên đề cương
+    private String title;
     @Column(columnDefinition = "TEXT")
-    private String description; // mô tả môn
-    private String objectives; // mục tiêu học
-    private String assessment; // mô tả cách đánh giá (text)
+    private String description;
+    private String objectives;
+    private String assessment;
     @ManyToOne
     @JoinColumn(name = "subject_id", nullable = false)
     private Subject subject;
-    private Double version; // version đề cương
+    private Double version;
     private Boolean active;
     @Column(name="create_by")
     private String createBy;
@@ -38,7 +38,7 @@ public class Syllabus {
     private String updateBy;
     @Column(name="update_at")
     private LocalDateTime updateAt;
-    // components (midterm, final,...)
+
     @OneToMany(mappedBy = "syllabus", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<SyllabusComponent> syllabusComponents;
 

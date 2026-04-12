@@ -1,0 +1,110 @@
+package vn.edu.fpt.bdbp.dogservice.controller;
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.dto.ApiResponse;
+import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.dogservice.dto.*;
+import vn.edu.fpt.bdbp.dogservice.service.FeedingPlanService;
+import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
+import vn.edu.fpt.bdbp.dogservice.util.enums.FeedingStageCode;
+
+@RestController
+@RequestMapping(ApiConstants.API_PREFIX + "/dogs/feeding")
+public class FeedingPlanController {
+    private final FeedingPlanService feedingPlanService;
+
+    public FeedingPlanController(FeedingPlanService feedingPlanService) {
+        this.feedingPlanService = feedingPlanService;
+    }
+
+    @GetMapping("/plans")
+    public ResponseEntity<ApiResponse<PagedResponseDto<FeedingPlanResponseDto>>> listPlans(
+            @RequestParam(required = false) FeedingStageCode stage,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(ApiResponse.success(
+                PaginationUtil.paginate(feedingPlanService.listPlans(stage), page, size)));
+    }
+
+    @PostMapping("/plans")
+    public ResponseEntity<ApiResponse<FeedingPlanResponseDto>> createPlan(@Valid @RequestBody FeedingPlanCreateDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(feedingPlanService.createPlan(dto)));
+    }
+
+    @PutMapping("/plans/{planId}")
+    public ResponseEntity<ApiResponse<FeedingPlanResponseDto>> updatePlan(
+            @PathVariable Long planId,
+            @Valid @RequestBody FeedingPlanUpdateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.updatePlan(planId, dto)));
+    }
+
+    @PatchMapping("/plans/{planId}/activate")
+    public ResponseEntity<ApiResponse<FeedingPlanResponseDto>> activatePlan(
+            @PathVariable Long planId,
+            @Valid @RequestBody FeedingPlanActivateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.activatePlan(planId, dto)));
+    }
+
+    @GetMapping("/plans/{planId}")
+    public ResponseEntity<ApiResponse<FeedingPlanDetailResponseDto>> getPlanDetail(@PathVariable Long planId) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.getPlanDetail(planId)));
+    }
+
+    @PostMapping("/plans/{planId}/meals")
+    public ResponseEntity<ApiResponse<FeedingMealResponseDto>> createMeal(
+            @PathVariable Long planId,
+            @Valid @RequestBody FeedingMealCreateDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(feedingPlanService.createMeal(planId, dto)));
+    }
+
+    @PutMapping("/meals/{mealId}")
+    public ResponseEntity<ApiResponse<FeedingMealResponseDto>> updateMeal(
+            @PathVariable Long mealId,
+            @Valid @RequestBody FeedingMealUpdateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.updateMeal(mealId, dto)));
+    }
+
+    @DeleteMapping("/meals/{mealId}")
+    public ResponseEntity<ApiResponse<Void>> deleteMeal(@PathVariable Long mealId) {
+        feedingPlanService.deleteMeal(mealId);
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @PostMapping("/meals/{mealId}/items")
+    public ResponseEntity<ApiResponse<FeedingMealItemResponseDto>> createItem(
+            @PathVariable Long mealId,
+            @Valid @RequestBody FeedingMealItemCreateDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(feedingPlanService.createMealItem(mealId, dto)));
+    }
+
+    @PutMapping("/items/{itemId}")
+    public ResponseEntity<ApiResponse<FeedingMealItemResponseDto>> updateItem(
+            @PathVariable Long itemId,
+            @Valid @RequestBody FeedingMealItemUpdateDto dto) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.updateMealItem(itemId, dto)));
+    }
+
+    @DeleteMapping("/items/{itemId}")
+    public ResponseEntity<ApiResponse<Void>> deleteItem(@PathVariable Long itemId) {
+        feedingPlanService.deleteMealItem(itemId);
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @PostMapping("/assignments")
+    public ResponseEntity<ApiResponse<FeedingPlanAssignmentResponseDto>> createAssignment(
+            @Valid @RequestBody FeedingPlanAssignmentCreateDto dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(feedingPlanService.createAssignment(dto)));
+    }
+
+    @GetMapping("/{dogCode}/current-plan")
+    public ResponseEntity<ApiResponse<DogCurrentFeedingPlanResponseDto>> getCurrentPlanForDog(
+            @PathVariable String dogCode) {
+        return ResponseEntity.ok(ApiResponse.success(feedingPlanService.getCurrentPlanForDog(dogCode, DateUtil.now())));
+    }
+}

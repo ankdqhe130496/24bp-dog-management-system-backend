@@ -12,6 +12,8 @@ import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SubjectService;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
 import java.util.List;
 
@@ -20,12 +22,12 @@ import java.util.List;
 public class SubjectServiceImpl implements SubjectService {
 
     private final SubjectRepository repository;
+    private final MessageUtil messageUtil;
 
     @Override
     public Subject create(SubjectRequest request) {
         Subject s = new Subject();
         s.setName(request.getName());
-        s.setWeight(request.getWeight());
         s.setDescription(request.getDescription());
         return repository.save(s);
     }
@@ -35,7 +37,6 @@ public class SubjectServiceImpl implements SubjectService {
         Subject s = getOrThrow(subjectId);
         s.setName(request.getName());
         s.setDescription(request.getDescription());
-        s.setWeight(request.getWeight());
         return repository.save(s);
     }
 
@@ -62,6 +63,6 @@ public class SubjectServiceImpl implements SubjectService {
 
     private Subject getOrThrow(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
     }
 }

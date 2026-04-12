@@ -1,10 +1,17 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
+import vn.edu.fpt.bdbp.dogservice.entity.DogCriteria;
 import vn.edu.fpt.bdbp.dogservice.mapper.CriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
+import vn.edu.fpt.bdbp.dogservice.repository.DogCriteriaRepository;
 import vn.edu.fpt.bdbp.dogservice.service.CriteriaService;
 
 import java.util.List;
@@ -17,11 +24,14 @@ import java.util.stream.Collectors;
 public class CriteriaServiceImpl implements CriteriaService {
 
     private final CriteriaRepository criteriaRepository;
+    private final DogCriteriaRepository dogCriteriaRepository;
     private final CriteriaMapper criteriaMapper;
 
     public CriteriaServiceImpl(CriteriaRepository criteriaRepository,
+                               DogCriteriaRepository dogCriteriaRepository,
                                CriteriaMapper criteriaMapper) {
         this.criteriaRepository = criteriaRepository;
+        this.dogCriteriaRepository = dogCriteriaRepository;
         this.criteriaMapper = criteriaMapper;
     }
 
@@ -30,7 +40,7 @@ public class CriteriaServiceImpl implements CriteriaService {
      */
     @Override
     public List<CriteriaResponseDto> getAllCriteria() {
-        return criteriaRepository.findAll().stream()
+        return criteriaRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
                 .map(criteriaMapper::entityToResponseDto)
                 .collect(Collectors.toList());
     }
@@ -41,7 +51,44 @@ public class CriteriaServiceImpl implements CriteriaService {
     @Override
     public CriteriaResponseDto getByCriteriaId(Long id) {
         Criteria c = criteriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Criteria not found with id: " + id));
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + id));
         return criteriaMapper.entityToResponseDto(c);
+    }
+
+    @Override
+    public CriteriaResponseDto create(CriteriaCreateDto dto) {
+        Criteria entity = criteriaMapper.createDtoToEntity(dto);
+        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+    }
+
+    @Override
+    public CriteriaResponseDto update(Long id, CriteriaUpdateDto dto) {
+        Criteria entity = criteriaRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + id));
+        Integer newMax = dto.getMaxScore();
+        if (newMax != null) {
+            for (DogCriteria dc : dogCriteriaRepository.findByCriteria_Id(id)) {
+                if (dc.getScoreScale() != null && dc.getScoreScale() > newMax) {
+                    throw new BadRequestException(
+                            String.format(
+                                    "Không thể đặt điểm tối đa %d: đã có chó được %d điểm ở tiêu chí này.",
+                                    newMax, dc.getScoreScale()));
+                }
+            }
+        }
+        criteriaMapper.applyUpdateDtoToEntity(entity, dto);
+        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+    }
+
+    @Override
+    public void delete(Long id) {
+        Criteria entity = criteriaRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy tiêu chí với id: " + id));
+        try {
+            criteriaRepository.delete(entity);
+        } catch (DataIntegrityViolationException e) {
+            throw new BadRequestException(
+                    "Không xóa được tiêu chí: vẫn đang được tiêu chí chó tham chiếu (id: " + id + ").", e);
+        }
     }
 }

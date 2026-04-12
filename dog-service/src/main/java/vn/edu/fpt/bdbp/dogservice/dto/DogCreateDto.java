@@ -4,7 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-import vn.edu.fpt.bdbp.dogservice.util.Gender;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 
 import java.time.LocalDate;
 
@@ -25,7 +26,9 @@ public class DogCreateDto {
     private Long dogStatusId;
 
     private Long coupleId;
-    private Long feedingLevelId;
+    /** FK 24dp_dms_breed; có thể null. */
+    private Long breedId;
+    private String color;
     private String unitCode;
     private String unitName;
     private String birthPlace;
@@ -42,4 +45,12 @@ public class DogCreateDto {
     private String momDogCode;
     private Integer momDogBirthyear;
     private String momDogAddress;
+
+    /** Nếu bỏ qua thì mặc định false (còn sống). */
+    private Boolean death;
+
+    /**
+     * Chỉ áp dụng cho chó cái trạng thái chó giống; bỏ qua thì hệ thống gán mặc định (Chưa sẵn sàng phối).
+     */
+    private BreedingReadinessStatus breedingReadiness;
 }

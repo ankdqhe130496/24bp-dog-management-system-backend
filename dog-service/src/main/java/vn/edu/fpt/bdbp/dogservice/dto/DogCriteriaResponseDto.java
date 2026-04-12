@@ -13,6 +13,8 @@ public class DogCriteriaResponseDto {
     private Long id;
     private Long criteriaId;
     private String criteriaName;
+    /** Điểm tối đa theo tiêu chí (để FE hiển thị). */
+    private Integer criteriaMaxScore;
     private Integer scoreScale;
     private String dogCode;
 }

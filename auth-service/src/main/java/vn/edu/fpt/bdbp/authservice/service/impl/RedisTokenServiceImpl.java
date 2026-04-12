@@ -1,0 +1,32 @@
+package vn.edu.fpt.bdbp.authservice.service.impl;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+import vn.edu.fpt.bdbp.authservice.service.JwtService;
+import vn.edu.fpt.bdbp.authservice.service.RedisTokenService;
+
+import java.util.concurrent.TimeUnit;
+
+@Service
+@RequiredArgsConstructor
+public class RedisTokenServiceImpl implements RedisTokenService {
+
+    private static final String PREFIX = "revoked:jti:";
+
+    private final StringRedisTemplate redisTemplate;
+    private final JwtService jwtService;
+
+    @Override
+    public void revokeToken(String token) {
+        String jti = jwtService.extractJti(token);
+        long ttlMillis = jwtService.extractExpiration(token).getTime()
+                - System.currentTimeMillis();
+
+        if (ttlMillis > 0) {
+            redisTemplate.opsForValue()
+                    .set(PREFIX + jti, "1", ttlMillis, TimeUnit.MILLISECONDS);
+        }
+    }
+
+}

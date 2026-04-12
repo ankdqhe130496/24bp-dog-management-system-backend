@@ -15,6 +15,7 @@ public class DogHistoryResponseDto {
     private Long id;
     private String dogCode;
     private Long dogStatusId;
+    private String dogStatusName;
     private String note;
     private String createdBy;
     private String approveBy;

@@ -19,8 +19,9 @@ import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusComponentRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusRepository;
 import vn.edu.fpt.bdbp.trainningservice.service.SyllabusService;
 import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,19 +34,21 @@ public class SyllabusServiceImpl implements SyllabusService {
     private final SyllabusRepository syllabusRepository;
     private final SubjectRepository subjectRepository;
     private final SyllabusComponentRepository syllabusComponentRepository;
+    private final MessageUtil messageUtil;
 
     @Override
     @Transactional
-    public void createSyllabus(SyllabusRequest request, String username) {
+    public Syllabus createSyllabus(SyllabusRequest request, String username) {
         Subject subject = subjectRepository.findById(request.getSubjectId())
-                .orElseThrow(() -> new BadRequestException("Subject không tồn tại"));
+                .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
 
         Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
+        validateComponents(syllabus.getSyllabusComponents());
         syllabus.setVersion(1.0);
         syllabus.setCreateBy(username);
         syllabus.setCreateAt(DateUtil.now());
         syllabus.setActive(true);
-        syllabusRepository.save(syllabus);
+        return  syllabusRepository.save(syllabus);
     }
 
     @Override
@@ -56,7 +59,7 @@ public class SyllabusServiceImpl implements SyllabusService {
     @Override
     public Syllabus getById(Long id) {
         return syllabusRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Syllabus not found"));
+                .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SYLLABUS_NOT_EXIST)));
     }
 
     @Override
@@ -64,48 +67,30 @@ public class SyllabusServiceImpl implements SyllabusService {
     public void updateSyllabus(Long id, SyllabusRequest request, String username) {
 
         Syllabus old = getById(id);
-
         old.setActive(false);
         syllabusRepository.save(old);
-
-        // ===== tạo version mới =====
         Syllabus newVersion =  Mapper.toSyllabusEntity(request, old.getSubject());
-        List<Syllabus> list = syllabusRepository.findBySubjectId(request.getSubjectId());
-
-        BigDecimal version = BigDecimal.valueOf(old.getVersion()).add(BigDecimal.ONE);
-        BigDecimal step = new BigDecimal("0.001");
-
-        while (syllabusRepository.existsBySubjectIdAndVersion(request.getSubjectId(), version)) {
-            version = version.add(step);
-        }
-
-        newVersion.setVersion(version.doubleValue());
+        newVersion.setVersion(old.getVersion() + 1.0);
         newVersion.setCreateBy(username);
         newVersion.setCreateAt(DateUtil.now());
         newVersion.setActive(true);
-
-
-        Syllabus news =  syllabusRepository.save(newVersion);
-        activateSyllabus(news.getId(),username);
+        syllabusRepository.save(newVersion);
     }
 
     @Override
     @Transactional
-    public void deleteSyllabus(Long id, String username) {
+    public void deleteSyllabus(Long id) {
         Syllabus syllabus = getById(id);
         syllabusRepository.delete(syllabus);
     }
 
     @Override
     @Transactional
-    public void activateSyllabus(Long id, String username) {
+    public void activateSyllabus(Long id) {
 
         Syllabus syllabus = getById(id);
-
-        // deactivate tất cả syllabus khác của subject
         List<Syllabus> list = syllabusRepository.findBySubjectId(syllabus.getSubject().getId());
         list.forEach(s -> s.setActive(false));
-
         syllabus.setActive(true);
         syllabusRepository.saveAll(list);
     }
@@ -148,15 +133,13 @@ public class SyllabusServiceImpl implements SyllabusService {
         return syllabusRepository.findAll(pageable);
     }
 
-    // ===== PRIVATE =====
-
-    private void validateComponents(List<SyllabusComponentRequest> components) {
+    private void validateComponents(List<SyllabusComponent> components) {
         double total = components.stream()
-                .mapToDouble(SyllabusComponentRequest::getWeight)
+                .mapToDouble(SyllabusComponent::getWeight)
                 .sum();
 
         if (Math.abs(total - 1.0) > 0.0001) {
-            throw new RuntimeException("Total weight must be 1.0");
+            throw new RuntimeException(messageUtil.getMessage(MessageConstants.COMPONET_WEIGHT_TOTAL));
         }
     }
 
@@ -178,38 +161,30 @@ public class SyllabusServiceImpl implements SyllabusService {
                 children.add(child);
             }
         }
-
         entity.setChildren(children);
-
         return entity;
     }
 
     private Slot buildSlot(SlotRequest req, SyllabusWeek week) {
         Slot slot = new Slot();
-
         slot.setTitle(req.getTitle());
         slot.setDuration(req.getDuration());
         slot.setSlotOrder(req.getSlotOrder());
         slot.setWeek(week);
-
         return slot;
     }
 
     private SyllabusWeek buildWeek(SyllabusWeekRequest req, Syllabus syllabus) {
         SyllabusWeek week = new SyllabusWeek();
-
         week.setWeekNumber(req.getWeekNumber());
         week.setSyllabus(syllabus);
-
         List<Slot> slots = new ArrayList<>();
-
         if (req.getSlots() != null && !req.getSlots().isEmpty()) {
             for (SlotRequest sReq : req.getSlots()) {
                 slots.add(buildSlot(sReq, week));
             }
         }
         week.setSlots(slots);
-
         return week;
     }
 }

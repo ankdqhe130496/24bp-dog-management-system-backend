@@ -2,14 +2,6 @@ package vn.edu.fpt.bdbp.common.dto;
 
 import vn.edu.fpt.bdbp.common.util.ResponseCode;
 
-/**
- *
- * CREATE BY: AnKDQ
- * CREATE DATE: 25/01/2026
- * UPDATE BY: ANKDQ
- * UPDATE DATE: 06/02/2026
- *  *
- */
 public record ApiResponse<T>(
         boolean success,
         ResponseCode code,
