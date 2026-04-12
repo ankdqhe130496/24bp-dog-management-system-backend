@@ -32,6 +32,7 @@ public class CriteriaMapper {
         Criteria entity = new Criteria();
         entity.setCriteriaName(dto.getCriteriaName());
         entity.setDescription(dto.getDescription());
+        entity.setMaxScore(dto.getMaxScore());
         return entity;
     }
 

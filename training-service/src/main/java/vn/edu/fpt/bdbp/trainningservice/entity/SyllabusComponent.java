@@ -21,7 +21,7 @@ public class SyllabusComponent {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String name; // TEST, FINAL, KTTX, KTĐK...
+    private String name;
     private Double weight;
 
     @ManyToOne

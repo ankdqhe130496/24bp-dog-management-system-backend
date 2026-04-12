@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface FeedingMealItemRepository extends JpaRepository<FeedingMealItem, Long> {
     List<FeedingMealItem> findByFeedingMeal_IdOrderByIdAsc(Long feedingMealId);
+
+    List<FeedingMealItem> findByFeedingMeal_FeedingPlan_Id(Long feedingPlanId);
 }

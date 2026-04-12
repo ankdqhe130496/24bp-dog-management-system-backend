@@ -19,4 +19,5 @@ public class ApiConstants {
     public static final String API_TRAINING_SUBJECT = API_TRAINING + "/subjects";
     public static final String API_TRAINING_SYLLABUS = API_TRAINING + "/syllabuses";
     public static final String API_TRAINING_TIMETABLE = API_TRAINING + "/timetable";
+    public static final String API_TRAINING_CLASS = API_TRAINING + "/classes";
 }

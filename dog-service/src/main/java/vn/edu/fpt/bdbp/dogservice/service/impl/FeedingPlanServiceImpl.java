@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.dogservice.service.impl;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
@@ -18,7 +19,10 @@ import vn.edu.fpt.bdbp.dogservice.util.validator.DogStatusTransitionValidator;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class FeedingPlanServiceImpl implements FeedingPlanService {
@@ -392,6 +396,95 @@ public class FeedingPlanServiceImpl implements FeedingPlanService {
     private void applyAuditOnUpdate(FeedingPlan plan) {
         plan.setUpdatedAt(DateUtil.now());
         plan.setUpdatedBy(currentUsername());
+    }
+
+    @Override
+    public DogFeedingStatisticsResponseDto getFeedingStatistics() {
+        LocalDateTime atTime = DateUtil.now();
+        Map<Long, FeedingMacroSummaryDto> planMacroCache = new HashMap<>();
+
+        Map<Long, StatusAccumulator> byStatus = new HashMap<>();
+        for (DogStatus st : dogStatusRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))) {
+            byStatus.put(st.getId(), new StatusAccumulator(st.getId(), st.getStatusName()));
+        }
+
+        long totalLiving = 0;
+        BigDecimal grandCost = BigDecimal.ZERO;
+        FeedingMacroSummaryDto grandMacro = emptyMacro();
+
+        List<Dog> all = dogRepository.findAll();
+        for (Dog dog : all) {
+            if (dog.isDeath()) {
+                continue;
+            }
+            totalLiving++;
+            if (dog.getDogStatus() == null) {
+                continue;
+            }
+            Long statusId = dog.getDogStatus().getId();
+            StatusAccumulator acc = byStatus.computeIfAbsent(
+                    statusId,
+                    id -> new StatusAccumulator(id, dog.getDogStatus().getStatusName()));
+            acc.dogCount++;
+
+            FeedingPlan plan = resolveCurrentPlanForDog(dog.getDogCode(), atTime);
+            if (plan == null) {
+                continue;
+            }
+            BigDecimal dailyCost = plan.getDailyCostCap() != null ? plan.getDailyCostCap() : BigDecimal.ZERO;
+            grandCost = grandCost.add(dailyCost);
+            acc.totalDailyCost = acc.totalDailyCost.add(dailyCost);
+
+            FeedingMacroSummaryDto macro = planMacroCache.computeIfAbsent(plan.getId(), pid -> {
+                List<FeedingMealItem> items = feedingMealItemRepository.findByFeedingMeal_FeedingPlan_Id(pid);
+                return feedingPlanMapper.summarize(items);
+            });
+            grandMacro = addMacros(grandMacro, macro);
+            acc.dailyPortion = addMacros(acc.dailyPortion, macro);
+        }
+
+        List<DogStatusFeedingStatsDto> rows = new ArrayList<>();
+        for (StatusAccumulator acc : byStatus.values()) {
+            rows.add(new DogStatusFeedingStatsDto(
+                    acc.statusId,
+                    acc.statusName,
+                    acc.dogCount,
+                    acc.totalDailyCost,
+                    acc.dailyPortion));
+        }
+        rows.sort(Comparator.comparing(DogStatusFeedingStatsDto::getDogStatusId, Comparator.nullsLast(Long::compareTo)));
+
+        return new DogFeedingStatisticsResponseDto(totalLiving, grandCost, grandMacro, rows);
+    }
+
+    private static FeedingMacroSummaryDto emptyMacro() {
+        BigDecimal z = BigDecimal.ZERO;
+        return new FeedingMacroSummaryDto(z, z, z, z, z);
+    }
+
+    private static FeedingMacroSummaryDto addMacros(FeedingMacroSummaryDto a, FeedingMacroSummaryDto b) {
+        if (b == null) {
+            return a;
+        }
+        return new FeedingMacroSummaryDto(
+                a.getTotalWeightG().add(b.getTotalWeightG()),
+                a.getTotalProteinG().add(b.getTotalProteinG()),
+                a.getTotalFatG().add(b.getTotalFatG()),
+                a.getTotalCarbG().add(b.getTotalCarbG()),
+                a.getTotalFiberG().add(b.getTotalFiberG()));
+    }
+
+    private static final class StatusAccumulator {
+        final Long statusId;
+        final String statusName;
+        long dogCount;
+        BigDecimal totalDailyCost = BigDecimal.ZERO;
+        FeedingMacroSummaryDto dailyPortion = emptyMacro();
+
+        StatusAccumulator(Long statusId, String statusName) {
+            this.statusId = statusId;
+            this.statusName = statusName;
+        }
     }
 
     private static String currentUsername() {

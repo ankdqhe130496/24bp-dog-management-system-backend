@@ -9,12 +9,6 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.Date;
 
-/**
- * CREATE BY: Hoclhhe176114
- * CREATE DATE:06/02/2026
- * UPDATE BY: AnKDQHE130496
- * UPDATE DATE: 17/03/2026
- */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -38,7 +38,7 @@ public class SyllabusServiceImpl implements SyllabusService {
 
     @Override
     @Transactional
-    public void createSyllabus(SyllabusRequest request, String username) {
+    public Syllabus createSyllabus(SyllabusRequest request, String username) {
         Subject subject = subjectRepository.findById(request.getSubjectId())
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
 
@@ -48,7 +48,7 @@ public class SyllabusServiceImpl implements SyllabusService {
         syllabus.setCreateBy(username);
         syllabus.setCreateAt(DateUtil.now());
         syllabus.setActive(true);
-        syllabusRepository.save(syllabus);
+        return  syllabusRepository.save(syllabus);
     }
 
     @Override
