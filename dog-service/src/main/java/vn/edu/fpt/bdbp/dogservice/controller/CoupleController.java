@@ -76,4 +76,5 @@ public class CoupleController {
         CoupleResponseDto updated = coupleService.updateCoupleStatus(coupleId, dto.getStatus());
         return ResponseEntity.ok(ApiResponse.success(updated));
     }
+
 }
