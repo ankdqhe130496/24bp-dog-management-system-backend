@@ -38,6 +38,12 @@ public class DogController {
         );
     }
 
+    /** Lấy toàn bộ chó (không phân trang). */
+    @GetMapping("/all")
+    public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogsWithoutPaging() {
+        return ResponseEntity.ok(ApiResponse.success(dogService.getAllDog()));
+    }
+
     /** Lấy chi tiết một chó theo dogCode. */
     @GetMapping("/{dogCode}")
     public ResponseEntity<ApiResponse<DogResponseDto>> getDogByDogCode(@PathVariable String dogCode) {
