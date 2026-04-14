@@ -5,7 +5,9 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
+import vn.edu.fpt.bdbp.dogservice.util.enums.DogHistoryType;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface DogService {
@@ -14,6 +16,8 @@ public interface DogService {
      * Lấy tất cả chó.
      **/
     List<DogResponseDto> getAllDog();
+
+    List<DogResponseDto> searchDogs(String keyword, Long statusId, Long breedId, String unitCode, Boolean death);
 
     /**
      * Lấy chó theo mã chó (dogCode).
@@ -33,7 +37,7 @@ public interface DogService {
     /**
      * Cập nhật trạng thái chó (dog_status_id).
      **/
-    DogResponseDto updateDogStatus(String dogCode, Long statusId);
+    DogResponseDto updateDogStatus(String dogCode, DogUpdateDto dto);
 
     /**
      * Gán hoặc bỏ gán cặp đôi cho chó (coupleId = null thì bỏ gán).
@@ -44,6 +48,14 @@ public interface DogService {
      * Lấy lịch sử trạng thái của chó.
      **/
     List<DogHistoryResponseDto> getDogHistory(String dogCode);
+
+    List<DogHistoryResponseDto> searchDogHistory(
+            String dogCode,
+            DogHistoryType historyType,
+            LocalDateTime fromTime,
+            LocalDateTime toTime,
+            String keyword
+    );
 
     /**
      * Cập nhật riêng trạng thái sẵn sàng phối (chó cái chó giống).

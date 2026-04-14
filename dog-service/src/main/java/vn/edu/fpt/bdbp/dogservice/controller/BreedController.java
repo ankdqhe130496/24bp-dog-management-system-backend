@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
-import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedingReadinessUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.BreedCreateDto;
@@ -18,8 +17,6 @@ import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
 import vn.edu.fpt.bdbp.dogservice.service.BreedService;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
-
-import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.API_PREFIX + "/dogs")
@@ -58,25 +55,6 @@ public class BreedController {
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("breedId") Long breedId) {
         breedService.delete(breedId);
         return ResponseEntity.ok(ApiResponse.success(null));
-    }
-
-    /** Chó cái chó giống sẵn sàng phối (khi đã chọn chó đực chó giống). */
-    @GetMapping("/breeding/females-ready")
-    public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> listFemaleBreedingReady(
-            @RequestParam String maleDogCode,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.success(
-                PaginationUtil.paginate(dogService.listFemaleBreedingReadyForMale(maleDogCode), page, size)));
-    }
-
-    /** Danh sách option sẵn sàng phối (tiếng Việt). */
-    @GetMapping("/breeding/readiness/options")
-    public ResponseEntity<ApiResponse<PagedResponseDto<String>>> getBreedingReadinessOptions(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.success(
-                PaginationUtil.paginate(dogService.getBreedingReadinessOptions(), page, size)));
     }
 
     /** Cập nhật sẵn sàng phối cho một chó cái chó giống. */

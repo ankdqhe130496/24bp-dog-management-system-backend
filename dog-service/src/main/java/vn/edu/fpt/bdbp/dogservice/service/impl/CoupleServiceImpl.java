@@ -13,10 +13,13 @@ import vn.edu.fpt.bdbp.dogservice.mapper.DogMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CoupleRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.service.CoupleService;
+import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
+import vn.edu.fpt.bdbp.dogservice.util.enums.DogStatusCode;
 import vn.edu.fpt.bdbp.dogservice.util.enums.CoupleStatus;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 import vn.edu.fpt.bdbp.dogservice.util.enums.ParentSource;
 import vn.edu.fpt.bdbp.dogservice.util.validator.CoupleStatusTransitionValidator;
+import vn.edu.fpt.bdbp.dogservice.util.validator.DogStatusTransitionValidator;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -64,6 +67,7 @@ public class CoupleServiceImpl implements CoupleService {
         if (mom.getGender() != Gender.FEMALE) {
             throw new BadRequestException("Mã chó mẹ không phải giới tính cái.");
         }
+        validateNoInbreedingWithinThreeGenerations(dad, mom);
         Couple couple = coupleMapper.createDtoToNewEntity(dto);
         Couple saved = coupleRepository.save(couple);
         return coupleMapper.entityToResponseDto(saved);
@@ -123,5 +127,59 @@ public class CoupleServiceImpl implements CoupleService {
         couple.setStatus(newStatus);
         Couple saved = coupleRepository.save(couple);
         return coupleMapper.entityToResponseDto(saved);
+    }
+
+    @Override
+    public List<DogResponseDto> getBreedingMaleDogs(Long breedId, String keyword) {
+        String kw = normalizeKeyword(keyword);
+        return dogRepository.findAliveByGenderAndOptionalBreedAndKeyword(Gender.MALE, breedId, kw).stream()
+                .filter(d -> isBreedingWorkflowStatus(d))
+                .map(dogMapper::entityToResponseDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DogResponseDto> getBreedingFemaleReadyDogs(Long breedId, String keyword) {
+        String kw = normalizeKeyword(keyword);
+        return dogRepository.findAliveFemaleReadyByOptionalBreedAndKeyword(
+                        Gender.FEMALE,
+                        BreedingReadinessStatus.READY,
+                        breedId,
+                        kw)
+                .stream()
+                .filter(this::isBreedingWorkflowStatus)
+                .map(dogMapper::entityToResponseDto)
+                .collect(Collectors.toList());
+    }
+
+    private static String normalizeKeyword(String keyword) {
+        if (keyword == null) {
+            return null;
+        }
+        String t = keyword.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private boolean isBreedingWorkflowStatus(Dog dog) {
+        if (dog.getDogStatus() == null) {
+            return false;
+        }
+        try {
+            return DogStatusTransitionValidator.resolveWorkflowCode(dog.getDogStatus()) == DogStatusCode.BREEDING;
+        } catch (BadRequestException ex) {
+            return false;
+        }
+    }
+
+    private void validateNoInbreedingWithinThreeGenerations(Dog dad, Dog mom) {
+        long sharedAncestorCount = dogRepository.countSharedAncestorsWithinGenerations(
+                dad.getDogCode(),
+                mom.getDogCode(),
+                3
+        );
+        if (sharedAncestorCount > 0) {
+            throw new BadRequestException(
+                    "Không thể tạo cặp phối giống: chó đực và chó cái có quan hệ huyết thống trong 3 đời.");
+        }
     }
 }
