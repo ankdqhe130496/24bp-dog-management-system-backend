@@ -274,7 +274,15 @@ public class Mapper {
                 .location(e.getLocation())
                 .note(e.getNote())
                 .semesterId(e.getSemester().getId())
-                .syllabusSlotId(e.getSyllabusSlot().getId())
+
+                .syllabusSlotId(e.getSyllabusSlot() != null ? e.getSyllabusSlot().getId() : null)
+
+                .classIds(e.getClasses() != null ?
+                        e.getClasses().stream().map(ClassEntity::getId).toList() :
+                        new ArrayList<>())
+                .classNames(e.getClasses() != null ?
+                        e.getClasses().stream().map(ClassEntity::getName).toList() :
+                        new ArrayList<>())
                 .build();
     }
 

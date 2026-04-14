@@ -135,39 +135,41 @@ public class ClassServiceImpl implements ClassService {
 
     @Transactional
     @Override
-    public void addTimetableToClasses(List<Long> classIds, TimetableRequest request, String username) {
-
-        if (classIds == null || classIds.isEmpty()) {
-            throw new BadRequestException("Phải chọn ít nhất một lớp");
+    public void addTimetableToClasses(List<Long> classIds, List<TimetableRequest> requests, String username) {
+        if (requests == null || requests.isEmpty()) {
+            throw new BadRequestException("Danh sách lớp và thông tin chi tiết không được trống");
         }
 
-        List<ClassEntity> classes = classRepository.findAllById(classIds);
-        if (classes.size() != classIds.size()) {
-            throw new BadRequestException("Một số lớp không tồn tại");
-        }
-
-        TimetableEntry entry = new TimetableEntry();
-        entry.setDate(request.getDate());
-        entry.setStartTime(request.getStartTime());
-        entry.setEndTime(request.getEndTime());
-        entry.setSlotIndex(request.getSlotIndex());
-        entry.setSubjectName(request.getSubjectName());
-        entry.setTeacher(request.getTeacher());
-        entry.setLocation(request.getLocation());
-        entry.setNote(request.getNote());
-        entry.setSemester(classes.get(0).getSemester());
-
-        if (request.getSyllabusSlotId() != null) {
-            Slot slot = slotRepository.findById(request.getSyllabusSlotId())
+        Slot slot = null;
+        Long syllabusSlotId = requests.get(0).getSyllabusSlotId();
+        if (syllabusSlotId != null) {
+            slot = slotRepository.findById(syllabusSlotId)
                     .orElseThrow(() -> new BadRequestException("Slot không tồn tại"));
+        }
+
+        for (TimetableRequest req : requests) {
+            // Tìm lớp theo classId có trong từng request chi tiết
+            ClassEntity clazz = classRepository.findById(req.getClassId())
+                    .orElseThrow(() -> new BadRequestException("Lớp không tồn tại ID: " + req.getClassId()));
+
+            TimetableEntry entry = new TimetableEntry();
+            entry.setDate(req.getDate());
+            entry.setStartTime(req.getStartTime());
+            entry.setEndTime(req.getEndTime());
+            entry.setSlotIndex(req.getSlotIndex());
+            entry.setSubjectName(req.getSubjectName());
+            entry.setTeacher(req.getTeacher() != null && !req.getTeacher().isBlank()
+                    ? req.getTeacher() : clazz.getTeacherName());
+            entry.setLocation(req.getLocation());
+
+            entry.setNote(req.getNote());
+            entry.setSemester(clazz.getSemester());
             entry.setSyllabusSlot(slot);
-        }
 
-        for (ClassEntity clazz : classes) {
+
             entry.addClass(clazz);
+            timetableRepository.save(entry);
         }
-
-        timetableRepository.save(entry);
     }
 
     @Override
@@ -198,5 +200,13 @@ public class ClassServiceImpl implements ClassService {
         ClassEntity clazz = classRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
         classRepository.delete(clazz);
+    }
+
+    @Override
+    public List<ClassResponse> getClassesBySemester(Long semesterId) {
+        return classRepository.findBySemesterId(semesterId)
+                .stream()
+                .map(Mapper::toClassResponse)
+                .toList();
     }
 }
