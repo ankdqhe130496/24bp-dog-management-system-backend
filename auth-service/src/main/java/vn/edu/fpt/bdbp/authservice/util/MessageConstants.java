@@ -41,4 +41,6 @@ public class MessageConstants {
 
     // ==================== HISTORY ====================
     public static final String HISTORY_LOG_SUCCESS = "history.log.success";
+
+
 }

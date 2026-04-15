@@ -6,8 +6,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import vn.edu.fpt.bdbp.authservice.dto.RoleDetailResponse;
 import vn.edu.fpt.bdbp.authservice.dto.RoleRequest;
 import vn.edu.fpt.bdbp.authservice.dto.RoleResponse;
+import vn.edu.fpt.bdbp.authservice.entity.RoleEntity;
 import vn.edu.fpt.bdbp.authservice.service.RoleService;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.util.AuthServiceUtil;
@@ -27,7 +29,18 @@ public class RoleController {
     private final RoleService roleService;
     private final UserHistoryService userHistoryService;
     private final MessageUtil messageUtil;
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_MANAGE')")
+    public ResponseEntity<ApiResponse<RoleDetailResponse>> GetPermissionbyId(
+            @PathVariable Long id,
 
+            HttpServletRequest httpRequest
+    ) {
+        String username = AuthServiceUtil.getUsername(httpRequest);
+        userHistoryService.log(username, "ROLE_MANAGE", messageUtil.getMessage(MessageConstants.ROLE_ASSIGN_PERMISSION_ACTION), true, messageUtil.getMessage(MessageConstants.ROLE_ASSIGN_PERMISSION_SUCCESS));
+        RoleEntity role = roleService.getById(id);
+        return ResponseEntity.ok(ApiResponse.success(RoleMapper.toRoleDetailResponse(role)));
+    }
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_MANAGE')")
     public ResponseEntity<ApiResponse<RoleResponse>> createRole(
