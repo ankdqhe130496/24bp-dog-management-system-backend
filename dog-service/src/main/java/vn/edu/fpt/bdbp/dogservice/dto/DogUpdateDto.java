@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -53,4 +54,7 @@ public class DogUpdateDto {
      * Gửi null nếu không đổi; chỉ hợp lệ khi chó cái + chó giống + còn sống (READY / Chưa sẵn sàng).
      */
     private BreedingReadinessStatus breedingReadiness;
+
+    /** Optional business event time, mainly used for status/history logging. */
+    private LocalDateTime eventTime;
 }

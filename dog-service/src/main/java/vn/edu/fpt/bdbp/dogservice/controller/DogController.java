@@ -5,7 +5,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
-import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
@@ -31,17 +30,29 @@ public class DogController {
     /** Lấy danh sách tất cả chó. */
     @GetMapping
     public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> getAllDogs(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long statusId,
+            @RequestParam(required = false) Long breedId,
+            @RequestParam(required = false) String unitCode,
+            @RequestParam(required = false) Boolean death,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(
-                ApiResponse.success(PaginationUtil.paginate(dogService.getAllDog(), page, size))
+                ApiResponse.success(PaginationUtil.paginate(
+                        dogService.searchDogs(keyword, statusId, breedId, unitCode, death),
+                        page, size))
         );
     }
 
     /** Lấy toàn bộ chó (không phân trang). */
     @GetMapping("/all")
-    public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogsWithoutPaging() {
-        return ResponseEntity.ok(ApiResponse.success(dogService.getAllDog()));
+    public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogsWithoutPaging(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long statusId,
+            @RequestParam(required = false) Long breedId,
+            @RequestParam(required = false) String unitCode,
+            @RequestParam(required = false) Boolean death) {
+        return ResponseEntity.ok(ApiResponse.success(dogService.searchDogs(keyword, statusId, breedId, unitCode, death)));
     }
 
     /** Lấy chi tiết một chó theo dogCode. */
@@ -78,10 +89,10 @@ public class DogController {
     @PatchMapping("/{dogCode}/status")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogStatus(
             @PathVariable String dogCode,
-            @RequestParam Long statusId
+            @RequestBody DogUpdateDto dto
     ) {
         return ResponseEntity.ok(
-                ApiResponse.success(dogService.updateDogStatus(dogCode, statusId))
+                ApiResponse.success(dogService.updateDogStatus(dogCode, dto))
         );
     }
 
