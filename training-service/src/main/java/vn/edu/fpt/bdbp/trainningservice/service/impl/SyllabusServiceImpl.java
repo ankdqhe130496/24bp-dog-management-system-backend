@@ -127,9 +127,13 @@ public class SyllabusServiceImpl implements SyllabusService {
     public List<Syllabus> getAll() {
         return syllabusRepository.findAll();
     }
+
     @Override
-    public Page<Syllabus> getAll(int page, int size) {
+    public Page<Syllabus> getAll(String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        if (search != null && !search.trim().isEmpty()) {
+            return syllabusRepository.findAllAndSearch(search, pageable);
+        }
         return syllabusRepository.findAll(pageable);
     }
 

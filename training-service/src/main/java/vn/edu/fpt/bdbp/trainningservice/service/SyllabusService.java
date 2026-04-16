@@ -17,6 +17,6 @@ public interface SyllabusService {
     List<Syllabus> getBySubjectId(Long subjectId);
     List<SyllabusComponent> getBySyllabusId(Long syllabusId);
     List<Syllabus> getAll();
-    Page<Syllabus> getAll(int page, int size);
+    Page<Syllabus> getAll(String search, int page, int size);
 
 }
