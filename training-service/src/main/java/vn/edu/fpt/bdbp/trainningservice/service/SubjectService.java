@@ -10,7 +10,6 @@ public interface  SubjectService {
     Subject update(Long id, SubjectRequest request);
     void delete(Long id);
     List<Subject> getAll();
-    Page<Subject> getAll(int page, int size);
+    Page<Subject> getAll(String search, int page, int size);
     Subject findById(Long id);
-
 }

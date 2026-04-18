@@ -17,6 +17,8 @@ import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.trainningservice.util.TrainingServiceUtil;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(ApiConstants.API_TRAINING_TIMETABLE)
 @RequiredArgsConstructor
@@ -59,5 +61,16 @@ public class TimetableController {
                 true,
                 messageUtil.getMessage(MessageConstants.TIMETABLE_DELETE_SUCCESS));
         return ResponseEntity.ok( ApiResponse.success(messageUtil.getMessage(MessageConstants.TIMETABLE_DELETE_SUCCESS)));
+    }
+
+    @GetMapping("/semester/{semesterId}")
+    public ResponseEntity<ApiResponse<List<TimetableResponse>>> getBySemester(@PathVariable Long semesterId) {
+        List<TimetableEntry> entries = timetableService.getBySemester(semesterId);
+
+        List<TimetableResponse> response = entries.stream()
+                .map(Mapper::toTimetableResponse)
+                .toList();
+
+        return ResponseEntity.ok(ApiResponse.success(response));
     }
 }

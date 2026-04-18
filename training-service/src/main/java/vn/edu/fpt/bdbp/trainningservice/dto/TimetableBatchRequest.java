@@ -8,6 +8,6 @@ import java.util.List;
 @Getter
 @Setter
 public class TimetableBatchRequest {
-    private List<Long> classIds;
+    private List<TimetableRequest> classDetails;
     private TimetableRequest timetable;
 }

@@ -7,12 +7,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectRequest;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.repository.*;
 import vn.edu.fpt.bdbp.trainningservice.service.SemesterSubjectService;
-import org.springframework.transaction.annotation.Transactional;
 import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
@@ -30,11 +30,11 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     private final MajorRepository majorRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
     private final SyllabusRepository syllabusRepository;
+    private final MajorSubjectTemplateRepository majorTemplateRepository; // Nhớ khai báo thêm cái này
     private final MessageUtil messageUtil;
 
     @Override
     public SemesterSubject create(Long semesterId, Long subjectId, Long majorId) {
-
         Semester semester = semesterRepository.findById(semesterId)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SEMESTER_NOT_EXIST)));
         Subject subject = subjectRepository.findById(subjectId)
@@ -91,6 +91,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     @Override
     @Transactional
     public void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects) {
+        // 1. Kiểm tra Semester & Major
         Semester semester = semesterRepository.findById(semesterId)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SEMESTER_NOT_EXIST)));
         Major major = null;
@@ -103,26 +104,48 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             }
         }
 
+        // 2. Logic cập nhật/thêm mới SemesterSubject (Giữ logic cũ của Học)
         for (SubjectRequest request : subjects) {
             Subject subject = subjectRepository.findById(request.getId())
                     .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
-            if(!semesterSubjectRepository.existsBySemesterIdAndSubjectId(semesterId, subject.getId())){
-                SemesterSubject ss = new SemesterSubject();
-                ss.setSemester(semester);
-                ss.setMajor(major);
-                ss.setSubject(subject);
-                ss.setWeight(request.getWeight());
-                if(request.getSyllabusId() !=null){
-                    Syllabus syllabus = syllabusRepository.findById(request.getSyllabusId())
-                            .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SYLLABUS_NOT_EXIST)));
-                    ss.setSyllabus(syllabus);
-                    syllabus.setSubject(ss.getSubject());
 
+            // Tìm bản ghi cũ để update, nếu không có mới new
+            SemesterSubject ss = semesterSubjectRepository
+                    .findBySemesterIdAndSubjectId(semesterId, subject.getId())
+                    .orElse(new SemesterSubject());
+
+            ss.setSemester(semester);
+            ss.setMajor(major);
+            ss.setSubject(subject);
+            ss.setWeight(request.getWeight());
+
+            if(request.getSyllabusId() != null){
+                Syllabus syllabus = syllabusRepository.findById(request.getSyllabusId())
+                        .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SYLLABUS_NOT_EXIST)));
+                ss.setSyllabus(syllabus);
+            }
+            semesterSubjectRepository.save(ss);
+        }
+
+        // 3. Cập nhật Khung mẫu (Template)
+        if (majorId != null) {
+            majorTemplateRepository.deleteByMajorId(majorId);
+            for (SubjectRequest req : subjects) {
+                Subject s = subjectRepository.findById(req.getId()).orElse(null);
+                if (s != null) {
+                    MajorSubjectTemplate newTemplate = new MajorSubjectTemplate();
+                    newTemplate.setMajor(major);
+                    newTemplate.setSubject(s);
+                    newTemplate.setWeight(req.getWeight());
+                    majorTemplateRepository.save(newTemplate);
                 }
-                semesterSubjectRepository.save(ss);
             }
         }
-        semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
+
+        // Xóa record placeholder (subject = null)
+        if (majorId != null) {
+            semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
+        }
     }
 
     @Override
@@ -131,23 +154,16 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
                 .findBySemesterIdAndMajorIdAndSubjectIsNotNull(semesterId, majorId);
         List<SemesterSubject> commonSubjects = semesterSubjectRepository
                 .findBySemesterIdAndMajorIsNullAndSubjectIsNotNull(semesterId);
-        return Stream.concat(
-                        commonSubjects.stream(),
-                        majorSubjects.stream()
-                )
+        return Stream.concat(commonSubjects.stream(), majorSubjects.stream())
                 .filter(s -> s.getSubject() != null)
                 .distinct()
                 .toList();
     }
 
     @Override
-    public Page<SemesterSubject> getSubjectsIncludingCommon(
-            Long semesterId, Long majorId, int page, int size
-    ) {
+    public Page<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
-
-        return semesterSubjectRepository
-                .findBySemesterAndMajorOrDefault(semesterId, majorId, pageable);
+        return semesterSubjectRepository.findBySemesterAndMajorOrDefault(semesterId, majorId, pageable);
     }
 
     @Override

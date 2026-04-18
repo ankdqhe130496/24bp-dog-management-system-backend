@@ -20,12 +20,12 @@ public interface GradeService {
     void addScore(Long gradeId, Long subjectId, Long componentId, Double value);
     Double calculateAverage(Long gradeId, Long subjectId);
     List<Grade> getAllGrades();
-    Page<Grade> getAllGrades(int page, int size);
+    Page<Grade> getAllGrades(Integer status, int page, int size);
     List<GradeDetail> getDetailByGradeId(Long gradeId);
     List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId);
     Page<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId, int page, int size);
     void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId);
     void updateSatus(Long gradeId, int status, String username);
     List<Grade> findByStatus(int status);
-    Page<Grade> findByStatus(int status, int page, int size);
+    Page<Grade> findByStatus(int status, String search, int page, int size);
 }

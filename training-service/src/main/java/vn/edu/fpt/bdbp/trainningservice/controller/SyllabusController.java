@@ -54,9 +54,10 @@ public class SyllabusController {
     @PreAuthorize("hasAuthority('SYLLABUS_VIEW')")
     public ResponseEntity<ApiResponse<Page<SyllabusListResponse>>> getBySubject(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search
     ) {
-        Page<Syllabus> list = syllabusService.getAll(page, size);
+        Page<Syllabus> list = syllabusService.getAll(search,page, size);
         return ResponseEntity.ok(ApiResponse.success(list.map(Mapper::toSyllabusListResponse)));
     }
 

@@ -51,8 +51,12 @@ public class SubjectServiceImpl implements SubjectService {
     }
 
     @Override
-    public Page<Subject> getAll(int page, int size) {
+    public Page<Subject> getAll(String search,int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+
+        if (search != null && !search.trim().isEmpty()) {
+            return repository.findAllAndSearch(search, pageable);
+        }
         return repository.findAll(pageable);
     }
 
@@ -65,5 +69,4 @@ public class SubjectServiceImpl implements SubjectService {
         return repository.findById(id)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
     }
-
 }

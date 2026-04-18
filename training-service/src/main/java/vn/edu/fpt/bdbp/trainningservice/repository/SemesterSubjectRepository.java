@@ -64,4 +64,8 @@ public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject
     List<SemesterSubject> findBySemesterIdAndSubjectIsNotNull(Long semesterId);
     Page<SemesterSubject> findBySemesterIdAndSubjectIsNotNull(Long semesterId, Pageable pageable);
     boolean existsBySemesterIdAndSubjectId(Long semesterId, Long subjectId);
+    //06/04/2026
+    void deleteBySemesterIdAndMajorId(Long semesterId, Long majorId);
+
+    void deleteBySemesterIdAndMajorIsNull(Long semesterId);
 }

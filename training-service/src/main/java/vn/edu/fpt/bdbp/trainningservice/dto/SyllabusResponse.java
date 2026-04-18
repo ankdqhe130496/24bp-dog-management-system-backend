@@ -17,7 +17,7 @@ public class SyllabusResponse {
     private String assessment;
     private Long subjectId;
     private String subjectName;
-    private Integer version;
+    private Double version;
     private Boolean active;
     private List<SyllabusComponentResponse> components;
     private List<SyllabusWeekResponse> weeks;

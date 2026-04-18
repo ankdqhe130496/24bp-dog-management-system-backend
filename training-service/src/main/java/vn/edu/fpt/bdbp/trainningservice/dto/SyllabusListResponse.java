@@ -17,7 +17,7 @@ public class SyllabusListResponse {
     private String assessment;
     private Long subjectId;
     private String subjectName;
-    private Integer version;
+    private Double version;
     private Boolean active;
     private String createBy;
     private LocalDateTime createAt;

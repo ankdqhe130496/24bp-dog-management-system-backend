@@ -55,9 +55,10 @@ public class SubjectController {
     @PreAuthorize("hasAuthority('SUBJECT_VIEW')")
     public ResponseEntity<ApiResponse<Page<SubjectResponse>>> getAll(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search
     ) {
-        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll(page, size).map(Mapper::toSubjectResponse)));
+        return ResponseEntity.ok(ApiResponse.success(subjectService.getAll(search,page, size).map(Mapper::toSubjectResponse)));
     }
 
     @PutMapping("/{id}")

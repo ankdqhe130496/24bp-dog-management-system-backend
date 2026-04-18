@@ -28,7 +28,7 @@ public class Syllabus {
     @ManyToOne
     @JoinColumn(name = "subject_id", nullable = false)
     private Subject subject;
-    private Integer version;
+    private Double version;
     private Boolean active;
     @Column(name="create_by")
     private String createBy;
