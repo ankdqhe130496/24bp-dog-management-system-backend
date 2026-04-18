@@ -26,7 +26,10 @@ public class DogHistoryResponseDto {
     private LocalDate birthDate;
     private String gender;
     private Long breedId;
+    private String breedName;
     private Long coupleId;
+    private String coupleDadDogCode;
+    private String coupleMomDogCode;
     private String color;
     private String unitCode;
     private String unitName;

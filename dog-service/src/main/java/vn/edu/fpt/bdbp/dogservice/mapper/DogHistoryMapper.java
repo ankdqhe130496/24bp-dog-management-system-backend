@@ -30,7 +30,10 @@ public class DogHistoryMapper {
         dto.setBirthDate(entity.getBirthDate());
         dto.setGender(entity.getGender());
         dto.setBreedId(entity.getBreedId());
+        dto.setBreedName(entity.getBreedName());
         dto.setCoupleId(entity.getCoupleId());
+        dto.setCoupleDadDogCode(entity.getCoupleDadDogCode());
+        dto.setCoupleMomDogCode(entity.getCoupleMomDogCode());
         dto.setColor(entity.getColor());
         dto.setUnitCode(entity.getUnitCode());
         dto.setUnitName(entity.getUnitName());
@@ -69,7 +72,10 @@ public class DogHistoryMapper {
             history.setBirthDate(dog.getBirthDate());
             history.setGender(dog.getGender() != null ? dog.getGender().name() : null);
             history.setBreedId(dog.getBreed() != null ? dog.getBreed().getId() : null);
+            history.setBreedName(dog.getBreed() != null ? dog.getBreed().getBreedName() : null);
             history.setCoupleId(dog.getCouple() != null ? dog.getCouple().getId() : null);
+            history.setCoupleDadDogCode(dog.getCouple() != null ? dog.getCouple().getDadDogCode() : null);
+            history.setCoupleMomDogCode(dog.getCouple() != null ? dog.getCouple().getMomDogCode() : null);
             history.setColor(dog.getColor());
             history.setUnitCode(dog.getUnitCode());
             history.setUnitName(dog.getUnitName());
