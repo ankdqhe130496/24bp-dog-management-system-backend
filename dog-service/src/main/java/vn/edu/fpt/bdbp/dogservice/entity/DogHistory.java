@@ -52,8 +52,17 @@ public class DogHistory {
     @Column(name = "breed_id")
     private Long breedId;
 
+    @Column(name = "breed_name", length = 100)
+    private String breedName;
+
     @Column(name = "couple_id")
     private Long coupleId;
+
+    @Column(name = "couple_dad_dog_code", length = 100)
+    private String coupleDadDogCode;
+
+    @Column(name = "couple_mom_dog_code", length = 100)
+    private String coupleMomDogCode;
 
     @Column(name = "color", length = 50)
     private String color;
