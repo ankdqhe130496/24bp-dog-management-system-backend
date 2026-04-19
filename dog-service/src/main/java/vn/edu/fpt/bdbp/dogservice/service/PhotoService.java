@@ -8,12 +8,12 @@ import java.util.List;
 public interface PhotoService {
 
     /**
-     * Upload một ảnh cho chó (dogCode phải tồn tại).
+     * Upload một ảnh cho chó (sau này: MinIO + lưu metadata {@link vn.edu.fpt.bdbp.dogservice.entity.Photo}).
      **/
     void uploadDogPhoto(String dogCode, MultipartFile file);
 
     /**
-     * Lấy danh sách ảnh của chó theo dogCode.
+     * Lấy danh sách metadata ảnh của chó theo dogCode.
      **/
     List<Photo> getPhotosByDogCode(String dogCode);
 }

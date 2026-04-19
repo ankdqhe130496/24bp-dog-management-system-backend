@@ -28,6 +28,20 @@ services:
     networks:
       - backend-net
 
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - backend-net
 
   zookeeper:
     image: confluentinc/cp-zookeeper:7.3.0
@@ -149,6 +163,14 @@ services:
         condition: service_healthy
       discovery-service:
         condition: service_started
+      minio:
+        condition: service_started
+    environment:
+      # Kết nối MinIO trong cùng network Docker (hostname = tên service: minio)
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_BUCKET=${MINIO_BUCKET:-dog-photos}
     networks:
       - backend-net
 
@@ -198,3 +220,4 @@ networks:
 
 volumes:
   mysql_data:
+  minio_data:

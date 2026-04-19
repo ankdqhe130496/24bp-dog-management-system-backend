@@ -110,7 +110,43 @@ public final class PermissionConstants {
 
             //TRAINING - SLOT
             new PermissionResponse(++i, "SLOT_VIEW", "SLOT", "VIEW", "Xem tiết học"),
-            new PermissionResponse(++i, "SLOT_CREATE", "SLOT", "CREATE", "Tạo tiết học")
+            new PermissionResponse(++i, "SLOT_CREATE", "SLOT", "CREATE", "Tạo tiết học"),
+
+            // DOG MODULE
+            new PermissionResponse(++i, "DOG_VIEW", "DOG", "VIEW", "Xem danh sách và chi tiết chó, lịch sử"),
+            new PermissionResponse(++i, "DOG_CREATE", "DOG", "CREATE", "Tạo chó mới"),
+            new PermissionResponse(++i, "DOG_UPDATE", "DOG", "UPDATE", "Cập nhật chó, trạng thái, cặp đôi, sẵn sàng phối"),
+            new PermissionResponse(++i, "BREED_VIEW", "BREED", "VIEW", "Xem giống chó"),
+            new PermissionResponse(++i, "BREED_CREATE", "BREED", "CREATE", "Thêm giống chó"),
+            new PermissionResponse(++i, "BREED_UPDATE", "BREED", "UPDATE", "Cập nhật giống chó"),
+            new PermissionResponse(++i, "BREED_DELETE", "BREED", "DELETE", "Xóa giống chó"),
+            new PermissionResponse(++i, "DOG_STATUS_VIEW", "DOG_STATUS", "VIEW", "Xem trạng thái chó (danh mục)"),
+            new PermissionResponse(++i, "DOG_STATUS_CREATE", "DOG_STATUS", "CREATE", "Thêm trạng thái chó"),
+            new PermissionResponse(++i, "DOG_STATUS_UPDATE", "DOG_STATUS", "UPDATE", "Cập nhật trạng thái chó"),
+            new PermissionResponse(++i, "DOG_STATUS_DELETE", "DOG_STATUS", "DELETE", "Xóa trạng thái chó"),
+            new PermissionResponse(++i, "COUPLE_VIEW", "COUPLE", "VIEW", "Xem cặp đôi, ứng viên phối"),
+            new PermissionResponse(++i, "COUPLE_CREATE", "COUPLE", "CREATE", "Tạo cặp đôi"),
+            new PermissionResponse(++i, "COUPLE_UPDATE", "COUPLE", "UPDATE", "Cập nhật trạng thái cặp đôi"),
+            new PermissionResponse(++i, "ACHIEVEMENT_VIEW", "ACHIEVEMENT", "VIEW", "Xem thành tích chó"),
+            new PermissionResponse(++i, "ACHIEVEMENT_CREATE", "ACHIEVEMENT", "CREATE", "Thêm thành tích"),
+            new PermissionResponse(++i, "ACHIEVEMENT_UPDATE", "ACHIEVEMENT", "UPDATE", "Cập nhật thành tích"),
+            new PermissionResponse(++i, "ACHIEVEMENT_DELETE", "ACHIEVEMENT", "DELETE", "Xóa thành tích"),
+            new PermissionResponse(++i, "CRITERIA_VIEW", "CRITERIA", "VIEW", "Xem tiêu chí đánh giá"),
+            new PermissionResponse(++i, "CRITERIA_CREATE", "CRITERIA", "CREATE", "Thêm tiêu chí"),
+            new PermissionResponse(++i, "CRITERIA_UPDATE", "CRITERIA", "UPDATE", "Cập nhật tiêu chí"),
+            new PermissionResponse(++i, "CRITERIA_DELETE", "CRITERIA", "DELETE", "Xóa tiêu chí"),
+            new PermissionResponse(++i, "DOG_CRITERIA_VIEW", "DOG_CRITERIA", "VIEW", "Xem tiêu chí gán cho chó"),
+            new PermissionResponse(++i, "DOG_CRITERIA_CREATE", "DOG_CRITERIA", "CREATE", "Gán tiêu chí cho chó"),
+            new PermissionResponse(++i, "DOG_CRITERIA_UPDATE", "DOG_CRITERIA", "UPDATE", "Cập nhật điểm tiêu chí chó"),
+            new PermissionResponse(++i, "DOG_CRITERIA_DELETE", "DOG_CRITERIA", "DELETE", "Bỏ gán tiêu chí chó"),
+            new PermissionResponse(++i, "FEEDING_VIEW", "FEEDING", "VIEW", "Xem kế hoạch ăn, thống kê"),
+            new PermissionResponse(++i, "FEEDING_CREATE", "FEEDING", "CREATE", "Tạo kế hoạch, bữa ăn, gán khẩu phần"),
+            new PermissionResponse(++i, "FEEDING_UPDATE", "FEEDING", "UPDATE", "Cập nhật kế hoạch ăn, kích hoạt"),
+            new PermissionResponse(++i, "FEEDING_DELETE", "FEEDING", "DELETE", "Xóa bữa ăn, món trong kế hoạch"),
+            new PermissionResponse(++i, "MEASUREMENT_VIEW", "MEASUREMENT", "VIEW", "Xem đo lường chó"),
+            new PermissionResponse(++i, "MEASUREMENT_CREATE", "MEASUREMENT", "CREATE", "Thêm đo lường chó"),
+            new PermissionResponse(++i, "PHOTO_VIEW", "PHOTO", "VIEW", "Xem ảnh chó"),
+            new PermissionResponse(++i, "PHOTO_CREATE", "PHOTO", "CREATE", "Upload ảnh chó")
 
     );
 }
