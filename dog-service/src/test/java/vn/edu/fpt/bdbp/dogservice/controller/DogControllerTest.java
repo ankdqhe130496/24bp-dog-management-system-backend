@@ -11,22 +11,25 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
-import vn.edu.fpt.bdbp.dogservice.config.MethodSecurityTestConfig;
+import vn.edu.fpt.bdbp.dogservice.config.WebMvcMethodSecurityImport;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
+import vn.edu.fpt.bdbp.dogservice.dto.DogUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 
 import java.util.Collections;
 import java.util.Map;
 
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(DogController.class)
-@Import(MethodSecurityTestConfig.class)
+@Import(WebMvcMethodSecurityImport.class)
 @AutoConfigureMockMvc(addFilters = false)
 class DogControllerTest {
 
@@ -74,6 +77,8 @@ class DogControllerTest {
         dto.setDogCode("D001");
         dto.setGender(Gender.MALE);
         dto.setDogStatusId(1L);
+        dto.setUnitCode("U01");
+        dto.setUnitName("Đơn vị 01");
 
         when(dogService.createDog(any(DogCreateDto.class))).thenReturn(new DogResponseDto());
 
@@ -81,6 +86,42 @@ class DogControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_VIEW")
+    void getAllDogsWithoutPaging_returnsOk() throws Exception {
+        when(dogService.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(get(BASE + "/all"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_returnsOk() throws Exception {
+        DogUpdateDto dto = new DogUpdateDto();
+        dto.setName("N");
+        dto.setGender(Gender.FEMALE);
+        dto.setDogStatusId(1L);
+        dto.setDeath(false);
+
+        when(dogService.updateDog(eq("D001"), any(DogUpdateDto.class))).thenReturn(new DogResponseDto());
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDogCouple_returnsOk() throws Exception {
+        when(dogService.updateDogCouple(eq("D001"), eq(5L))).thenReturn(new DogResponseDto());
+
+        mockMvc.perform(patch(BASE + "/D001/couple").param("coupleId", "5"))
+                .andExpect(status().isOk());
     }
 
     @Test
