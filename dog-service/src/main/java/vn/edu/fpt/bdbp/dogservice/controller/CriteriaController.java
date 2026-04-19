@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
@@ -29,6 +30,7 @@ public class CriteriaController {
 
     /** Lấy tất cả tiêu chí. */
     @GetMapping
+    @PreAuthorize("hasAuthority('CRITERIA_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<CriteriaResponseDto>>> getAllCriteria(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -38,17 +40,20 @@ public class CriteriaController {
 
     /** Lấy chi tiết một tiêu chí theo id. */
     @GetMapping("/{criteriaId}")
+    @PreAuthorize("hasAuthority('CRITERIA_VIEW')")
     public ResponseEntity<ApiResponse<CriteriaResponseDto>> getCriteriaById(@PathVariable Long criteriaId) {
         return ResponseEntity.ok(ApiResponse.success(criteriaService.getByCriteriaId(criteriaId)));
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('CRITERIA_CREATE')")
     public ResponseEntity<ApiResponse<CriteriaResponseDto>> create(@Valid @RequestBody CriteriaCreateDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(criteriaService.create(dto)));
     }
 
     @PutMapping("/{criteriaId}")
+    @PreAuthorize("hasAuthority('CRITERIA_UPDATE')")
     public ResponseEntity<ApiResponse<CriteriaResponseDto>> update(
             @PathVariable Long criteriaId,
             @Valid @RequestBody CriteriaUpdateDto dto) {
@@ -56,6 +61,7 @@ public class CriteriaController {
     }
 
     @DeleteMapping("/{criteriaId}")
+    @PreAuthorize("hasAuthority('CRITERIA_DELETE')")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long criteriaId) {
         criteriaService.delete(criteriaId);
         return ResponseEntity.ok(ApiResponse.success(null));

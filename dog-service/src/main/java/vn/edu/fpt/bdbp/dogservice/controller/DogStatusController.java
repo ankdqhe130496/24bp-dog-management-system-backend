@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
@@ -28,6 +29,7 @@ public class DogStatusController {
     private final DogStatusService dogStatusService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('DOG_STATUS_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<DogStatusResponseDto>>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -36,17 +38,20 @@ public class DogStatusController {
     }
 
     @GetMapping("/{dogStatusId}")
+    @PreAuthorize("hasAuthority('DOG_STATUS_VIEW')")
     public ResponseEntity<ApiResponse<DogStatusResponseDto>> getById(@PathVariable("dogStatusId") Long dogStatusId) {
         return ResponseEntity.ok(ApiResponse.success(dogStatusService.getById(dogStatusId)));
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('DOG_STATUS_CREATE')")
     public ResponseEntity<ApiResponse<DogStatusResponseDto>> create(@Valid @RequestBody DogStatusCreateDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(dogStatusService.create(dto)));
     }
 
     @PutMapping("/{dogStatusId}")
+    @PreAuthorize("hasAuthority('DOG_STATUS_UPDATE')")
     public ResponseEntity<ApiResponse<DogStatusResponseDto>> update(
             @PathVariable("dogStatusId") Long dogStatusId,
             @Valid @RequestBody DogStatusUpdateDto dto) {
@@ -54,6 +59,7 @@ public class DogStatusController {
     }
 
     @DeleteMapping("/{dogStatusId}")
+    @PreAuthorize("hasAuthority('DOG_STATUS_DELETE')")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("dogStatusId") Long dogStatusId) {
         dogStatusService.delete(dogStatusId);
         return ResponseEntity.ok(ApiResponse.success(null));

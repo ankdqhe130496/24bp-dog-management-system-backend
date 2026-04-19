@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
@@ -27,6 +28,7 @@ public class BreedController {
     private final DogService dogService;
 
     @GetMapping("/breeds")
+    @PreAuthorize("hasAuthority('BREED_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<BreedResponseDto>>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -35,16 +37,19 @@ public class BreedController {
     }
 
     @GetMapping("/breeds/{breedId}")
+    @PreAuthorize("hasAuthority('BREED_VIEW')")
     public ResponseEntity<ApiResponse<BreedResponseDto>> getById(@PathVariable("breedId") Long breedId) {
         return ResponseEntity.ok(ApiResponse.success(breedService.getById(breedId)));
     }
 
     @PostMapping("/breeds")
+    @PreAuthorize("hasAuthority('BREED_CREATE')")
     public ResponseEntity<ApiResponse<BreedResponseDto>> create(@Valid @RequestBody BreedCreateDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(breedService.create(dto)));
     }
 
     @PutMapping("/breeds/{breedId}")
+    @PreAuthorize("hasAuthority('BREED_UPDATE')")
     public ResponseEntity<ApiResponse<BreedResponseDto>> update(
             @PathVariable("breedId") Long breedId,
             @Valid @RequestBody BreedUpdateDto dto) {
@@ -52,6 +57,7 @@ public class BreedController {
     }
 
     @DeleteMapping("/breeds/{breedId}")
+    @PreAuthorize("hasAuthority('BREED_DELETE')")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable("breedId") Long breedId) {
         breedService.delete(breedId);
         return ResponseEntity.ok(ApiResponse.success(null));
@@ -59,6 +65,7 @@ public class BreedController {
 
     /** Cập nhật sẵn sàng phối cho một chó cái chó giống. */
     @PatchMapping("/breeding/{dogCode}/readiness")
+    @PreAuthorize("hasAuthority('DOG_UPDATE')")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateBreedingReadiness(
             @PathVariable String dogCode,
             @Validated @RequestBody BreedingReadinessUpdateDto dto) {

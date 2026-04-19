@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
@@ -27,6 +28,7 @@ public class DogMeasurementController {
     private final DogMeasurementService dogMeasurementService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('MEASUREMENT_CREATE')")
     public ResponseEntity<ApiResponse<DogMeasurementResponseDto>> addMeasurement(
             @PathVariable String dogCode,
             @Valid @RequestBody DogMeasurementCreateDto dto) {
@@ -35,6 +37,7 @@ public class DogMeasurementController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('MEASUREMENT_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<DogMeasurementResponseDto>>> getMeasurements(
             @PathVariable String dogCode,
             @RequestParam(defaultValue = "0") int page,
