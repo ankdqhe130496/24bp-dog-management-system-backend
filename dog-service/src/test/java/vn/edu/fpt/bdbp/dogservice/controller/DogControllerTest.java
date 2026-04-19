@@ -11,6 +11,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.config.WebMvcMethodSecurityImport;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
@@ -67,6 +68,39 @@ class DogControllerTest {
 
         mockMvc.perform(get(BASE + "/D001"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_CREATE")
+    void createDog_missingUnitFields_returnsBadRequest() throws Exception {
+        DogCreateDto dto = new DogCreateDto();
+        dto.setName("Test");
+        dto.setDogCode("D001");
+        dto.setGender(Gender.MALE);
+        dto.setDogStatusId(1L);
+
+        mockMvc.perform(post(BASE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_VIEW")
+    void getDogByDogCode_whenServiceThrowsBadRequest_returns400() throws Exception {
+        when(dogService.getByDogCode("MISS")).thenThrow(new BadRequestException("Không tìm thấy"));
+
+        mockMvc.perform(get(BASE + "/MISS"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_VIEW")
+    void getDogByDogCode_whenServiceThrowsRuntime_returns400() throws Exception {
+        when(dogService.getByDogCode("ERR")).thenThrow(new RuntimeException("downstream"));
+
+        mockMvc.perform(get(BASE + "/ERR"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

@@ -21,7 +21,6 @@ import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -102,6 +101,51 @@ class AchievementServiceImplTest {
     }
 
     @Test
+    void update_achievementNotFound_throws() {
+        when(dogRepository.findByDogCode("D1")).thenReturn(dogWithStatus());
+        when(achievementRepository.findById(5L)).thenReturn(Optional.empty());
+        assertThrows(BadRequestException.class,
+                () -> achievementService.update("D1", 5L, updateDto()));
+    }
+
+    @Test
+    void update_achievementDogNull_throws() {
+        when(dogRepository.findByDogCode("D1")).thenReturn(dogWithStatus());
+        Achievement ach = new Achievement();
+        ach.setDog(null);
+        when(achievementRepository.findById(5L)).thenReturn(Optional.of(ach));
+        assertThrows(BadRequestException.class,
+                () -> achievementService.update("D1", 5L, updateDto()));
+    }
+
+    @Test
+    void update_success_savesHistory() {
+        Dog dog = dogWithStatus();
+        when(dogRepository.findByDogCode("D1")).thenReturn(dog);
+        Achievement ach = new Achievement();
+        ach.setDog(dog);
+        ach.setTitle("Old");
+        when(achievementRepository.findById(5L)).thenReturn(Optional.of(ach));
+        Achievement saved = new Achievement();
+        saved.setTitle("New");
+        when(achievementRepository.save(ach)).thenReturn(saved);
+        when(achievementMapper.toDto(saved)).thenReturn(new AchievementResponseDto());
+        when(dogHistoryMapper.createHistoryEntity(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(new DogHistory());
+
+        achievementService.update("D1", 5L, updateDto());
+
+        verify(dogHistoryRepository).save(any(DogHistory.class));
+    }
+
+    @Test
+    void delete_achievementNotFound_throws() {
+        when(dogRepository.findByDogCode("D1")).thenReturn(dogWithStatus());
+        when(achievementRepository.findById(9L)).thenReturn(Optional.empty());
+        assertThrows(BadRequestException.class, () -> achievementService.delete("D1", 9L));
+    }
+
+    @Test
     void delete_callsRepository() {
         Dog dog = dogWithStatus();
         dog.setDogCode("D1");
@@ -125,5 +169,12 @@ class AchievementServiceImplTest {
         st.setId(1L);
         dog.setDogStatus(st);
         return dog;
+    }
+
+    private static AchievementUpdateDto updateDto() {
+        AchievementUpdateDto dto = new AchievementUpdateDto();
+        dto.setTitle("T");
+        dto.setAchievedAt(LocalDateTime.now());
+        return dto;
     }
 }

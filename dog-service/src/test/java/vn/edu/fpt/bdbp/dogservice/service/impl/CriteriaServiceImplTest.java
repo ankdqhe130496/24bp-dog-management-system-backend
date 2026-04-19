@@ -12,6 +12,8 @@ import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
+import vn.edu.fpt.bdbp.dogservice.entity.Dog;
+import vn.edu.fpt.bdbp.dogservice.entity.DogCriteria;
 import vn.edu.fpt.bdbp.dogservice.mapper.CriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogCriteriaRepository;
@@ -23,6 +25,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -111,5 +114,53 @@ class CriteriaServiceImplTest {
         doThrow(new DataIntegrityViolationException("fk")).when(criteriaRepository).delete(entity);
 
         assertThrows(BadRequestException.class, () -> criteriaService.delete(1L));
+    }
+
+    @Test
+    void create_withDogs_createsLinks() {
+        CriteriaCreateDto dto = new CriteriaCreateDto();
+        Criteria entity = new Criteria();
+        Criteria saved = new Criteria();
+        saved.setId(1L);
+        Dog dog = new Dog();
+        when(criteriaMapper.createDtoToEntity(dto)).thenReturn(entity);
+        when(criteriaRepository.save(entity)).thenReturn(saved);
+        when(dogRepository.findAll()).thenReturn(List.of(dog));
+        when(criteriaMapper.entityToResponseDto(saved)).thenReturn(new CriteriaResponseDto());
+
+        criteriaService.create(dto);
+
+        verify(dogCriteriaRepository).saveAll(anyList());
+    }
+
+    @Test
+    void update_maxScoreLowerThanExistingScore_throws() {
+        Criteria entity = new Criteria();
+        entity.setId(1L);
+        DogCriteria dc = new DogCriteria();
+        dc.setScoreScale(8);
+        when(criteriaRepository.findById(1L)).thenReturn(Optional.of(entity));
+        when(dogCriteriaRepository.findByCriteria_Id(1L)).thenReturn(List.of(dc));
+        CriteriaUpdateDto dto = new CriteriaUpdateDto();
+        dto.setCriteriaName("C");
+        dto.setMaxScore(5);
+
+        assertThrows(BadRequestException.class, () -> criteriaService.update(1L, dto));
+    }
+
+    @Test
+    void update_success() {
+        Criteria entity = new Criteria();
+        entity.setId(1L);
+        when(criteriaRepository.findById(1L)).thenReturn(Optional.of(entity));
+        when(dogCriteriaRepository.findByCriteria_Id(1L)).thenReturn(Collections.emptyList());
+        when(criteriaRepository.save(entity)).thenReturn(entity);
+        when(criteriaMapper.entityToResponseDto(entity)).thenReturn(new CriteriaResponseDto());
+        CriteriaUpdateDto dto = new CriteriaUpdateDto();
+        dto.setCriteriaName("C");
+        dto.setMaxScore(10);
+
+        assertNotNull(criteriaService.update(1L, dto));
+        verify(criteriaMapper).applyUpdateDtoToEntity(entity, dto);
     }
 }

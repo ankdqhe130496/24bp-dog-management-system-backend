@@ -56,6 +56,35 @@ class DogMeasurementServiceImplTest {
     }
 
     @Test
+    void addMeasurement_nullHeight_throws() {
+        Dog dog = new Dog();
+        when(dogRepository.findByDogCode("D1")).thenReturn(dog);
+        DogMeasurementCreateDto dto = new DogMeasurementCreateDto();
+        dto.setWeight(new BigDecimal("10.00"));
+        assertThrows(BadRequestException.class, () -> measurementService.addMeasurement("D1", dto));
+    }
+
+    @Test
+    void addMeasurement_nonPositive_throws() {
+        Dog dog = new Dog();
+        when(dogRepository.findByDogCode("D1")).thenReturn(dog);
+        DogMeasurementCreateDto dto = new DogMeasurementCreateDto();
+        dto.setWeight(new BigDecimal("0.00"));
+        dto.setHeight(new BigDecimal("40.00"));
+        assertThrows(BadRequestException.class, () -> measurementService.addMeasurement("D1", dto));
+    }
+
+    @Test
+    void addMeasurement_tooManyDecimals_throws() {
+        Dog dog = new Dog();
+        when(dogRepository.findByDogCode("D1")).thenReturn(dog);
+        DogMeasurementCreateDto dto = new DogMeasurementCreateDto();
+        dto.setWeight(new BigDecimal("10.123"));
+        dto.setHeight(new BigDecimal("40.00"));
+        assertThrows(BadRequestException.class, () -> measurementService.addMeasurement("D1", dto));
+    }
+
+    @Test
     void addMeasurement_valueTooLarge_throws() {
         Dog dog = new Dog();
         when(dogRepository.findByDogCode("D1")).thenReturn(dog);
