@@ -30,7 +30,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     private final MajorRepository majorRepository;
     private final SemesterSubjectRepository semesterSubjectRepository;
     private final SyllabusRepository syllabusRepository;
-    private final MajorSubjectTemplateRepository majorTemplateRepository; // Nhớ khai báo thêm cái này
+    private final MajorSubjectTemplateRepository majorTemplateRepository;
     private final MessageUtil messageUtil;
 
     @Override
@@ -104,12 +104,9 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             }
         }
 
-        // 2. Logic cập nhật/thêm mới SemesterSubject (Giữ logic cũ của Học)
         for (SubjectRequest request : subjects) {
             Subject subject = subjectRepository.findById(request.getId())
                     .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
-
-            // Tìm bản ghi cũ để update, nếu không có mới new
             SemesterSubject ss = semesterSubjectRepository
                     .findBySemesterIdAndSubjectId(semesterId, subject.getId())
                     .orElse(new SemesterSubject());
@@ -127,7 +124,6 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             semesterSubjectRepository.save(ss);
         }
 
-        // 3. Cập nhật Khung mẫu (Template)
         if (majorId != null) {
             majorTemplateRepository.deleteByMajorId(majorId);
             for (SubjectRequest req : subjects) {
@@ -142,7 +138,6 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             }
         }
 
-        // Xóa record placeholder (subject = null)
         if (majorId != null) {
             semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
         }

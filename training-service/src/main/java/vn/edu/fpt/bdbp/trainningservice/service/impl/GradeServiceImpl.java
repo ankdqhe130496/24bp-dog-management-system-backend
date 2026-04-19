@@ -154,14 +154,10 @@ public class GradeServiceImpl implements GradeService {
     }
 
     @Override
-    public Page<Grade> getAllGrades(Integer status, int page, int size) {
+    public Page<Grade> getAllGrades(Integer status,String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
 
-        if (status != null) {
-            return gradeRepository.findByStatus(status, pageable);
-        }
-
-        return gradeRepository.findAll(pageable);
+        return gradeRepository.findRequestsWithFilter(status, search, pageable);
     }
 
     @Override
