@@ -3,6 +3,7 @@ package vn.edu.fpt.bdbp.dogservice.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
@@ -71,7 +72,7 @@ public class DogController {
     @PostMapping
     @PreAuthorize("hasAuthority('DOG_CREATE')")
     public ResponseEntity<ApiResponse<DogResponseDto>> createDog(
-            @Validated @RequestBody DogCreateDto dto
+            @Valid @RequestBody DogCreateDto dto
     ) {
         DogResponseDto dog = dogService.createDog(dto);
         return ResponseEntity
