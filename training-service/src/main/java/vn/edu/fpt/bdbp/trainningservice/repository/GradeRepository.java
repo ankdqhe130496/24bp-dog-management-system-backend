@@ -46,4 +46,6 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
             Pageable pageable
     );
 
+    @Query("SELECT g FROM Grade g WHERE (:status IS NULL OR g.status = :status) AND (:search IS NULL OR :search = '' OR LOWER(g.dogCode) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(g.dogName) LIKE LOWER(CONCAT('%', :search, '%')))")
+    Page<Grade> findRequestsWithFilter(@Param("status") Integer status, @Param("search") String search, Pageable pageable);
 }

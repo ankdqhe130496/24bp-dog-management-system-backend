@@ -57,9 +57,12 @@ public class GradeController {
     public ResponseEntity<ApiResponse<Page<GradeResponse>>> getGrades(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) Integer status
+            @RequestParam(required = false) Integer status,
+            // update ngày 19/4 search dog by code and name
+            @RequestParam(required = false) String search
+
     ) {
-        Page<Grade> gradeList = gradeService.getAllGrades(status,page, size);
+        Page<Grade> gradeList = gradeService.getAllGrades(status,search,page, size);
         return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 
