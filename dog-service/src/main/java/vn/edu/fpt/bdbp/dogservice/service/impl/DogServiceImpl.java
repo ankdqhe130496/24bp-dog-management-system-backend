@@ -28,8 +28,10 @@ import vn.edu.fpt.bdbp.dogservice.util.enums.BreedingReadinessStatus;
 import vn.edu.fpt.bdbp.dogservice.util.enums.DogStatusCode;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 import vn.edu.fpt.bdbp.dogservice.util.enums.ParentSource;
+import vn.edu.fpt.bdbp.dogservice.util.enums.DogHistoryType;
 import vn.edu.fpt.bdbp.dogservice.util.validator.DogStatusTransitionValidator;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -75,6 +77,15 @@ public class DogServiceImpl implements DogService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<DogResponseDto> searchDogs(String keyword, Long statusId, Long breedId, String unitCode, Boolean death) {
+        String normalizedKeyword = hasText(keyword) ? keyword.trim() : null;
+        String normalizedUnitCode = hasText(unitCode) ? unitCode.trim() : null;
+        return dogRepository.searchDogs(normalizedKeyword, statusId, breedId, normalizedUnitCode, death).stream()
+                .map(this::mapDogResponseWithCurrentFeeding)
+                .collect(Collectors.toList());
+    }
+
     /**
      * Lấy chó theo dogCode
      **/
@@ -92,6 +103,9 @@ public class DogServiceImpl implements DogService {
      **/
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
+        if (!hasText(dto.getUnitCode()) || !hasText(dto.getUnitName())) {
+            throw new BadRequestException("Mã đơn vị và tên đơn vị quản lý không được để trống.");
+        }
         Dog existed = dogRepository.findByDogCode(dto.getDogCode());
         if (existed != null) {
             throw new BadRequestException("Mã chó đã tồn tại: " + dto.getDogCode());
@@ -114,7 +128,13 @@ public class DogServiceImpl implements DogService {
         applyAuditOnCreate(dog);
         Dog saved = dogRepository.save(dog);
 
-        saveDogHistory(saved, saved.getDogStatus(), "Tạo mới hồ sơ chó");
+        saveDogHistory(
+                saved,
+                saved.getDogStatus(),
+                DogHistoryType.DOG_CREATE,
+                "Tạo mới hồ sơ chó",
+                null,
+                DateUtil.now());
 
         Dog forResponse = dogRepository.findByDogCode(saved.getDogCode());
         return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : saved);
@@ -139,6 +159,13 @@ public class DogServiceImpl implements DogService {
                 ? coupleRepository.findById(dto.getCoupleId()).orElseThrow(() -> new BadRequestException("Không tìm thấy cặp đôi."))
                 : null;
         Breed breed = resolveBreed(dto.getBreedId());
+        DogSnapshot beforeSnapshot = DogSnapshot.of(dog);
+        if (dog.getBirthDate() != null && dto.getBirthDate() != null && !dog.getBirthDate().equals(dto.getBirthDate())) {
+            throw new BadRequestException("Không được thay đổi ngày sinh khi hồ sơ đã có dữ liệu.");
+        }
+        if (hasText(dog.getBirthPlace()) && hasText(dto.getBirthPlace()) && !dog.getBirthPlace().equals(dto.getBirthPlace())) {
+            throw new BadRequestException("Không được thay đổi nơi sinh khi hồ sơ đã có dữ liệu.");
+        }
 
         boolean parentInfoLocked = hasAnyParentInfo(dog);
         String dadNameBefore = dog.getDadDogName();
@@ -166,6 +193,19 @@ public class DogServiceImpl implements DogService {
             dog.setMomDogAddress(momAddressBefore);
         }
         syncParentSource(dog);
+        LocalDateTime eventTime = dto.getEventTime() != null ? dto.getEventTime() : DateUtil.now();
+        String changeSummary = buildChangeSummary(beforeSnapshot, dog);
+        if (!hasText(changeSummary)) {
+            Dog forResponse = dogRepository.findByDogCode(dogCode);
+            return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : dog);
+        }
+        saveDogHistory(
+                dog,
+                status,
+                DogHistoryType.DOG_UPDATE,
+                "Cập nhật thông tin chó",
+                changeSummary,
+                eventTime);
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
@@ -176,7 +216,11 @@ public class DogServiceImpl implements DogService {
      * Cập nhật chỉ trạng thái chó (dog_status_id).
      **/
     @Override
-    public DogResponseDto updateDogStatus(String dogCode, Long statusId) {
+    public DogResponseDto updateDogStatus(String dogCode, DogUpdateDto dto) {
+        Long statusId = dto.getDogStatusId();
+        if (statusId == null) {
+            throw new BadRequestException("Thiếu statusId trong payload cập nhật trạng thái.");
+        }
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
             throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
@@ -192,13 +236,23 @@ public class DogServiceImpl implements DogService {
 
         DogStatus status = dogStatusRepository.findById(statusId)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái chó."));
-        DogStatusTransitionValidator.assertAllowedTransition(dog.getDogStatus(), status);
+        DogStatus oldStatus = dog.getDogStatus();
+        DogStatusTransitionValidator.assertAllowedTransition(oldStatus, status);
         dog.setDogStatus(status);
         applyBreedingReadinessAfterStatusChange(dog);
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
 
-        saveDogHistory(dog, status, "Cập nhật trạng thái chó");
+        LocalDateTime eventTime = dto.getEventTime() != null ? dto.getEventTime() : DateUtil.now();
+        saveDogHistory(
+                dog,
+                status,
+                DogHistoryType.STATUS_CHANGE,
+                "Cập nhật trạng thái chó",
+                String.format("dogStatusId: %s -> %s",
+                        oldStatus != null ? oldStatus.getId() : null,
+                        status.getId()),
+                eventTime);
 
         Dog forResponse = dogRepository.findByDogCode(dogCode);
         return mapDogResponseWithCurrentFeeding(forResponse != null ? forResponse : dog);
@@ -244,6 +298,25 @@ public class DogServiceImpl implements DogService {
     }
 
     @Override
+    public List<DogHistoryResponseDto> searchDogHistory(
+            String dogCode,
+            DogHistoryType historyType,
+            LocalDateTime fromTime,
+            LocalDateTime toTime,
+            String keyword) {
+        String normalizedKeyword = hasText(keyword) ? keyword.trim() : null;
+        return dogHistoryRepository.search(
+                        dogCode,
+                        historyType,
+                        fromTime,
+                        toTime,
+                        normalizedKeyword)
+                .stream()
+                .map(dogHistoryMapper::entityToResponseDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public DogResponseDto updateBreedingReadiness(String dogCode, BreedingReadinessUpdateDto dto) {
         Dog dog = dogRepository.findByDogCode(dogCode);
         if (dog == null) {
@@ -259,7 +332,15 @@ public class DogServiceImpl implements DogService {
         if (r != BreedingReadinessStatus.READY && r != BreedingReadinessStatus.NOT_READY) {
             throw new BadRequestException("Chỉ được đặt Sẵn sàng phối hoặc Chưa sẵn sàng phối.");
         }
+        BreedingReadinessStatus old = dog.getBreedingReadiness();
         dog.setBreedingReadiness(r);
+        saveDogHistory(
+                dog,
+                dog.getDogStatus(),
+                DogHistoryType.BREEDING_READINESS_CHANGE,
+                "Cập nhật trạng thái sẵn sàng phối",
+                String.format("breedingReadiness: %s -> %s", old, r),
+                DateUtil.now());
         applyAuditOnUpdate(dog);
         dogRepository.save(dog);
         Dog forResponse = dogRepository.findByDogCode(dogCode);
@@ -421,11 +502,117 @@ public class DogServiceImpl implements DogService {
         return "";
     }
 
-    private void saveDogHistory(Dog dog, DogStatus status, String note) {
+    private void saveDogHistory(
+            Dog dog,
+            DogStatus status,
+            DogHistoryType historyType,
+            String description,
+            String changeSummary,
+            LocalDateTime eventTime) {
         String username = currentUsername();
 
-        DogHistory history = dogHistoryMapper.createHistoryEntity(dog, status, note, username);
+        DogHistory history = dogHistoryMapper.createHistoryEntity(
+                dog,
+                status,
+                historyType,
+                description,
+                changeSummary,
+                eventTime,
+                username);
         dogHistoryRepository.save(history);
+    }
+
+    private static String buildChangeSummary(DogSnapshot before, Dog after) {
+        StringBuilder sb = new StringBuilder();
+        appendChange(sb, "name", before.name, after.getName());
+        appendChange(sb, "birthDate", before.birthDate, str(after.getBirthDate()));
+        appendChange(sb, "gender", before.gender, str(after.getGender()));
+        appendChange(sb, "dogStatusId", before.dogStatusId, after.getDogStatus() != null ? String.valueOf(after.getDogStatus().getId()) : null);
+        appendChange(sb, "breedId", before.breedId, after.getBreed() != null ? String.valueOf(after.getBreed().getId()) : null);
+        appendChange(sb, "coupleId", before.coupleId, after.getCouple() != null ? String.valueOf(after.getCouple().getId()) : null);
+        appendChange(sb, "color", before.color, after.getColor());
+        appendChange(sb, "unitCode", before.unitCode, after.getUnitCode());
+        appendChange(sb, "unitName", before.unitName, after.getUnitName());
+        appendChange(sb, "birthPlace", before.birthPlace, after.getBirthPlace());
+        appendChange(sb, "majorCode", before.majorCode, after.getMajorCode());
+        appendChange(sb, "majorName", before.majorName, after.getMajorName());
+        appendChange(sb, "caretaker", before.caretaker, after.getCaretaker());
+        appendChange(sb, "breedingReadiness", before.breedingReadiness, str(after.getBreedingReadiness()));
+        appendChange(sb, "death", before.death, String.valueOf(after.isDeath()));
+        return sb.toString();
+    }
+
+    private static void appendChange(StringBuilder sb, String field, String oldValue, String newValue) {
+        if (java.util.Objects.equals(oldValue, newValue)) {
+            return;
+        }
+        if (!sb.isEmpty()) {
+            sb.append("; ");
+        }
+        sb.append(field).append(": ").append(oldValue).append(" -> ").append(newValue);
+    }
+
+    private static String str(Object value) {
+        return value == null ? null : String.valueOf(value);
+    }
+
+    private static final class DogSnapshot {
+        final String name;
+        final String birthDate;
+        final String gender;
+        final String dogStatusId;
+        final String breedId;
+        final String coupleId;
+        final String color;
+        final String unitCode;
+        final String unitName;
+        final String birthPlace;
+        final String majorCode;
+        final String majorName;
+        final String caretaker;
+        final String breedingReadiness;
+        final String death;
+
+        private DogSnapshot(
+                String name, String birthDate, String gender, String dogStatusId, String breedId, String coupleId,
+                String color, String unitCode, String unitName, String birthPlace, String majorCode, String majorName,
+                String caretaker, String breedingReadiness, String death) {
+            this.name = name;
+            this.birthDate = birthDate;
+            this.gender = gender;
+            this.dogStatusId = dogStatusId;
+            this.breedId = breedId;
+            this.coupleId = coupleId;
+            this.color = color;
+            this.unitCode = unitCode;
+            this.unitName = unitName;
+            this.birthPlace = birthPlace;
+            this.majorCode = majorCode;
+            this.majorName = majorName;
+            this.caretaker = caretaker;
+            this.breedingReadiness = breedingReadiness;
+            this.death = death;
+        }
+
+        static DogSnapshot of(Dog d) {
+            return new DogSnapshot(
+                    d.getName(),
+                    str(d.getBirthDate()),
+                    str(d.getGender()),
+                    d.getDogStatus() != null ? String.valueOf(d.getDogStatus().getId()) : null,
+                    d.getBreed() != null ? String.valueOf(d.getBreed().getId()) : null,
+                    d.getCouple() != null ? String.valueOf(d.getCouple().getId()) : null,
+                    d.getColor(),
+                    d.getUnitCode(),
+                    d.getUnitName(),
+                    d.getBirthPlace(),
+                    d.getMajorCode(),
+                    d.getMajorName(),
+                    d.getCaretaker(),
+                    str(d.getBreedingReadiness()),
+                    String.valueOf(d.isDeath())
+            );
+        }
     }
 
     private DogResponseDto mapDogResponseWithCurrentFeeding(Dog dog) {

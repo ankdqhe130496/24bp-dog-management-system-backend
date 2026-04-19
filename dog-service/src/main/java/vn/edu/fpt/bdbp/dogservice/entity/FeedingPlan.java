@@ -30,9 +30,6 @@ public class FeedingPlan {
     @Column(name = "plan_name", nullable = false, length = 200)
     private String planName;
 
-    @Column(name = "daily_kcal_target", precision = 12, scale = 2)
-    private BigDecimal dailyKcalTarget;
-
     @Column(name = "daily_cost_cap", precision = 18, scale = 2)
     private BigDecimal dailyCostCap;
 

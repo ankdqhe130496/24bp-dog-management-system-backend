@@ -82,8 +82,8 @@ public class DogMapper {
         entity.setCouple(couple);
         entity.setBreed(breed);
         entity.setColor(dto.getColor());
-        entity.setUnitCode(dto.getUnitCode());
-        entity.setUnitName(dto.getUnitName());
+        entity.setUnitCode(dto.getUnitCode().trim());
+        entity.setUnitName(dto.getUnitName().trim());
         entity.setBirthPlace(dto.getBirthPlace());
         entity.setMajorCode(dto.getMajorCode());
         entity.setMajorName(dto.getMajorName());

@@ -8,10 +8,12 @@ import vn.edu.fpt.bdbp.dogservice.dto.CriteriaCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaResponseDto;
 import vn.edu.fpt.bdbp.dogservice.dto.CriteriaUpdateDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Criteria;
+import vn.edu.fpt.bdbp.dogservice.entity.Dog;
 import vn.edu.fpt.bdbp.dogservice.entity.DogCriteria;
 import vn.edu.fpt.bdbp.dogservice.mapper.CriteriaMapper;
 import vn.edu.fpt.bdbp.dogservice.repository.CriteriaRepository;
 import vn.edu.fpt.bdbp.dogservice.repository.DogCriteriaRepository;
+import vn.edu.fpt.bdbp.dogservice.repository.DogRepository;
 import vn.edu.fpt.bdbp.dogservice.service.CriteriaService;
 
 import java.util.List;
@@ -25,13 +27,16 @@ public class CriteriaServiceImpl implements CriteriaService {
 
     private final CriteriaRepository criteriaRepository;
     private final DogCriteriaRepository dogCriteriaRepository;
+    private final DogRepository dogRepository;
     private final CriteriaMapper criteriaMapper;
 
     public CriteriaServiceImpl(CriteriaRepository criteriaRepository,
                                DogCriteriaRepository dogCriteriaRepository,
+                               DogRepository dogRepository,
                                CriteriaMapper criteriaMapper) {
         this.criteriaRepository = criteriaRepository;
         this.dogCriteriaRepository = dogCriteriaRepository;
+        this.dogRepository = dogRepository;
         this.criteriaMapper = criteriaMapper;
     }
 
@@ -58,7 +63,19 @@ public class CriteriaServiceImpl implements CriteriaService {
     @Override
     public CriteriaResponseDto create(CriteriaCreateDto dto) {
         Criteria entity = criteriaMapper.createDtoToEntity(dto);
-        return criteriaMapper.entityToResponseDto(criteriaRepository.save(entity));
+        Criteria saved = criteriaRepository.save(entity);
+        List<DogCriteria> links = new java.util.ArrayList<>();
+        for (Dog dog : dogRepository.findAll()) {
+            DogCriteria dc = new DogCriteria();
+            dc.setDog(dog);
+            dc.setCriteria(saved);
+            dc.setScoreScale(0);
+            links.add(dc);
+        }
+        if (!links.isEmpty()) {
+            dogCriteriaRepository.saveAll(links);
+        }
+        return criteriaMapper.entityToResponseDto(saved);
     }
 
     @Override

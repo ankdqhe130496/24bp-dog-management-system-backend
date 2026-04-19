@@ -29,7 +29,11 @@ public class DogCreateDto {
     /** FK 24dp_dms_breed; có thể null. */
     private Long breedId;
     private String color;
+
+    @NotBlank
     private String unitCode;
+
+    @NotBlank
     private String unitName;
     private String birthPlace;
     private String majorCode;

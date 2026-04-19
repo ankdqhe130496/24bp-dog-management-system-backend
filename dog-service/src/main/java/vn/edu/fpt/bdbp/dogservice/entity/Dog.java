@@ -19,7 +19,15 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "24dp_dms_dog")
+@Table(
+        name = "24dp_dms_dog",
+        indexes = {
+                @Index(name = "idx_dog_dog_code", columnList = "dog_code"),
+                @Index(name = "idx_dog_dad_dog_code", columnList = "dad_dog_code"),
+                @Index(name = "idx_dog_mom_dog_code", columnList = "mom_dog_code"),
+                @Index(name = "idx_dog_parent_codes", columnList = "dad_dog_code, mom_dog_code")
+        }
+)
 public class Dog {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
