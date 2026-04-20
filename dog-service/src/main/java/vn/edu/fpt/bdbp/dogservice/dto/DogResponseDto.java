@@ -41,6 +41,8 @@ public class DogResponseDto {
     private LocalDateTime updatedAt;
     private String updatedBy;
     private String unitCode;
+    /** Khớp id đơn vị master (unit-service) khi có lưu. */
+    private Integer unitId;
     private String unitName;
     private String birthPlace;
     private String majorCode;
