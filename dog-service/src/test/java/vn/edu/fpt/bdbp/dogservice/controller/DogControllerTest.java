@@ -54,7 +54,7 @@ class DogControllerTest {
     @Test
     @WithMockUser(authorities = "DOG_VIEW")
     void getAllDogs_withAuthority_returnsOk() throws Exception {
-        when(dogService.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull()))
+        when(dogService.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(Collections.emptyList());
 
         mockMvc.perform(get(BASE).param("page", "0").param("size", "10"))
@@ -125,7 +125,7 @@ class DogControllerTest {
     @Test
     @WithMockUser(authorities = "DOG_VIEW")
     void getAllDogsWithoutPaging_returnsOk() throws Exception {
-        when(dogService.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull()))
+        when(dogService.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(Collections.emptyList());
 
         mockMvc.perform(get(BASE + "/all"))
