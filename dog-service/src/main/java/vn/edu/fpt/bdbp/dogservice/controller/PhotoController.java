@@ -1,20 +1,18 @@
 package vn.edu.fpt.bdbp.dogservice.controller;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
-import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.PagedResponseDto;
 import vn.edu.fpt.bdbp.dogservice.entity.Photo;
 import vn.edu.fpt.bdbp.dogservice.service.PhotoService;
 import vn.edu.fpt.bdbp.dogservice.util.PaginationUtil;
 
-import java.util.List;
-
 /**
- * API ảnh chó: upload và lấy danh sách ảnh theo dogCode.
+ * API ảnh chó: upload (MinIO) và lấy danh sách metadata ảnh theo dogCode.
  */
 @RestController
 @RequestMapping(ApiConstants.API_PREFIX + "/dogs/{dogCode}/photos")
@@ -27,6 +25,7 @@ public class PhotoController {
 
     /** Upload một ảnh cho chó (path: dogCode, form: file). */
     @PostMapping
+    @PreAuthorize("hasAuthority('PHOTO_CREATE')")
     public ResponseEntity<ApiResponse<Void>> upload(
             @PathVariable String dogCode,
             @RequestParam MultipartFile file
@@ -39,6 +38,7 @@ public class PhotoController {
 
     /** Lấy danh sách ảnh của chó theo dogCode. */
     @GetMapping
+    @PreAuthorize("hasAuthority('PHOTO_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<Photo>>> getPhotos(
             @PathVariable String dogCode,
             @RequestParam(defaultValue = "0") int page,

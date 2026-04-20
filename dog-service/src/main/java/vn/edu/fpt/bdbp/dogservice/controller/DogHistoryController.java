@@ -3,6 +3,7 @@ import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.dogservice.dto.DogHistoryResponseDto;
@@ -27,6 +28,7 @@ public class DogHistoryController {
 
     /** Lấy danh sách lịch sử trạng thái của chó theo dogCode. */
     @GetMapping("/{dogCode}/history")
+    @PreAuthorize("hasAuthority('DOG_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<DogHistoryResponseDto>>> getDogHistory(
             @PathVariable String dogCode,
             @RequestParam(required = false) DogHistoryType historyType,

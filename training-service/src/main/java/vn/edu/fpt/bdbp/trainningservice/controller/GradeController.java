@@ -56,9 +56,13 @@ public class GradeController {
     @PreAuthorize("hasAuthority('GRADE_REQUEST_VIEW')")
     public ResponseEntity<ApiResponse<Page<GradeResponse>>> getGrades(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) Integer status,
+            // update ngày 19/4 search dog by code and name
+            @RequestParam(required = false) String search
+
     ) {
-        Page<Grade> gradeList = gradeService.getAllGrades(page, size);
+        Page<Grade> gradeList = gradeService.getAllGrades(status,search,page, size);
         return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 
@@ -66,9 +70,10 @@ public class GradeController {
     @PreAuthorize("hasAuthority('GRADE_VIEW')")
     public ResponseEntity<ApiResponse<Page<GradeResponse>>> getApprovedGrades(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search
     ) {
-        Page<Grade> gradeList = gradeService.findByStatus(GradeStatus.APPROVED.getValue(), page, size);
+        Page<Grade> gradeList = gradeService.findByStatus(GradeStatus.APPROVED.getValue(), search, page, size);
         return ResponseEntity.ok(ApiResponse.success(gradeList.map(Mapper::toGradeResponse)));
     }
 

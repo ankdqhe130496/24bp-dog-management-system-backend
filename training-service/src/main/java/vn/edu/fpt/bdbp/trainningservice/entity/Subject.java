@@ -25,4 +25,10 @@ public class Subject {
     private boolean active = true;
     @OneToMany(mappedBy = "subject", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Syllabus> syllabuses = new ArrayList<>();
+    private int weight;
+
+    //04/06/2026
+    @ManyToOne
+    @JoinColumn(name = "default_syllabus_id")
+    private Syllabus defaultSyllabus;
 }

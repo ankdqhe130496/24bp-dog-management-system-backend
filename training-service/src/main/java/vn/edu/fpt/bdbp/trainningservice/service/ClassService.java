@@ -20,7 +20,7 @@ public interface ClassService {
     void addTimetableToClass(Long classId, TimetableRequest request, String username);
 
     @Transactional
-    void addTimetableToClasses(List<Long> classIds, TimetableRequest request, String username);
+    void addTimetableToClasses(List<Long> classIds, List<TimetableRequest> requests, String username);
 
     List<ClassResponse> getClassesBySemesterAndMajor(Long semesterId, Long majorId);
 
@@ -29,4 +29,6 @@ public interface ClassService {
     ClassResponse getById(Long id);
 
     void deleteClass(Long id);
+
+    List<ClassResponse> getClassesBySemester(Long semesterId);
 }

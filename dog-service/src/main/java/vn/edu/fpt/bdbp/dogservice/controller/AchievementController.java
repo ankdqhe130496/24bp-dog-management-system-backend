@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
@@ -21,6 +22,7 @@ public class AchievementController {
     private final AchievementService achievementService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ACHIEVEMENT_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<AchievementResponseDto>>> list(
             @PathVariable String dogCode,
             @RequestParam(defaultValue = "0") int page,
@@ -30,6 +32,7 @@ public class AchievementController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ACHIEVEMENT_CREATE')")
     public ResponseEntity<ApiResponse<AchievementResponseDto>> create(
             @PathVariable String dogCode,
             @Valid @RequestBody AchievementCreateDto dto) {
@@ -38,6 +41,7 @@ public class AchievementController {
     }
 
     @PutMapping("/{achievementId}")
+    @PreAuthorize("hasAuthority('ACHIEVEMENT_UPDATE')")
     public ResponseEntity<ApiResponse<AchievementResponseDto>> update(
             @PathVariable String dogCode,
             @PathVariable Long achievementId,
@@ -47,6 +51,7 @@ public class AchievementController {
     }
 
     @DeleteMapping("/{achievementId}")
+    @PreAuthorize("hasAuthority('ACHIEVEMENT_DELETE')")
     public ResponseEntity<ApiResponse<Void>> delete(
             @PathVariable String dogCode,
             @PathVariable Long achievementId) {

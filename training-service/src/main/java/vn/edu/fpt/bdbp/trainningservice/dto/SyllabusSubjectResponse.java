@@ -8,7 +8,7 @@ import lombok.Data;
 public class SyllabusSubjectResponse {
     private Long id;
     private String title;
-    private Integer version;
+    private Double version;
     private Boolean active;
 
 }

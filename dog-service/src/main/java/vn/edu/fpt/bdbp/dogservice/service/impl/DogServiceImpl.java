@@ -103,6 +103,9 @@ public class DogServiceImpl implements DogService {
      **/
     @Override
     public DogResponseDto createDog(DogCreateDto dto) {
+        if (!hasText(dto.getUnitCode()) || !hasText(dto.getUnitName())) {
+            throw new BadRequestException("Mã đơn vị và tên đơn vị quản lý không được để trống.");
+        }
         Dog existed = dogRepository.findByDogCode(dto.getDogCode());
         if (existed != null) {
             throw new BadRequestException("Mã chó đã tồn tại: " + dto.getDogCode());

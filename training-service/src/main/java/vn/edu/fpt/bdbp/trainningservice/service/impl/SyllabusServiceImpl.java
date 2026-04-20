@@ -44,7 +44,7 @@ public class SyllabusServiceImpl implements SyllabusService {
 
         Syllabus syllabus = Mapper.toSyllabusEntity(request, subject);
         validateComponents(syllabus.getSyllabusComponents());
-        syllabus.setVersion(1);
+        syllabus.setVersion(1.0);
         syllabus.setCreateBy(username);
         syllabus.setCreateAt(DateUtil.now());
         syllabus.setActive(true);
@@ -70,7 +70,7 @@ public class SyllabusServiceImpl implements SyllabusService {
         old.setActive(false);
         syllabusRepository.save(old);
         Syllabus newVersion =  Mapper.toSyllabusEntity(request, old.getSubject());
-        newVersion.setVersion(old.getVersion() + 1);
+        newVersion.setVersion(old.getVersion() + 1.0);
         newVersion.setCreateBy(username);
         newVersion.setCreateAt(DateUtil.now());
         newVersion.setActive(true);
@@ -127,9 +127,13 @@ public class SyllabusServiceImpl implements SyllabusService {
     public List<Syllabus> getAll() {
         return syllabusRepository.findAll();
     }
+
     @Override
-    public Page<Syllabus> getAll(int page, int size) {
+    public Page<Syllabus> getAll(String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
+        if (search != null && !search.trim().isEmpty()) {
+            return syllabusRepository.findAllAndSearch(search, pageable);
+        }
         return syllabusRepository.findAll(pageable);
     }
 

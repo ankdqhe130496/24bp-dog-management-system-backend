@@ -12,6 +12,8 @@ import java.time.LocalTime;
 @Data
 public class TimetableRequest {
 
+    private Long classId;
+
     @NotNull(message = "{timetable.date.required}")
     private LocalDate date;
 

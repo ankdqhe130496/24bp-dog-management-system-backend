@@ -2,6 +2,8 @@ package vn.edu.fpt.bdbp.dogservice.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
@@ -29,6 +31,7 @@ public class DogController {
 
     /** Lấy danh sách tất cả chó. */
     @GetMapping
+    @PreAuthorize("hasAuthority('DOG_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> getAllDogs(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long statusId,
@@ -46,6 +49,7 @@ public class DogController {
 
     /** Lấy toàn bộ chó (không phân trang). */
     @GetMapping("/all")
+    @PreAuthorize("hasAuthority('DOG_VIEW')")
     public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogsWithoutPaging(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long statusId,
@@ -57,6 +61,7 @@ public class DogController {
 
     /** Lấy chi tiết một chó theo dogCode. */
     @GetMapping("/{dogCode}")
+    @PreAuthorize("hasAuthority('DOG_VIEW')")
     public ResponseEntity<ApiResponse<DogResponseDto>> getDogByDogCode(@PathVariable String dogCode) {
         return ResponseEntity.ok(
                 ApiResponse.success(dogService.getByDogCode(dogCode))
@@ -65,8 +70,9 @@ public class DogController {
 
     /** Tạo chó mới (có thể gán cặp đôi qua coupleId trong body). */
     @PostMapping
+    @PreAuthorize("hasAuthority('DOG_CREATE')")
     public ResponseEntity<ApiResponse<DogResponseDto>> createDog(
-            @Validated @RequestBody DogCreateDto dto
+            @Valid @RequestBody DogCreateDto dto
     ) {
         DogResponseDto dog = dogService.createDog(dto);
         return ResponseEntity
@@ -76,6 +82,7 @@ public class DogController {
 
     /** Cập nhật thông tin chó theo dogCode. */
     @PutMapping("/{dogCode}")
+    @PreAuthorize("hasAuthority('DOG_UPDATE')")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDog(
             @PathVariable String dogCode,
             @Validated @RequestBody DogUpdateDto dto
@@ -87,6 +94,7 @@ public class DogController {
 
     /** Cập nhật trạng thái chó theo dogCode (dog_status_id trong bảng 24dp_dms_dog_status). */
     @PatchMapping("/{dogCode}/status")
+    @PreAuthorize("hasAuthority('DOG_UPDATE')")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogStatus(
             @PathVariable String dogCode,
             @RequestBody DogUpdateDto dto
@@ -98,6 +106,7 @@ public class DogController {
 
     /** Gán/đổi/bỏ cặp đôi cho một chó. */
     @PatchMapping("/{dogCode}/couple")
+    @PreAuthorize("hasAuthority('DOG_UPDATE')")
     public ResponseEntity<ApiResponse<DogResponseDto>> updateDogCouple(
             @PathVariable String dogCode,
             @RequestParam(required = false) Long coupleId) {

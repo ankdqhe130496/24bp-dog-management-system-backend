@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
@@ -30,6 +31,7 @@ public class CoupleController {
 
     /** Tạo cặp đôi mới (bố, mẹ, ngày phối). */
     @PostMapping
+    @PreAuthorize("hasAuthority('COUPLE_CREATE')")
     public ResponseEntity<ApiResponse<CoupleResponseDto>> createCouple(
             @Valid @RequestBody CoupleCreateDto dto) {
         CoupleResponseDto created = coupleService.createCouple(dto);
@@ -40,6 +42,7 @@ public class CoupleController {
 
     /** Lấy chi tiết một cặp đôi theo id. */
     @GetMapping("/{coupleId}")
+    @PreAuthorize("hasAuthority('COUPLE_VIEW')")
     public ResponseEntity<ApiResponse<CoupleResponseDto>> getCouple(@PathVariable Long coupleId) {
         CoupleResponseDto couple = coupleService.getByCoupleId(coupleId);
         return ResponseEntity.ok(ApiResponse.success(couple));
@@ -47,6 +50,7 @@ public class CoupleController {
 
     /** Lấy danh sách tất cả cặp đôi. */
     @GetMapping
+    @PreAuthorize("hasAuthority('COUPLE_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<CoupleResponseDto>>> getAllCouples(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -56,6 +60,7 @@ public class CoupleController {
 
     /** Danh sách chó con thuộc cặp đôi (id là coupleId).  */
     @GetMapping("/{coupleId}/children")
+    @PreAuthorize("hasAuthority('COUPLE_VIEW')")
     public ResponseEntity<ApiResponse<CoupleChildrenPagedResponseDto>> getDogsByCoupleId(
             @PathVariable Long coupleId,
             @RequestParam(defaultValue = "0") int page,
@@ -74,6 +79,7 @@ public class CoupleController {
      * Tìm nhanh (optional): {@code keyword} — khớp một phần mã chó hoặc tên.
      */
     @GetMapping("/males")
+    @PreAuthorize("hasAuthority('COUPLE_VIEW')")
     public ResponseEntity<ApiResponse<List<DogResponseDto>>> getBreedingMaleCandidates(
             @RequestParam(required = false) Long maleBreedId,
             @RequestParam(name = "breedId", required = false) Long breedIdLegacy,
@@ -89,6 +95,7 @@ public class CoupleController {
      * Tìm nhanh (optional): {@code keyword} — khớp một phần mã chó hoặc tên.
      */
     @GetMapping("/females-ready")
+    @PreAuthorize("hasAuthority('COUPLE_VIEW')")
     public ResponseEntity<ApiResponse<List<DogResponseDto>>> getBreedingFemaleReadyCandidates(
             @RequestParam(required = false) Long femaleBreedId,
             @RequestParam(name = "breedId", required = false) Long breedIdLegacy,
@@ -100,6 +107,7 @@ public class CoupleController {
 
     /** Cập nhật trạng thái cặp đôi theo workflow. */
     @PatchMapping("/{coupleId}/status")
+    @PreAuthorize("hasAuthority('COUPLE_UPDATE')")
     public ResponseEntity<ApiResponse<CoupleResponseDto>> updateCoupleStatus(
             @PathVariable Long coupleId,
             @Valid @RequestBody CoupleStatusUpdateDto dto) {

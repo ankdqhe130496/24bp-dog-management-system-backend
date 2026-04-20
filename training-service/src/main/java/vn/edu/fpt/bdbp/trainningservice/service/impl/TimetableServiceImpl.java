@@ -17,7 +17,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class TimetableServiceImpl implements TimetableService {
+    public class TimetableServiceImpl implements TimetableService {
 
     private final TimetableRepository timetableRepository;
     private final SemesterRepository semesterRepository;

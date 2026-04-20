@@ -60,4 +60,5 @@ public class TimetableEntry {
     public void removeClass(ClassEntity clazz) {
         this.classes.remove(clazz);
     }
+
 }
