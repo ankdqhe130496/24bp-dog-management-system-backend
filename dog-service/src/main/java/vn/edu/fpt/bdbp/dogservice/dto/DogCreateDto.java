@@ -33,6 +33,9 @@ public class DogCreateDto {
     @NotBlank
     private String unitCode;
 
+    /** Tùy chọn: id đơn vị từ select (lưu để lọc theo unitId). */
+    private Integer unitId;
+
     @NotBlank
     private String unitName;
     private String birthPlace;

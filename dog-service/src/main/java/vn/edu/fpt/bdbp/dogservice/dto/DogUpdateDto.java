@@ -28,6 +28,7 @@ public class DogUpdateDto {
     private String color;
 
     private String unitCode;
+    private Integer unitId;
     private String unitName;
     private String birthPlace;
 

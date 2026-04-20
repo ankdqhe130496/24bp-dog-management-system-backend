@@ -18,17 +18,16 @@ public interface DogService {
     List<DogResponseDto> getAllDog();
 
     /**
-     * Tìm chó: {@code keyword} / {@code q} / {@code dogCode} gộp thành một chuỗi tìm (ưu tiên theo thứ tự đó).
-     * Lọc trạng thái: {@code statusId} hoặc {@code dogStatus} (id, mã enum DogStatusCode, hoặc nhãn tiếng Việt trong DB).
+     * Tìm chó theo keyword tổng quát trên nhiều trường (mã, tên, đơn vị, thông tin liên quan...).
+     * Lọc giới tính: {@code gender} nhận 1 (Đực) hoặc 0 (Cái).
+     * Lọc đơn vị theo select: {@code unitId}.
+     * Lọc trạng thái theo select: {@code statusId}.
      */
     List<DogResponseDto> searchDogs(
             String keyword,
-            String dogCode,
-            String q,
+            Integer gender,
             Long statusId,
-            String dogStatus,
-            Long breedId,
-            String unitCode,
+            Integer unitId,
             Boolean death);
 
     /**
