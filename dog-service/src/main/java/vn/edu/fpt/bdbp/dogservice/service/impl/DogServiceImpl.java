@@ -78,12 +78,60 @@ public class DogServiceImpl implements DogService {
     }
 
     @Override
-    public List<DogResponseDto> searchDogs(String keyword, Long statusId, Long breedId, String unitCode, Boolean death) {
-        String normalizedKeyword = hasText(keyword) ? keyword.trim() : null;
+    public List<DogResponseDto> searchDogs(
+            String keyword,
+            String dogCode,
+            String q,
+            Long statusId,
+            String dogStatus,
+            Long breedId,
+            String unitCode,
+            Boolean death) {
+        String normalizedKeyword = firstNonBlank(keyword, q, dogCode);
         String normalizedUnitCode = hasText(unitCode) ? unitCode.trim() : null;
-        return dogRepository.searchDogs(normalizedKeyword, statusId, breedId, normalizedUnitCode, death).stream()
+        Long resolvedStatusId = resolveDogStatusFilter(statusId, dogStatus);
+        return dogRepository.searchDogs(normalizedKeyword, resolvedStatusId, breedId, normalizedUnitCode, death).stream()
                 .map(this::mapDogResponseWithCurrentFeeding)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * {@code statusId} được ưu tiên; nếu không có thì parse {@code dogStatus} (id, enum, hoặc nhãn) thành FK dog_status_id.
+     */
+    private Long resolveDogStatusFilter(Long statusId, String dogStatus) {
+        if (statusId != null) {
+            return statusId;
+        }
+        if (!hasText(dogStatus)) {
+            return null;
+        }
+        String s = dogStatus.trim();
+        if (s.matches("^\\d+$")) {
+            return Long.parseLong(s);
+        }
+        DogStatusCode code;
+        try {
+            code = DogStatusCode.fromLabel(s);
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Trạng thái chó không hợp lệ: " + dogStatus);
+        }
+        return dogStatusRepository.findByStatusName(code.getLabel())
+                .map(DogStatus::getId)
+                .orElseThrow(() -> new BadRequestException(
+                        "Không tìm thấy trạng thái chó trong hệ thống: " + code.getLabel()));
+    }
+
+    private static String firstNonBlank(String keyword, String q, String dogCode) {
+        if (hasText(keyword)) {
+            return keyword.trim();
+        }
+        if (hasText(q)) {
+            return q.trim();
+        }
+        if (hasText(dogCode)) {
+            return dogCode.trim();
+        }
+        return null;
     }
 
     /**

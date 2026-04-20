@@ -34,7 +34,10 @@ public class DogController {
     @PreAuthorize("hasAuthority('DOG_VIEW')")
     public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> getAllDogs(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String dogCode,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) Long statusId,
+            @RequestParam(required = false) String dogStatus,
             @RequestParam(required = false) Long breedId,
             @RequestParam(required = false) String unitCode,
             @RequestParam(required = false) Boolean death,
@@ -42,7 +45,30 @@ public class DogController {
             @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(
                 ApiResponse.success(PaginationUtil.paginate(
-                        dogService.searchDogs(keyword, statusId, breedId, unitCode, death),
+                        dogService.searchDogs(keyword, dogCode, q, statusId, dogStatus, breedId, unitCode, death),
+                        page, size))
+        );
+    }
+
+    /**
+     * Danh sách chó theo một trạng thái (path: id số, mã enum như BREEDING, hoặc nhãn tiếng Việt);
+     * tìm kiếm động và phân trang giống {@link #getAllDogs}.
+     */
+    @GetMapping("/by-status/{dogStatus}")
+    @PreAuthorize("hasAuthority('DOG_VIEW')")
+    public ResponseEntity<ApiResponse<PagedResponseDto<DogResponseDto>>> getDogsByDogStatus(
+            @PathVariable String dogStatus,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String dogCode,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long breedId,
+            @RequestParam(required = false) String unitCode,
+            @RequestParam(required = false) Boolean death,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(
+                ApiResponse.success(PaginationUtil.paginate(
+                        dogService.searchDogs(keyword, dogCode, q, null, dogStatus, breedId, unitCode, death),
                         page, size))
         );
     }
@@ -52,11 +78,15 @@ public class DogController {
     @PreAuthorize("hasAuthority('DOG_VIEW')")
     public ResponseEntity<ApiResponse<List<DogResponseDto>>> getAllDogsWithoutPaging(
             @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String dogCode,
+            @RequestParam(required = false) String q,
             @RequestParam(required = false) Long statusId,
+            @RequestParam(required = false) String dogStatus,
             @RequestParam(required = false) Long breedId,
             @RequestParam(required = false) String unitCode,
             @RequestParam(required = false) Boolean death) {
-        return ResponseEntity.ok(ApiResponse.success(dogService.searchDogs(keyword, statusId, breedId, unitCode, death)));
+        return ResponseEntity.ok(ApiResponse.success(
+                dogService.searchDogs(keyword, dogCode, q, statusId, dogStatus, breedId, unitCode, death)));
     }
 
     /** Lấy chi tiết một chó theo dogCode. */
