@@ -111,16 +111,17 @@ class DogServiceImplTest {
 
     @Test
     void searchDogs_delegates() {
-        when(dogRepository.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull())).thenReturn(Collections.emptyList());
-        assertTrue(dogService.searchDogs(null, null, null, null, null, null, null, null).isEmpty());
+        when(dogRepository.searchDogs(isNull(), isNull(), isNull(), isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(Collections.emptyList());
+        assertTrue(dogService.searchDogs(null, null, null, null, null, null, null, null, null).isEmpty());
     }
 
     @Test
     void searchDogs_usesDogCode_whenKeywordEmpty() {
-        when(dogRepository.searchDogs(eq("DOG-001"), isNull(), isNull(), isNull(), isNull()))
+        when(dogRepository.searchDogs(eq("DOG-001"), isNull(), isNull(), isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(Collections.emptyList());
-        assertTrue(dogService.searchDogs(null, "DOG-001", null, null, null, null, null, null).isEmpty());
-        verify(dogRepository).searchDogs(eq("DOG-001"), isNull(), isNull(), isNull(), isNull());
+        assertTrue(dogService.searchDogs(null, "DOG-001", null, null, null, null, null, null, null).isEmpty());
+        verify(dogRepository).searchDogs(eq("DOG-001"), isNull(), isNull(), isNull(), isNull(), isNull(), isNull());
     }
 
     @Test
@@ -129,10 +130,11 @@ class DogServiceImplTest {
         st.setId(5L);
         st.setStatusName(DogStatusCode.BREEDING.getLabel());
         when(dogStatusRepository.findByStatusName(DogStatusCode.BREEDING.getLabel())).thenReturn(Optional.of(st));
-        when(dogRepository.searchDogs(isNull(), eq(5L), isNull(), isNull(), isNull())).thenReturn(Collections.emptyList());
+        when(dogRepository.searchDogs(isNull(), eq(5L), isNull(), isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(Collections.emptyList());
 
-        assertTrue(dogService.searchDogs(null, null, null, null, "BREEDING", null, null, null).isEmpty());
-        verify(dogRepository).searchDogs(isNull(), eq(5L), isNull(), isNull(), isNull());
+        assertTrue(dogService.searchDogs(null, null, null, null, "BREEDING", null, null, null, null).isEmpty());
+        verify(dogRepository).searchDogs(isNull(), eq(5L), isNull(), isNull(), isNull(), isNull(), isNull());
     }
 
     @Test
