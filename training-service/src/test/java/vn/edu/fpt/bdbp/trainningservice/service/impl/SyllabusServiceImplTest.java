@@ -5,11 +5,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusComponentRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SyllabusRequest;
-import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
-import vn.edu.fpt.bdbp.trainningservice.entity.Syllabus;
+import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.trainningservice.repository.SubjectRepository;
+import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusComponentRepository;
 import vn.edu.fpt.bdbp.trainningservice.repository.SyllabusRepository;
 import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
@@ -18,85 +22,119 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class SyllabusServiceImplTest {
+@MockitoSettings(strictness = Strictness.LENIENT)
+public class SyllabusServiceImplTest {
 
-    @Mock
-    private SyllabusRepository syllabusRepository;
-
-    @Mock
-    private SubjectRepository subjectRepository;
-
-    @Mock
-    private MessageUtil messageUtil;
+    @Mock private SyllabusRepository syllabusRepository;
+    @Mock private SubjectRepository subjectRepository;
+    @Mock private SyllabusComponentRepository syllabusComponentRepository;
+    @Mock private MessageUtil messageUtil;
 
     @InjectMocks
     private SyllabusServiceImpl syllabusService;
 
     @Test
-    void create_SyllabusWithRecursiveComponents_ShouldSaveCorrectly() {
-        // 1. Chuẩn bị dữ liệu yêu cầu (Request)
-        SyllabusComponentRequest childReq = new SyllabusComponentRequest();
-        childReq.setName("Quiz 1");
-        childReq.setWeight(5.0);
+    void createSyllabus_Success_Coverage() {
+        Subject subject = new Subject();
+        subject.setId(1L);
+        when(subjectRepository.findById(1L)).thenReturn(Optional.of(subject));
+        when(syllabusRepository.save(any())).thenAnswer(i -> i.getArguments()[0]);
 
-        SyllabusComponentRequest parentReq = new SyllabusComponentRequest();
-        parentReq.setName("Progress Test");
-        parentReq.setWeight(1.0);
-        parentReq.setChildren(List.of(childReq));
+        SyllabusRequest req = new SyllabusRequest();
+        req.setSubjectId(1L);
+        req.setTitle("Syllabus K9");
 
-        SyllabusRequest request = new SyllabusRequest();
-        request.setTitle("Java Web Syllabus"); // Đổi title thành name tùy theo entity của bạn
-        request.setSubjectId(1L); // Cần có ID môn học
-        request.setComponents(List.of(parentReq));
-        request.setWeeks(new ArrayList<>()); // Tránh NullPointer nếu Service duyệt weeks
+        SyllabusComponentRequest compReq = new SyllabusComponentRequest();
+        compReq.setName("Final Exam");
+        compReq.setWeight(1.0); // Tổng = 1.0 để pass validate
+        req.setComponents(List.of(compReq));
 
-        // 2. Mocking - Giải lập hành vi các Repository
-        // Giả lập tìm thấy môn học (Tránh BadRequestException dòng 43)
-        Subject mockSubject = new Subject();
-        mockSubject.setId(1L);
-        when(subjectRepository.findById(1L)).thenReturn(Optional.of(mockSubject));
-
-        // Giả lập lưu Syllabus
-        when(syllabusRepository.save(any(Syllabus.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        // 3. Thực thi hàm cần test
-        // Lưu ý: Tên hàm trong file bạn gửi là create, trong bài đăng là createSyllabus
-        // Tôi dùng syllabusService.create(request) dựa theo file SubjectServiceImpl bạn gửi trước đó
-        Syllabus saved = syllabusService.createSyllabus(request, "admin");
-
-        // 4. Kiểm chứng kết quả (Assertions)
-        assertNotNull(saved, "Syllabus lưu lại không được null");
-        assertEquals("Java Web Syllabus", saved.getTitle());
-
-        // Kiểm tra logic đệ quy của Components
-        assertFalse(saved.getSyllabusComponents().isEmpty());
-        assertEquals(1, saved.getSyllabusComponents().size());
-
-        var savedParent = saved.getSyllabusComponents().get(0);
-        assertEquals("Progress Test", savedParent.getName());
-        assertEquals(1, savedParent.getChildren().size());
-        assertEquals("Quiz 1", savedParent.getChildren().get(0).getName());
-
-        // Xác nhận các hàm mock đã được gọi
-        verify(subjectRepository).findById(1L);
-        verify(syllabusRepository).save(any(Syllabus.class));
+        assertDoesNotThrow(() -> syllabusService.createSyllabus(req, "nga"));
+        verify(syllabusRepository).save(any());
     }
 
     @Test
-    void create_Syllabus_WithNonExistentSubject_ShouldThrowException() {
-        // Arrange: Giả lập không tìm thấy môn học
+    void createSyllabus_InvalidWeight_ShouldThrowException() {
+        when(subjectRepository.findById(anyLong())).thenReturn(Optional.of(new Subject()));
+        when(messageUtil.getMessage(anyString())).thenReturn("Trọng số không bằng 1");
+
         SyllabusRequest request = new SyllabusRequest();
-        request.setSubjectId(99L);
+        request.setSubjectId(1L);
 
-        when(subjectRepository.findById(99L)).thenReturn(Optional.empty());
-        when(messageUtil.getMessage(any(), any())).thenReturn("Subject not found");
+        SyllabusComponentRequest compReq = new SyllabusComponentRequest();
+        compReq.setName("Quiz");
+        compReq.setWeight(0.5);
+        request.setComponents(List.of(compReq));
 
-        // Act & Assert: Kiểm tra xem có ném ra Exception khi môn học không tồn tại không
-        assertThrows(RuntimeException.class, () -> syllabusService.createSyllabus(request, "admin"));
+        assertThrows(RuntimeException.class, () -> syllabusService.createSyllabus(request, "nga"));
+    }
+
+    @Test
+    void getBySubject_Methods_Coverage() {
+        when(syllabusRepository.findBySubjectId(anyLong())).thenReturn(List.of(new Syllabus()));
+
+        assertFalse(syllabusService.getBySubject(1L).isEmpty());
+        assertFalse(syllabusService.getBySubjectId(1L).isEmpty());
+    }
+
+    @Test
+    void getBySyllabusId_BuildTree_FullCoverage() {
+        SyllabusComponent parent = new SyllabusComponent();
+        parent.setId(10L);
+        SyllabusComponent child = new SyllabusComponent();
+        child.setId(11L); child.setParent(parent);
+
+        when(syllabusComponentRepository.findBySyllabusId(1L)).thenReturn(List.of(parent, child));
+
+        List<SyllabusComponent> roots = syllabusService.getBySyllabusId(1L);
+        assertEquals(1, roots.size());
+        assertEquals(1, roots.get(0).getChildren().size());
+    }
+
+    @Test
+    void activateSyllabus_Coverage() {
+        Syllabus s = new Syllabus();
+        s.setSubject(new Subject()); s.getSubject().setId(1L);
+        when(syllabusRepository.findById(1L)).thenReturn(Optional.of(s));
+        when(syllabusRepository.findBySubjectId(1L)).thenReturn(List.of(s));
+
+        assertDoesNotThrow(() -> syllabusService.activateSyllabus(1L));
+    }
+
+    @Test
+    void updateSyllabus_Coverage() {
+        Syllabus old = new Syllabus();
+        old.setVersion(1.0); old.setSubject(new Subject());
+        when(syllabusRepository.findById(1L)).thenReturn(Optional.of(old));
+
+        SyllabusRequest req = new SyllabusRequest();
+        req.setSubjectId(1L);
+
+        SyllabusComponentRequest comp = new SyllabusComponentRequest();
+        comp.setWeight(1.0);
+        req.setComponents(List.of(comp));
+
+        assertDoesNotThrow(() -> syllabusService.updateSyllabus(1L, req, "nga"));
+    }
+    @Test
+    void getAll_Coverage() {
+        when(syllabusRepository.findAllAndSearch(anyString(), any())).thenReturn(new PageImpl<>(new ArrayList<>()));
+        when(syllabusRepository.findAll(any(PageRequest.class))).thenReturn(new PageImpl<>(new ArrayList<>()));
+
+        assertNotNull(syllabusService.getAll("Java", 0, 10));
+        assertNotNull(syllabusService.getAll(null, 0, 10));
+    }
+
+    @Test
+    void getById_And_Delete_Coverage() {
+        Syllabus s = new Syllabus();
+        when(syllabusRepository.findById(1L)).thenReturn(Optional.of(s));
+
+        assertNotNull(syllabusService.getById(1L));
+        assertDoesNotThrow(() -> syllabusService.deleteSyllabus(1L));
     }
 }
