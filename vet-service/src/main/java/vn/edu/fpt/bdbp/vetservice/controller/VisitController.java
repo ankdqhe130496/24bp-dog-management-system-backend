@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
 import vn.edu.fpt.bdbp.common.util.ResponseCode; // Đảm bảo import đúng util này
+import vn.edu.fpt.bdbp.vetservice.dto.VisitRequest;
 import vn.edu.fpt.bdbp.vetservice.entity.Visit;
 import vn.edu.fpt.bdbp.vetservice.service.VisitService;
 
@@ -51,34 +52,30 @@ public class VisitController {
      */
     @PostMapping
     @PreAuthorize("hasAuthority('VISIT_CREATE')")
-    public ResponseEntity<ApiResponse<?>> create(@RequestBody Visit visit) {
+    public ResponseEntity<ApiResponse<?>> create(@RequestBody VisitRequest request) { // DÙNG DTO
         try {
             return ResponseEntity.ok(
-                    ApiResponse.success(visitService.create(visit))
+                    ApiResponse.success(visitService.create(request))
             );
         } catch (RuntimeException e) {
-            // Đã sửa: Sử dụng ResponseCode.BAD_REQUEST cho lỗi logic nghiệp vụ
             return ResponseEntity.badRequest().body(
                     ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage())
             );
         }
     }
 
-    /**
-     * Cập nhật thông tin lượt khám
-     */
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('VISIT_UPDATE')")
     public ResponseEntity<ApiResponse<?>> update(
             @PathVariable Integer id,
-            @RequestBody Visit visit
+            @RequestBody VisitRequest request
     ) {
         try {
             return ResponseEntity.ok(
-                    ApiResponse.success(visitService.update(id, visit))
+                    ApiResponse.success(visitService.update(id, request))
             );
         } catch (RuntimeException e) {
-            // Đã sửa: Trả về ResponseCode rõ ràng
             return ResponseEntity.badRequest().body(
                     ApiResponse.error(ResponseCode.BAD_REQUEST, e.getMessage())
             );

@@ -24,7 +24,7 @@ public class NotificationKafkaProducer {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        log.info("🚀 Đang gửi thông báo sang Kafka: {}", title);
+        log.info(" Đang gửi thông báo sang Kafka: {}", title);
 
         // Tên topic phải khớp với bên Notification-Service đang nghe
         kafkaTemplate.send("vet-notifications", event);

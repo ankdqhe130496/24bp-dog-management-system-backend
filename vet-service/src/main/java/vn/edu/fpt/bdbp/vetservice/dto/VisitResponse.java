@@ -20,10 +20,11 @@ public class VisitResponse {
     private Integer medicalRecordId;
 
     private LocalDate visitDate;
-
+    private LocalDate nextDueDate;
     private String veterinarianName;
 
     private String diseaseName;
+    private String category;
 
     private String symptoms;
 

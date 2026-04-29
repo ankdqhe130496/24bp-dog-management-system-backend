@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import vn.edu.fpt.bdbp.authservice.service.UserHistoryService;
 import vn.edu.fpt.bdbp.authservice.util.MessageConstants;
+import vn.edu.fpt.bdbp.authservice.util.MessageUtil;
 import vn.edu.fpt.bdbp.common.constants.CommonMessageConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
@@ -24,6 +25,8 @@ import vn.edu.fpt.bdbp.common.util.ResponseCode;
 public class GlobalExceptionHandler {
 
     private final UserHistoryService historyLogService;
+    private final MessageUtil messageUtil;
+
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiResponse<?>> handleNotFound(NotFoundException ex,
@@ -48,7 +51,7 @@ public class GlobalExceptionHandler {
         String username = getUsername(request);
         historyLogService.log(username, "SYSTEM_ERROR", request.getRequestURI(), false, ex.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(ResponseCode.ERROR, CommonMessageConstants.INTERNAL_ERROR));
+                .body(ApiResponse.error(ResponseCode.ERROR, messageUtil.getMessage(CommonMessageConstants.INTERNAL_ERROR)));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

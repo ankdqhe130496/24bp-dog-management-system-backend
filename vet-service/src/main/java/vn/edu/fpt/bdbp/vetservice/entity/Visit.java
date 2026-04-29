@@ -48,6 +48,8 @@ public class Visit {
     private DiseaseDictionary diseaseDictionary; // Liên kết tới từ điển bệnh để tra cứu phác đồ
 
     // --------------------------------------------
+    @Column(name = "next_due_date")
+    private LocalDate nextDueDate;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
@@ -58,6 +60,6 @@ public class Visit {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private MedicalRecord medicalRecord;
 
-    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PrescriptionRecord> prescriptions;
 }

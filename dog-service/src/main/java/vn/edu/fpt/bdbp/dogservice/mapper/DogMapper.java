@@ -44,6 +44,7 @@ public class DogMapper {
                 entity.getUpdatedAt(),
                 entity.getUpdatedBy(),
                 entity.getUnitCode(),
+                entity.getUnitId(),
                 entity.getUnitName(),
                 entity.getBirthPlace(),
                 entity.getMajorCode(),
@@ -83,6 +84,7 @@ public class DogMapper {
         entity.setBreed(breed);
         entity.setColor(dto.getColor());
         entity.setUnitCode(dto.getUnitCode().trim());
+        entity.setUnitId(dto.getUnitId());
         entity.setUnitName(dto.getUnitName().trim());
         entity.setBirthPlace(dto.getBirthPlace());
         entity.setMajorCode(dto.getMajorCode());
@@ -117,6 +119,7 @@ public class DogMapper {
         entity.setBreed(breed);
         entity.setColor(dto.getColor());
         entity.setUnitCode(dto.getUnitCode());
+        entity.setUnitId(dto.getUnitId());
         entity.setUnitName(dto.getUnitName());
         entity.setBirthPlace(dto.getBirthPlace());
         entity.setMajorCode(dto.getMajorCode());

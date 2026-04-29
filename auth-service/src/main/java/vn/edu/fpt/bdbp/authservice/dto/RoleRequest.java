@@ -18,7 +18,6 @@ public class RoleRequest {
     )
     private String name;
 
-    @NotNull(message = "{role.permissionIds.required}")
-    @Size(min = 1, message = "{role.permissionIds.size}")
-    private Set<@NotNull(message = "{role.permissionId.invalid}") Long> permissionIds;
+
+    private Set<Long> permissionIds;
 }

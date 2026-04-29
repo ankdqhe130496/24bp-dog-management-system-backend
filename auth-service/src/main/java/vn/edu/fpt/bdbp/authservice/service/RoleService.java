@@ -15,4 +15,6 @@ public interface RoleService {
     RoleEntity updateRole(Long id, RoleRequest request);
     void deleteRole(Long id);
     RoleEntity assignPermissions(Long id, Set<Long> permissionIds);
+
+    RoleEntity getById(Long id);
 }

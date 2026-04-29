@@ -111,6 +111,10 @@ public class Dog {
     @Column(name = "updated_by", length = 50)
     private String updatedBy;
 
+    /** FK logic tới đơn vị (unit-service / 24bp_dms_unit.id); có thể null với dữ liệu cũ. */
+    @Column(name = "unit_id")
+    private Integer unitId;
+
     @Column(name = "unit_code")
     private String unitCode;
 

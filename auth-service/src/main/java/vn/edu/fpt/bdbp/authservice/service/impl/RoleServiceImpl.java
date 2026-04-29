@@ -80,4 +80,10 @@ public class RoleServiceImpl implements RoleService {
         return roleRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.ROLE_NOT_EXISTED)));
     }
+    @Override
+    public RoleEntity getById(Long id){
+        return getRoleOrThrow(id);
+
+    }
+
 }

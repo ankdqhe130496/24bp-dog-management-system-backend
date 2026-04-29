@@ -8,6 +8,7 @@ import vn.edu.fpt.bdbp.vetservice.dto.AppointmentRequest;
 import vn.edu.fpt.bdbp.vetservice.entity.*;
 import vn.edu.fpt.bdbp.vetservice.repository.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -127,5 +128,93 @@ public class AppointmentService {
                 "APPOINTMENT_DELETE"
         );
         log.info("🗑️ Đã xóa lịch hẹn ID: {}", id);
+    }
+
+    // --- 6. TẠO LỊCH HẸN TỰ ĐỘNG TỪ MODULE KHÁC ---
+    @Transactional
+    public void createAutoAppointment(MedicalRecord record, LocalDate nextDate, String reason, String doctor) {
+        if (nextDate == null) return; // Nếu không có lịch hẹn thì bỏ qua
+
+        // Chuyển LocalDate (Ngày) thành LocalDateTime (Ngày + Giờ). Tạm set mặc định 08:30 sáng.
+        LocalDateTime appointmentTime = nextDate.atTime(8, 30);
+
+        Appointment appointment = Appointment.builder()
+                .medicalRecord(record)
+                .appointmentTime(appointmentTime)
+                .reason(reason)
+                .veterinarianName(doctor)
+                .status(AppointmentStatus.SCHEDULED)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        appointmentRepository.save(appointment);
+
+        // Bắn Kafka y hệt hàm Create gốc
+        try {
+            notificationKafkaProducer.sendNotification(
+                    "📅 Lịch khám tự động",
+                    "Hệ thống vừa ghi nhận lịch " + reason + " cho bé " + record.getDogCode() + " vào ngày " + nextDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                    "APPOINTMENT_CREATE"
+            );
+            log.info("🚀 Đã gọi Producer gửi thông báo TẠO LỊCH TỰ ĐỘNG cho bé {}", record.getDogCode());
+        } catch (Exception e) {
+            log.error("❌ Lỗi Kafka Auto Create: {}", e.getMessage());
+        }
+    }
+    // --- 7. TẠO LỊCH KHÁM HÀNG LOẠT (CHIẾN DỊCH Y TẾ) ---
+    @Transactional
+    public String createBulkAppointments(vn.edu.fpt.bdbp.vetservice.dto.BulkAppointmentRequest request) {
+        List<Appointment> appointments = new java.util.ArrayList<>();
+        LocalDateTime currentSlotTime = request.getStartTime();
+        int dogCountInSlot = 0;
+
+        for (String code : request.getDogCodes()) {
+            // 1. Kiểm tra/Tạo MedicalRecord (Nếu chó chưa có hồ sơ thì tự động tạo)
+            MedicalRecord record = medicalRecordRepository.findByDogCode(code)
+                    .orElseGet(() -> {
+                        MedicalRecord newRec = new MedicalRecord();
+                        newRec.setDogCode(code);
+                        newRec.setCode("MR-" + code + "-" + System.currentTimeMillis());
+                        newRec.setCurrentHealthStatus("KHỎE_MẠNH");
+                        newRec.setCreatedAt(LocalDateTime.now());
+                        return medicalRecordRepository.save(newRec); // Lưu luôn để lấy ID
+                    });
+
+            // 2. Chia ca tự động
+            if (dogCountInSlot >= request.getDogsPerSlot()) {
+                currentSlotTime = currentSlotTime.plusMinutes(request.getIntervalMinutes());
+                dogCountInSlot = 0; // Reset lại đếm cho ca mới
+            }
+
+            // 3. Tạo Lịch khám
+            Appointment appt = Appointment.builder()
+                    .medicalRecord(record)
+                    .appointmentTime(currentSlotTime)
+                    .reason(request.getReason())
+                    .veterinarianName(request.getDoctorName())
+                    .status(AppointmentStatus.SCHEDULED)
+                    .createdAt(LocalDateTime.now())
+                    .build();
+
+            appointments.add(appt);
+            dogCountInSlot++;
+        }
+
+        // 4. Lưu một phát hàng loạt xuống DB
+        appointmentRepository.saveAll(appointments);
+
+        // 5. Bắn 1 thông báo tổng hợp duy nhất qua Kafka
+        try {
+            notificationKafkaProducer.sendNotification(
+                    "🚨 CHIẾN DỊCH Y TẾ",
+                    "Đã lên lịch " + request.getReason() + " cho " + request.getDogCodes().size() + " bé cún.",
+                    "BULK_APPOINTMENT_CREATE"
+            );
+            log.info("🚀 Đã gọi Producer gửi thông báo CHIẾN DỊCH cho {} chó", request.getDogCodes().size());
+        } catch (Exception e) {
+            log.error("❌ Lỗi Kafka Bulk Create: {}", e.getMessage());
+        }
+
+        return "Đã lập lịch thành công cho " + appointments.size() + " con chó.";
     }
 }

@@ -78,12 +78,28 @@ public class DogServiceImpl implements DogService {
     }
 
     @Override
-    public List<DogResponseDto> searchDogs(String keyword, Long statusId, Long breedId, String unitCode, Boolean death) {
+    public List<DogResponseDto> searchDogs(
+            String keyword,
+            Integer gender,
+            Long statusId,
+            Integer unitId,
+            Boolean death) {
         String normalizedKeyword = hasText(keyword) ? keyword.trim() : null;
-        String normalizedUnitCode = hasText(unitCode) ? unitCode.trim() : null;
-        return dogRepository.searchDogs(normalizedKeyword, statusId, breedId, normalizedUnitCode, death).stream()
+        Gender resolvedGender = resolveGenderFilter(gender);
+        return dogRepository.searchDogs(normalizedKeyword, statusId, resolvedGender, unitId, death).stream()
                 .map(this::mapDogResponseWithCurrentFeeding)
                 .collect(Collectors.toList());
+    }
+
+    private Gender resolveGenderFilter(Integer gender) {
+        if (gender == null) {
+            return null;
+        }
+        try {
+            return Gender.fromValue(gender);
+        } catch (IllegalArgumentException ex) {
+            throw new BadRequestException("Giới tính không hợp lệ: " + gender);
+        }
     }
 
     /**
@@ -531,6 +547,7 @@ public class DogServiceImpl implements DogService {
         appendChange(sb, "breedId", before.breedId, after.getBreed() != null ? String.valueOf(after.getBreed().getId()) : null);
         appendChange(sb, "coupleId", before.coupleId, after.getCouple() != null ? String.valueOf(after.getCouple().getId()) : null);
         appendChange(sb, "color", before.color, after.getColor());
+        appendChange(sb, "unitId", before.unitId, str(after.getUnitId()));
         appendChange(sb, "unitCode", before.unitCode, after.getUnitCode());
         appendChange(sb, "unitName", before.unitName, after.getUnitName());
         appendChange(sb, "birthPlace", before.birthPlace, after.getBirthPlace());
@@ -564,6 +581,7 @@ public class DogServiceImpl implements DogService {
         final String breedId;
         final String coupleId;
         final String color;
+        final String unitId;
         final String unitCode;
         final String unitName;
         final String birthPlace;
@@ -575,8 +593,8 @@ public class DogServiceImpl implements DogService {
 
         private DogSnapshot(
                 String name, String birthDate, String gender, String dogStatusId, String breedId, String coupleId,
-                String color, String unitCode, String unitName, String birthPlace, String majorCode, String majorName,
-                String caretaker, String breedingReadiness, String death) {
+                String color, String unitId, String unitCode, String unitName, String birthPlace, String majorCode,
+                String majorName, String caretaker, String breedingReadiness, String death) {
             this.name = name;
             this.birthDate = birthDate;
             this.gender = gender;
@@ -584,6 +602,7 @@ public class DogServiceImpl implements DogService {
             this.breedId = breedId;
             this.coupleId = coupleId;
             this.color = color;
+            this.unitId = unitId;
             this.unitCode = unitCode;
             this.unitName = unitName;
             this.birthPlace = birthPlace;
@@ -603,6 +622,7 @@ public class DogServiceImpl implements DogService {
                     d.getBreed() != null ? String.valueOf(d.getBreed().getId()) : null,
                     d.getCouple() != null ? String.valueOf(d.getCouple().getId()) : null,
                     d.getColor(),
+                    str(d.getUnitId()),
                     d.getUnitCode(),
                     d.getUnitName(),
                     d.getBirthPlace(),

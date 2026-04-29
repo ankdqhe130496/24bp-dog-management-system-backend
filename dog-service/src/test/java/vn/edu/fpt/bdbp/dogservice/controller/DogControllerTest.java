@@ -11,6 +11,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
+import vn.edu.fpt.bdbp.common.exception.BadRequestException;
 import vn.edu.fpt.bdbp.dogservice.config.WebMvcMethodSecurityImport;
 import vn.edu.fpt.bdbp.dogservice.dto.DogCreateDto;
 import vn.edu.fpt.bdbp.dogservice.dto.DogResponseDto;
@@ -19,6 +20,7 @@ import vn.edu.fpt.bdbp.dogservice.service.DogService;
 import vn.edu.fpt.bdbp.dogservice.util.enums.Gender;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -71,6 +73,39 @@ class DogControllerTest {
 
     @Test
     @WithMockUser(authorities = "DOG_CREATE")
+    void createDog_missingUnitFields_returnsBadRequest() throws Exception {
+        DogCreateDto dto = new DogCreateDto();
+        dto.setName("Test");
+        dto.setDogCode("D001");
+        dto.setGender(Gender.MALE);
+        dto.setDogStatusId(1L);
+
+        mockMvc.perform(post(BASE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_VIEW")
+    void getDogByDogCode_whenServiceThrowsBadRequest_returns400() throws Exception {
+        when(dogService.getByDogCode("MISS")).thenThrow(new BadRequestException("Không tìm thấy"));
+
+        mockMvc.perform(get(BASE + "/MISS"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_VIEW")
+    void getDogByDogCode_whenServiceThrowsRuntime_returns400() throws Exception {
+        when(dogService.getByDogCode("ERR")).thenThrow(new RuntimeException("downstream"));
+
+        mockMvc.perform(get(BASE + "/ERR"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_CREATE")
     void createDog_returnsCreated() throws Exception {
         DogCreateDto dto = new DogCreateDto();
         dto.setName("Test");
@@ -113,6 +148,112 @@ class DogControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_nameBlank_returnsBadRequest() throws Exception {
+        DogUpdateDto dto = new DogUpdateDto();
+        dto.setName("   ");
+        dto.setGender(Gender.MALE);
+        dto.setDogStatusId(1L);
+        dto.setDeath(false);
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_nameMissing_returnsBadRequest() throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("gender", "MALE");
+        body.put("dogStatusId", 1);
+        body.put("death", false);
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_genderMissing_returnsBadRequest() throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", "N");
+        body.put("dogStatusId", 1);
+        body.put("death", false);
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_dogStatusIdMissing_returnsBadRequest() throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", "N");
+        body.put("gender", "MALE");
+        body.put("death", false);
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_deathMissing_returnsBadRequest() throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", "N");
+        body.put("gender", "MALE");
+        body.put("dogStatusId", 1);
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_nameSingleCharacter_returnsOk() throws Exception {
+        DogUpdateDto dto = new DogUpdateDto();
+        dto.setName("A");
+        dto.setGender(Gender.MALE);
+        dto.setDogStatusId(1L);
+        dto.setDeath(false);
+
+        when(dogService.updateDog(eq("D001"), any(DogUpdateDto.class))).thenReturn(new DogResponseDto());
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(authorities = "DOG_UPDATE")
+    void updateDog_serviceThrowsBadRequest_returns400() throws Exception {
+        DogUpdateDto dto = new DogUpdateDto();
+        dto.setName("N");
+        dto.setGender(Gender.MALE);
+        dto.setDogStatusId(1L);
+        dto.setDeath(false);
+
+        when(dogService.updateDog(eq("D001"), any(DogUpdateDto.class)))
+                .thenThrow(new BadRequestException("Không tìm thấy chó với mã: D001"));
+
+        mockMvc.perform(put(BASE + "/D001")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

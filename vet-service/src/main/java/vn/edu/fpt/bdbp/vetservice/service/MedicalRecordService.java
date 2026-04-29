@@ -112,6 +112,7 @@ public class MedicalRecordService {
                     .id(v.getId())
                     .medicalRecordId(record.getId())
                     .visitDate(v.getVisitDate())
+                    .nextDueDate(v.getNextDueDate()) // <--- THÊM ĐÚNG 1 DÒNG NÀY VÀO ĐÂY
                     .veterinarianName(v.getVeterinarian())
                     .diseaseName(v.getDiseaseName())
                     .symptoms(v.getSymptoms())
@@ -120,6 +121,8 @@ public class MedicalRecordService {
                     // --- MỚI: Map thủ thuật ngoại khoa và từ điển bệnh ---
                     .surgicalProcedure(v.getSurgicalProcedure())
                     .diseaseDictionaryId(v.getDiseaseDictionary() != null ? v.getDiseaseDictionary().getId() : null)
+                    // (Tuỳ chọn) Nếu FE cần hiển thị Tên Nhóm bệnh luôn thì thêm dòng này:
+                    .category(v.getDiseaseDictionary() != null ? v.getDiseaseDictionary().getCategory() : "Chưa phân loại")
                     .prescriptions(pResponses)
                     .build();
         }).collect(Collectors.toList()) : List.of();

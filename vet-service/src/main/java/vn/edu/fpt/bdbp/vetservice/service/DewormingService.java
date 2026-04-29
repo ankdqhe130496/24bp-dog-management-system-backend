@@ -7,6 +7,7 @@ import vn.edu.fpt.bdbp.vetservice.entity.Deworming;
 import vn.edu.fpt.bdbp.vetservice.entity.Drug;
 import vn.edu.fpt.bdbp.vetservice.repository.DewormingRepository;
 import vn.edu.fpt.bdbp.vetservice.repository.DrugRepository;
+import vn.edu.fpt.bdbp.vetservice.repository.MedicalRecordRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,46 +19,66 @@ public class DewormingService {
     private final DewormingRepository repository;
     private final DrugRepository drugRepository;
 
+    // --- TIÊM THÊM 2 SERVICE/REPO NÀY ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+    private final MedicalRecordRepository medicalRecordRepository;
+    private final AppointmentService appointmentService;
+
     @Transactional
     public Deworming create(Deworming deworming) {
         // 1. Logic trừ tồn kho thuốc tẩy giun
         if (deworming.getDrug() != null && deworming.getDrug().getCode() != null) {
+            // Tìm thuốc trong DB
             Drug drug = drugRepository.findByCode(deworming.getDrug().getCode())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy thuốc: " + deworming.getDrug().getCode()));
 
+            // Trừ kho
             if (drug.getQuantity() < 1) {
                 throw new RuntimeException("Thuốc " + drug.getName() + " trong kho đã hết!");
             }
-
             drug.setQuantity(drug.getQuantity() - 1);
             drugRepository.save(drug);
+
+            // THÊM ĐÚNG DÒNG NÀY: Gán thực thể Drug vừa tìm được vào Deworming
+            deworming.setDrug(drug);
+
+        } else {
+            // Nên có thêm thông báo lỗi nếu FE quên gửi mã thuốc
+            throw new RuntimeException("Mã thuốc tẩy giun không được để trống!");
         }
 
-        // Tự động gán ngày tạo nếu chưa có
+        // 2. Lưu ngày tạo
         if (deworming.getCreatedAt() == null) {
             deworming.setCreatedAt(LocalDateTime.now());
         }
 
-        return repository.save(deworming);
+        // 3. Lưu xuống DB
+        Deworming savedDeworming = repository.save(deworming);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG ---
+        if (savedDeworming.getNextDueDate() != null) {
+            medicalRecordRepository.findByDogCode(savedDeworming.getDogCode())
+                    .ifPresent(record -> appointmentService.createAutoAppointment(
+                            record,
+                            savedDeworming.getNextDueDate(),
+                            "Tẩy ký sinh trùng nhắc lại: " + savedDeworming.getParasiteType(),
+                            savedDeworming.getVeterinarian()
+                    ));
+        }
+
+        return savedDeworming;
     }
 
-    /**
-     * Trả về trực tiếp danh sách Entity
-     */
+
     public List<Deworming> getAll() {
         return repository.findAll();
     }
 
-    /**
-     * Trả về danh sách Entity theo mã chó
-     */
+
     public List<Deworming> getByDogCode(String dogCode) {
         return repository.findByDogCode(dogCode);
     }
 
-    /**
-     * Trả về Entity theo ID
-     */
+
     public Deworming getById(Integer id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy bản ghi tẩy ký sinh trùng ID: " + id));
@@ -82,7 +103,20 @@ public class DewormingService {
             deworming.setDrug(updated.getDrug());
         }
 
-        return repository.save(deworming);
+        Deworming savedDeworming = repository.save(deworming);
+
+        // --- GỌI APPOINTMENT SERVICE ĐỂ TẠO LỊCH TỰ ĐỘNG LÚC CẬP NHẬT ---
+        if (savedDeworming.getNextDueDate() != null) {
+            medicalRecordRepository.findByDogCode(savedDeworming.getDogCode())
+                    .ifPresent(record -> appointmentService.createAutoAppointment(
+                            record,
+                            savedDeworming.getNextDueDate(),
+                            "Tẩy ký sinh trùng nhắc lại: " + savedDeworming.getParasiteType(),
+                            savedDeworming.getVeterinarian()
+                    ));
+        }
+
+        return savedDeworming;
     }
 
     @Transactional

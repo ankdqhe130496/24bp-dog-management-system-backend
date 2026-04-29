@@ -25,13 +25,14 @@ public interface DogRepository extends JpaRepository<Dog, Long> {
 
     @Query("SELECT DISTINCT d FROM Dog d LEFT JOIN FETCH d.dogStatus LEFT JOIN FETCH d.couple LEFT JOIN FETCH d.breed "
             + "WHERE (:statusId IS NULL OR d.dogStatus.id = :statusId) "
-            + "AND (:breedId IS NULL OR d.breed.id = :breedId) "
+            + "AND (:gender IS NULL OR d.gender = :gender) "
             + "AND (:death IS NULL OR d.isDeath = :death) "
-            + "AND (:unitCode IS NULL OR LOWER(COALESCE(d.unitCode, '')) = LOWER(:unitCode)) "
+            + "AND (:unitId IS NULL OR d.unitId = :unitId) "
             + "AND (:keyword IS NULL OR "
             + "LOWER(COALESCE(d.name, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
             + "LOWER(COALESCE(d.dogCode, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
             + "LOWER(COALESCE(d.color, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
+            + "LOWER(COALESCE(d.unitCode, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
             + "LOWER(COALESCE(d.unitName, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
             + "LOWER(COALESCE(d.birthPlace, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
             + "LOWER(COALESCE(d.majorCode, '')) LIKE LOWER(CONCAT('%', :keyword, '%')) OR "
@@ -43,8 +44,8 @@ public interface DogRepository extends JpaRepository<Dog, Long> {
     List<Dog> searchDogs(
             @Param("keyword") String keyword,
             @Param("statusId") Long statusId,
-            @Param("breedId") Long breedId,
-            @Param("unitCode") String unitCode,
+            @Param("gender") Gender gender,
+            @Param("unitId") Integer unitId,
             @Param("death") Boolean death
     );
 
