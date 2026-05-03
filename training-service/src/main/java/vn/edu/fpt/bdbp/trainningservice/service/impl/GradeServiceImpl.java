@@ -20,6 +20,7 @@ import vn.edu.fpt.bdbp.trainningservice.util.Mapper;
 import vn.edu.fpt.bdbp.trainningservice.util.MessageConstants;
 import vn.edu.fpt.bdbp.trainningservice.util.MessageUtil;
 
+import java.io.ByteArrayOutputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -34,6 +35,7 @@ public class GradeServiceImpl implements GradeService {
     private final SemesterSubjectRepository semesterSubjectRepository;
     private final SyllabusComponentRepository syllabusComponentRepository;
     private final MessageUtil messageUtil;
+    private final ScoreRepository scoreRepository;
 
     @Override
     @Transactional
@@ -59,6 +61,21 @@ public class GradeServiceImpl implements GradeService {
             grade.setCreateBy(username);
             gradeRepository.save(grade);
         }
+    }
+
+    @Override
+    @Transactional
+    public void updateScore(Long scoreId, Double newValue) {
+        // 1. Tìm và cập nhật điểm
+        Score score = scoreRepository.findById(scoreId)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy điểm số"));
+
+        score.setValue(newValue);
+        scoreRepository.saveAndFlush(score);
+        GradeDetail detail = score.getGradeDetail();
+        calculateAverageGradeDetail(detail);
+        calculateGrade(detail.getGrade());
+        gradeRepository.save(detail.getGrade());
     }
 
     @Override
@@ -91,6 +108,12 @@ public class GradeServiceImpl implements GradeService {
         double result = calculateAverageGradeDetail(detail);
         gradeRepository.save(grade);
         return result;
+    }
+
+    @Override
+    @Transactional
+    public void updateClass(Long id, ClassRequest request, String username) {
+
     }
 
     private double calculateAverageGradeDetail(GradeDetail detail) {
@@ -337,6 +360,121 @@ public class GradeServiceImpl implements GradeService {
     }
 
     @Override
+    public Page<Grade> findByStatus(int status, String search, Long semesterId, Long majorId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        return gradeRepository.findWithFilter(status, search, semesterId, majorId, pageable);
+    }
+
+    @Override
+    public byte[] exportIndividualGrade(Long gradeId) {
+        Grade grade = gradeRepository.findById(gradeId)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy dữ liệu điểm"));
+
+        List<GradeDetail> details = grade.getDetails() != null ? grade.getDetails() : new ArrayList<>();
+
+        int maxScores = 0;
+        for (GradeDetail d : details) {
+            if (d.getScores() != null) {
+                maxScores = Math.max(maxScores, d.getScores().size());
+            }
+        }
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Ket_qua_hoc_tap");
+
+            // --- HEADER THÔNG TIN ---
+            Row infoRow = sheet.createRow(0);
+            infoRow.createCell(0).setCellValue("KẾT QUẢ HUẤN LUYỆN: " + (grade.getDogName() != null ? grade.getDogName().toUpperCase() : ""));
+            infoRow.createCell(2).setCellValue("Mã: " + grade.getDogCode());
+
+            // --- HEADER BẢNG ĐIỂM ---
+            Row header = sheet.createRow(2);
+            int col = 0;
+            header.createCell(col++).setCellValue("STT");
+            header.createCell(col++).setCellValue("MÔN HỌC");
+
+            for (int i = 1; i <= maxScores; i++) {
+                header.createCell(col++).setCellValue("ĐIỂM TP " + i);
+            }
+
+            header.createCell(col++).setCellValue("TRỌNG SỐ");
+            header.createCell(col++).setCellValue("TRUNG BÌNH");
+            header.createCell(col++).setCellValue("XẾP LOẠI");
+
+            // --- DỮ LIỆU ---
+            int rowIdx = 3;
+            for (int i = 0; i < details.size(); i++) {
+                GradeDetail d = details.get(i);
+                Row row = sheet.createRow(rowIdx++);
+                int c = 0;
+
+                row.createCell(c++).setCellValue(i + 1);
+                row.createCell(c++).setCellValue(d.getSubject() != null ? d.getSubject().getName() : "");
+
+                List<Score> scores = d.getScores() != null ? d.getScores() : new ArrayList<>();
+                for (int j = 0; j < maxScores; j++) {
+                    if (j < scores.size()) {
+                        row.createCell(c++).setCellValue(scores.get(j).getValue());
+                    } else {
+                        row.createCell(c++).setCellValue("-");
+                    }
+                }
+
+                row.createCell(c++).setCellValue(d.getWeight());
+                row.createCell(c++).setCellValue(d.getAverageScore());
+                row.createCell(c++).setCellValue(getXepLoai(d.getAverageScore()));
+            }
+
+            Row totalRow = sheet.createRow(rowIdx + 1);
+            org.apache.poi.ss.usermodel.Cell totalCell = totalRow.createCell(0);
+            double finalAvg = grade.getAverage();
+            String rankStr = getXepLoai(finalAvg);
+
+            totalCell.setCellValue(String.format("ĐIỂM TỔNG KẾT TOÀN KHÓA: %.2f - XẾP LOẠI: %s", finalAvg, rankStr));
+
+            if (col > 0) {
+                sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(rowIdx + 1, rowIdx + 1, 0, col - 1));
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Lỗi khi tạo file Excel: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public byte[] exportMajorGrades(Long semesterId, Long majorId) {
+        List<Grade> grades = gradeRepository.findAllWithDetails(semesterId, majorId);
+
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Bang_diem_tong_hop");
+
+            // Header cho bảng Ma trận (Matrix)
+            Row header = sheet.createRow(0);
+            header.createCell(0).setCellValue("STT");
+            header.createCell(1).setCellValue("Mã chó");
+            header.createCell(2).setCellValue("Tên chó");
+            header.createCell(3).setCellValue("Điểm trung bình khóa");
+
+            int rowIdx = 1;
+            for (int i = 0; i < grades.size(); i++) {
+                Grade g = grades.get(i);
+                Row row = sheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(i + 1);
+                row.createCell(1).setCellValue(g.getDogCode());
+                row.createCell(2).setCellValue(g.getDogName());
+                row.createCell(3).setCellValue(g.getAverage());
+            }
+
+            workbook.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Lỗi khi xuất bảng điểm tổng hợp");
+        }
+    }
+
+    @Override
     public void updateSatus(Long gradeId, int status, String username) {
         Grade grade = gradeRepository.findById(gradeId)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.GRADE_NOT_EXIST)));
@@ -396,5 +534,19 @@ public class GradeServiceImpl implements GradeService {
     public Page<Grade> findByStatus(int status, String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         return gradeRepository.findByStatusAndSearch(status, search, pageable);
+    }
+    @Override
+    public Grade getGradeById(Long gradeId) {
+        return gradeRepository.findById(gradeId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy Grade với ID: " + gradeId));
+    }
+
+    private String getXepLoai(double score) {
+        if (score >= 9.0) return "Xuất sắc";
+        if (score >= 8.0) return "Giỏi";
+        if (score >= 7.0) return "Khá";
+        if (score >= 6.0) return "TB Khá";
+        if (score >= 5.0) return "Trung bình";
+        return "Yếu/Kém";
     }
 }

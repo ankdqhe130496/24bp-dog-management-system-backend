@@ -26,6 +26,8 @@ public class MessageConstants {
     public static final String MAJOR_NOT_EXIST = "major.not.exist";
 
     public static final String SEMESTER_NOT_EXIST = "semester.not.exist";
+    public static final String SEMESTER_UPDATE_ACTION = "semester.update.action";
+    public static final String SEMESTER_UPDATE_SUCCESS = "semester.update.success";
     public static final String SEMESTER_CREATE_ACTION = "semester.create.action";
     public static final String SEMESTER_CREATE_SUCCESS = "semester.create.success";
     public static final String SEMESTER_ADD_MAJOR_ACTION = "semester.add.major.action";

@@ -91,9 +91,9 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     @Override
     @Transactional
     public void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects) {
-        // 1. Kiểm tra Semester & Major
         Semester semester = semesterRepository.findById(semesterId)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SEMESTER_NOT_EXIST)));
+
         Major major = null;
         if(majorId != null){
             major = majorRepository.findById(majorId)
@@ -108,9 +108,8 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             Subject subject = subjectRepository.findById(request.getId())
                     .orElseThrow(() -> new RuntimeException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));
             SemesterSubject ss = semesterSubjectRepository
-                    .findBySemesterIdAndSubjectId(semesterId, subject.getId())
+                    .findBySemesterIdAndSubjectIdAndMajorId(semesterId, subject.getId(), majorId)
                     .orElse(new SemesterSubject());
-
             ss.setSemester(semester);
             ss.setMajor(major);
             ss.setSubject(subject);
@@ -136,10 +135,6 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
                     majorTemplateRepository.save(newTemplate);
                 }
             }
-        }
-
-        if (majorId != null) {
-            semesterSubjectRepository.deleteBySemesterIdAndMajorIdAndSubjectIdIsNull(semesterId, majorId);
         }
     }
 

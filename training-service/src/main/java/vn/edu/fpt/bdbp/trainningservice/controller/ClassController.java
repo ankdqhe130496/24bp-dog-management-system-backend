@@ -30,6 +30,22 @@ public class ClassController {
         return ResponseEntity.ok(classService.createClass(request, username));
     }
 
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> update(@PathVariable Long id,
+                                       @RequestBody ClassRequest request,
+                                       HttpServletRequest httpRequest) {
+        String username = TrainingServiceUtil.getUsername(httpRequest);
+        classService.updateClass(id, request, username);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        classService.deleteClass(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{classId}/students")
     public ResponseEntity<Void> assignStudents(@PathVariable Long classId,
                                                @RequestBody List<String> dogCodes,

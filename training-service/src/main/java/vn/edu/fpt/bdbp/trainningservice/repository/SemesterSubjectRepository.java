@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import vn.edu.fpt.bdbp.trainningservice.entity.Major;
-import vn.edu.fpt.bdbp.trainningservice.entity.Semester;
 import vn.edu.fpt.bdbp.trainningservice.entity.SemesterSubject;
 import vn.edu.fpt.bdbp.trainningservice.entity.Subject;
 
@@ -16,13 +15,14 @@ import java.util.Optional;
 
 @Repository
 public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject, Long> {
+
     boolean existsBySemesterIdAndSubjectIdAndMajorId(
             Long semesterId,
             Long subjectId,
             Long majorId
     );
 
-    @Query("SELECT DISTINCT ss.major FROM SemesterSubject ss WHERE ss.semester.id = :semesterId")
+    @Query("SELECT DISTINCT ss.major FROM SemesterSubject ss WHERE ss.semester.id = :semesterId AND ss.major IS NOT NULL")
     List<Major> findMajorsBySemesterId(@Param("semesterId") Long semesterId);
 
     @Query("SELECT DISTINCT ss.subject FROM SemesterSubject ss WHERE ss.semester.id = :semesterId AND ss.subject IS NOT NULL")
@@ -61,10 +61,14 @@ public interface SemesterSubjectRepository extends JpaRepository<SemesterSubject
 
     Optional<SemesterSubject> findBySemesterIdAndSubjectId(Long semesterId, Long subjectId);
 
+    Optional<SemesterSubject> findBySemesterIdAndSubjectIdAndMajorId(Long semesterId, Long subjectId, Long majorId);
+
     List<SemesterSubject> findBySemesterIdAndSubjectIsNotNull(Long semesterId);
+
     Page<SemesterSubject> findBySemesterIdAndSubjectIsNotNull(Long semesterId, Pageable pageable);
+
     boolean existsBySemesterIdAndSubjectId(Long semesterId, Long subjectId);
-    //06/04/2026
+
     void deleteBySemesterIdAndMajorId(Long semesterId, Long majorId);
 
     void deleteBySemesterIdAndMajorIsNull(Long semesterId);

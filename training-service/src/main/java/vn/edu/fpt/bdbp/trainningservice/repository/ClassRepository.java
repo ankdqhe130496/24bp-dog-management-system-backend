@@ -26,6 +26,4 @@ public interface ClassRepository extends JpaRepository<ClassEntity, Long> {
     Optional<ClassEntity> findByClassCode(String classCode);
     List<ClassEntity> findBySemesterId(Long semesterId);
 
-
-
 }

@@ -45,6 +45,17 @@ public interface GradeRepository extends JpaRepository<Grade, Long> {
             @Param("search") String search,
             Pageable pageable
     );
+    @Query("SELECT g FROM Grade g WHERE g.status = :status " +
+            "AND (:search IS NULL OR g.dogCode LIKE %:search% OR g.dogName LIKE %:search%) " +
+            "AND (:semesterId IS NULL OR g.semester.id = :semesterId) " +
+            "AND (:majorId IS NULL OR g.major.id = :majorId)")
+    Page<Grade> findWithFilter(
+            @Param("status") int status,
+            @Param("search") String search,
+            @Param("semesterId") Long semesterId,
+            @Param("majorId") Long majorId,
+            Pageable pageable
+    );
 
     @Query("SELECT g FROM Grade g WHERE (:status IS NULL OR g.status = :status) AND (:search IS NULL OR :search = '' OR LOWER(g.dogCode) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(g.dogName) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Grade> findRequestsWithFilter(@Param("status") Integer status, @Param("search") String search, Pageable pageable);
