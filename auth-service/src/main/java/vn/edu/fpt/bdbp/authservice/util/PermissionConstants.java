@@ -93,6 +93,7 @@ public final class PermissionConstants {
             // TRAINING - SCORE
             new PermissionResponse(++i, "SCORE_VIEW", "SCORE", "VIEW", "Xem điểm"),
             new PermissionResponse(++i, "SCORE_CREATE", "SCORE", "CREATE", "Thêm điểm"),
+            new PermissionResponse(++i, "SCORE_UPDATE", "SCORE", "UPDATE", "Cập nhật điểm lẻ"),
 
             //TRAINING - TIMETABLE ITEM
             new PermissionResponse(++i, "TIMETABLE_VIEW", "TIMETABLE", "VIEW", "Xem thời khóa"),

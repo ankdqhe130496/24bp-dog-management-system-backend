@@ -54,6 +54,32 @@ public class SemesterController {
         return ResponseEntity.ok(ApiResponse.success(Mapper.toSemesterResponse(s)));
     }
 
+    @PutMapping("/{semesterId}")
+    @PreAuthorize("hasAuthority('SEMESTER_UPDATE')")
+    public ResponseEntity<ApiResponse<SemesterResponse>> update(
+            @PathVariable Long semesterId,
+            @RequestBody SemesterRequest request,
+            HttpServletRequest httpRequest) {
+
+        String username = TrainingServiceUtil.getUsername(httpRequest);
+
+        Semester s = semesterService.update(
+                semesterId,
+                request.getName(),
+                request.getStartDate(),
+                request.getEndDate()
+        );
+
+        historyClient.log(
+                username,
+                "SEMESTER_UPDATE",
+                messageUtil.getMessage(MessageConstants.SEMESTER_UPDATE_ACTION),
+                true,
+                messageUtil.getMessage(MessageConstants.SEMESTER_UPDATE_SUCCESS));
+
+        return ResponseEntity.ok(ApiResponse.success(Mapper.toSemesterResponse(s)));
+    }
+
     @GetMapping("/{semesterId}")
     @PreAuthorize("hasAuthority('SEMESTER_VIEW')")
     public ResponseEntity<ApiResponse<SemesterResponse>> getById(

@@ -2,6 +2,7 @@ package vn.edu.fpt.bdbp.trainningservice.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
+import vn.edu.fpt.bdbp.trainningservice.dto.ClassRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.DogGradeRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.SubjectWithDogsResponse;
 import vn.edu.fpt.bdbp.trainningservice.entity.Grade;
@@ -28,4 +29,10 @@ public interface GradeService {
     void updateSatus(Long gradeId, int status, String username);
     List<Grade> findByStatus(int status);
     Page<Grade> findByStatus(int status, String search, int page, int size);
+    Grade getGradeById(Long gradeId);
+    void updateClass(Long id, ClassRequest request, String username);
+    void updateScore(Long scoreId, Double newValue);
+    byte[] exportIndividualGrade(Long gradeId);
+    byte[] exportMajorGrades(Long semesterId, Long majorId);
+    Page<Grade> findByStatus(int status, String search, Long semesterId, Long majorId, int page, int size);
 }

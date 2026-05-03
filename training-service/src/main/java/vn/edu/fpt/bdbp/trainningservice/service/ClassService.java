@@ -31,4 +31,6 @@ public interface ClassService {
     void deleteClass(Long id);
 
     List<ClassResponse> getClassesBySemester(Long semesterId);
+
+    void updateClass(Long id, ClassRequest request, String username);
 }

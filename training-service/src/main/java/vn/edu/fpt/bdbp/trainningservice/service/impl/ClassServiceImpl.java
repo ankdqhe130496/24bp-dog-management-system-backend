@@ -66,6 +66,55 @@ public class ClassServiceImpl implements ClassService {
 
     @Override
     @Transactional
+    public void updateClass(Long id, ClassRequest request, String username) {
+        ClassEntity clazz = classRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
+
+        // 1. Kiểm tra trùng mã lớp nếu đổi mã
+        if (!clazz.getClassCode().equals(request.getClassCode())) {
+            if (classRepository.existsByClassCodeAndSemesterId(request.getClassCode(), request.getSemesterId())) {
+                throw new BadRequestException("Mã lớp đã tồn tại trong kỳ này");
+            }
+        }
+
+        // 2. Cập nhật Major (Chuyên ngành) - QUAN TRỌNG
+        if (request.getMajorId() != null) {
+            Major major = majorRepository.findById(request.getMajorId())
+                    .orElseThrow(() -> new BadRequestException("Chuyên ngành không tồn tại"));
+            clazz.setMajor(major);
+        }
+
+        // 3. Cập nhật các thông tin khác
+        clazz.setClassCode(request.getClassCode());
+        clazz.setName(request.getName());
+        clazz.setTeacherName(request.getTeacherName());
+        clazz.setMaxStudents(request.getMaxStudents());
+
+        clazz.setUpdateBy(username);
+        clazz.setUpdateAt(DateUtil.now());
+
+        classRepository.save(clazz);
+    }
+
+    @Override
+    @Transactional
+    public void deleteClass(Long id) {
+        ClassEntity clazz = classRepository.findById(id)
+                .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
+
+        // Vẫn giữ check: Nếu có chó thì không cho Inactive để tránh lỗi logic huấn luyện
+        if (clazz.getDogCodes() != null && !clazz.getDogCodes().isEmpty()) {
+            throw new BadRequestException("Lớp đang có học viên, không thể ngưng hoạt động!");
+        }
+
+        // Chuyển trạng thái thay vì xóa thật
+        clazz.setActive(false);
+        clazz.setUpdateAt(DateUtil.now());
+        classRepository.save(clazz);
+    }
+
+    @Override
+    @Transactional
     public void assignStudents(Long classId, List<String> dogCodes, String username) {
         ClassEntity clazz = classRepository.findById(classId)
                 .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
@@ -194,13 +243,6 @@ public class ClassServiceImpl implements ClassService {
         return Mapper.toClassResponse(clazz);
     }
 
-    @Override
-    @Transactional
-    public void deleteClass(Long id) {
-        ClassEntity clazz = classRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
-        classRepository.delete(clazz);
-    }
 
     @Override
     public List<ClassResponse> getClassesBySemester(Long semesterId) {
