@@ -17,18 +17,20 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-    public class TimetableServiceImpl implements TimetableService {
+public class TimetableServiceImpl implements TimetableService {
 
     private final TimetableRepository timetableRepository;
     private final SemesterRepository semesterRepository;
     private final SlotRepository slotRepository;
     private final MessageUtil messageUtil;
 
+    // Truy xuất danh sách toàn bộ lịch học thuộc một kỳ học cụ thể
     @Override
     public List<TimetableEntry> getBySemester(Long semesterId) {
         return timetableRepository.findBySemesterId(semesterId);
     }
 
+    // Tạo mới một bản ghi lịch học sau khi kiểm tra tính hợp lệ của thời gian bắt đầu và kết thúc
     @Override
     public TimetableEntry create(Long semesterId, TimetableRequest req) {
         if (req.getStartTime().isAfter(req.getEndTime())) {
@@ -56,6 +58,7 @@ import java.util.List;
         return timetableRepository.save(entry);
     }
 
+    // Cập nhật thông tin chi tiết cho một bản ghi lịch học hiện có dựa trên ID
     @Override
     public TimetableEntry update(Long id, TimetableRequest req) {
         TimetableEntry entry = timetableRepository.findById(id)
@@ -79,6 +82,7 @@ import java.util.List;
         return timetableRepository.save(entry);
     }
 
+    // Xóa bỏ một bản ghi lịch học cụ thể khỏi hệ thống theo ID
     @Override
     public void delete(Long id) {
         timetableRepository.deleteById(id);

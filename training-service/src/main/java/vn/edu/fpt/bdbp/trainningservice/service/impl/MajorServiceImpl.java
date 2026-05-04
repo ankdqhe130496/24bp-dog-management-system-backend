@@ -18,6 +18,7 @@ public class MajorServiceImpl implements MajorService {
 
     private final MajorRepository repository;
 
+    // Tạo mới một chuyên ngành
     @Override
     public Major create(String name) {
         Major m = new Major();
@@ -25,11 +26,13 @@ public class MajorServiceImpl implements MajorService {
         return repository.save(m);
     }
 
+    // Lấy toàn bộ danh sách chuyên ngành
     @Override
     public List<Major> getAll() {
         return repository.findAll();
     }
 
+    // Lấy danh sách chuyên ngành có phân trang và tìm kiếm theo từ khóa
     @Override
     public Page<Major> getAll(String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
@@ -39,6 +42,8 @@ public class MajorServiceImpl implements MajorService {
         }
         return repository.findAll(pageable);
     }
+
+    // Cập nhật tên chuyên ngành theo ID
     @Override
     public Major update(Long id, String name) {
         Major m = repository.findById(id)
