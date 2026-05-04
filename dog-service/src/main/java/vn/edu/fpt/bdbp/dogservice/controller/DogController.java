@@ -131,5 +131,13 @@ public class DogController {
             @RequestParam(required = false) Long coupleId) {
         return ResponseEntity.ok(ApiResponse.success(dogService.updateDogCouple(dogCode, coupleId)));
     }
+    @PatchMapping("/{dogCode}/major-sync")
+    public ResponseEntity<Void> syncMajor(
+            @PathVariable String dogCode,
+            @RequestParam String majorName,
+            @RequestParam Long newStatusId) {
 
+        dogService.updateMajorAndStatus(dogCode, majorName, newStatusId);
+        return ResponseEntity.ok().build();
+    }
 }

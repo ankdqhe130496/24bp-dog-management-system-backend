@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.fpt.bdbp.common.util.DateUtil;
+import vn.edu.fpt.bdbp.trainningservice.client.DogServiceClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.*;
 import vn.edu.fpt.bdbp.trainningservice.entity.*;
 import vn.edu.fpt.bdbp.common.exception.BadRequestException;
@@ -36,6 +37,7 @@ public class GradeServiceImpl implements GradeService {
     private final SyllabusComponentRepository syllabusComponentRepository;
     private final MessageUtil messageUtil;
     private final ScoreRepository scoreRepository;
+    private final DogServiceClient dogServiceClient;
 
     @Override
     @Transactional
@@ -491,6 +493,11 @@ public class GradeServiceImpl implements GradeService {
                 grade.setConfirmBy(username);
                 grade.setConfirmAt(DateUtil.now());
                 grade.setStatusEnum(GradeStatus.CONFIRMED);
+                try {
+
+                    dogServiceClient.syncDogMajorAndStatus(grade.getDogCode(), grade.getMajor().getName(), 5L);
+                } catch (Exception e) {
+                }
                 break;
 
             case APPROVED: // approved

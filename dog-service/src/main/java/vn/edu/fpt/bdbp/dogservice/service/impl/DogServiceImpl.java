@@ -1,5 +1,6 @@
 package vn.edu.fpt.bdbp.dogservice.service.impl;
 
+import jakarta.transaction.Transactional;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -665,5 +666,39 @@ public class DogServiceImpl implements DogService {
             targetDog.setMomDogName(momDog.getName());
             targetDog.setMomDogBirthyear(momDog.getBirthDate() != null ? momDog.getBirthDate().getYear() : null);
         }
+    }
+
+    @Override
+    @Transactional
+    public void updateMajorAndStatus(String dogCode, String majorName, Long newStatusId) {
+        Dog dog = dogRepository.findByDogCode(dogCode);
+
+        if (dog == null) {
+            throw new BadRequestException("Không tìm thấy chó với mã: " + dogCode);
+        }
+
+        DogStatus oldStatus = dog.getDogStatus();
+        String oldMajor = dog.getMajorName();
+
+        dog.setMajorName(majorName);
+
+        DogStatus newStatus = dogStatusRepository.findById(newStatusId)
+                .orElseThrow(() -> new BadRequestException("Không tìm thấy trạng thái ID: " + newStatusId));
+
+        dog.setDogStatus(newStatus);
+        applyAuditOnUpdate(dog);
+
+        saveDogHistory(
+                dog,
+                newStatus,
+                DogHistoryType.STATUS_CHANGE,
+                "Đồng bộ chuyên ngành và trạng thái từ hệ thống Đào tạo",
+                String.format("Chuyên ngành: %s -> %s; Trạng thái: %s -> %s",
+                        oldMajor, majorName,
+                        oldStatus != null ? oldStatus.getStatusName() : "N/A",
+                        newStatus.getStatusName()),
+                DateUtil.now()
+        );
+        dogRepository.save(dog);
     }
 }
