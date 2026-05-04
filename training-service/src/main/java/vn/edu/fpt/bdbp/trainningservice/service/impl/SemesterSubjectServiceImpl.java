@@ -33,6 +33,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
     private final MajorSubjectTemplateRepository majorTemplateRepository;
     private final MessageUtil messageUtil;
 
+    // Gán một môn học vào kì học (có thể kèm chuyên ngành)
     @Override
     public SemesterSubject create(Long semesterId, Long subjectId, Long majorId) {
         Semester semester = semesterRepository.findById(semesterId)
@@ -51,22 +52,26 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
         return repository.save(ss);
     }
 
+    // Lấy danh sách các chuyên ngành có trong một kì học
     @Override
     public List<Major> getMajorsBySemesterId(Long semesterId) {
         return semesterSubjectRepository.findMajorsBySemesterId(semesterId);
     }
 
+    // Lấy tất cả môn học thuộc một kì học (không phân biệt chuyên ngành)
     @Override
     public List<SemesterSubject> getSubjectsBySemesterId(Long semesterId) {
         return semesterSubjectRepository.findBySemesterIdAndSubjectIsNotNull(semesterId);
     }
 
+    // Lấy danh sách môn học theo kì học (phân trang)
     @Override
     public Page<SemesterSubject> getSubjectsBySemesterId(Long semesterId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
         return semesterSubjectRepository.findBySemesterIdAndSubjectIsNotNull(semesterId, pageable);
     }
 
+    // Gán danh sách chuyên ngành vào một kì học
     @Override
     @Transactional
     public void addMajorsToSemester(Long semesterId, List<Long> majorIds) {
@@ -88,6 +93,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
         }
     }
 
+    // Gán danh sách môn học kèm trọng số và giáo án vào chuyên ngành trong kì học
     @Override
     @Transactional
     public void addSubjectsToMajor(Long semesterId, Long majorId, List<SubjectRequest> subjects) {
@@ -123,6 +129,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
             semesterSubjectRepository.save(ss);
         }
 
+        // Cập nhật lại khung đào tạo mẫu cho chuyên ngành
         if (majorId != null) {
             majorTemplateRepository.deleteByMajorId(majorId);
             for (SubjectRequest req : subjects) {
@@ -138,6 +145,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
         }
     }
 
+    // Lấy danh sách môn học bao gồm cả môn chung và môn riêng của chuyên ngành
     @Override
     public List<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId) {
         List<SemesterSubject> majorSubjects = semesterSubjectRepository
@@ -150,12 +158,14 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
                 .toList();
     }
 
+    // Lấy danh sách môn học (bao gồm môn chung) có phân trang
     @Override
     public Page<SemesterSubject> getSubjectsIncludingCommon(Long semesterId, Long majorId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
         return semesterSubjectRepository.findBySemesterAndMajorOrDefault(semesterId, majorId, pageable);
     }
 
+    // Gán giáo án cho một môn học cụ thể trong kì học
     @Override
     public void assignSyllabus(Long semesterId, Long subjectId, Long syllabusId) {
         SemesterSubject semesterSubject = semesterSubjectRepository.findBySemesterIdAndSubjectId(semesterId, subjectId)
@@ -166,6 +176,7 @@ public class SemesterSubjectServiceImpl implements SemesterSubjectService {
         semesterSubjectRepository.save(semesterSubject);
     }
 
+    // Lấy danh sách các thành phần điểm của giáo án theo môn và kì học
     @Override
     public List<SyllabusComponent> getSyllabusesBySemesterAndSubject(Long semesterId, Long subjectId) {
         SemesterSubject semesterSubject = semesterSubjectRepository.findBySemesterIdAndSubjectId(semesterId, subjectId)

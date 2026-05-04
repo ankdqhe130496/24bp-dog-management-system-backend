@@ -24,6 +24,7 @@ public class SubjectServiceImpl implements SubjectService {
     private final SubjectRepository repository;
     private final MessageUtil messageUtil;
 
+    // Tạo mới một môn học vào hệ thống
     @Override
     public Subject create(SubjectRequest request) {
         Subject s = new Subject();
@@ -32,6 +33,7 @@ public class SubjectServiceImpl implements SubjectService {
         return repository.save(s);
     }
 
+    // Cập nhật thông tin tên và mô tả của môn học hiện có
     @Override
     public Subject update(Long subjectId, SubjectRequest request) {
         Subject s = getOrThrow(subjectId);
@@ -40,16 +42,19 @@ public class SubjectServiceImpl implements SubjectService {
         return repository.save(s);
     }
 
+    // Xóa vĩnh viễn môn học theo ID
     @Override
     public void delete(Long id) {
         repository.delete(getOrThrow(id));
     }
 
+    // Lấy toàn bộ danh sách môn học không phân trang
     @Override
     public List<Subject> getAll() {
         return repository.findAll();
     }
 
+    // Truy vấn danh sách môn học có hỗ trợ tìm kiếm và phân trang
     @Override
     public Page<Subject> getAll(String search,int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
@@ -60,11 +65,13 @@ public class SubjectServiceImpl implements SubjectService {
         return repository.findAll(pageable);
     }
 
+    // Tìm kiếm thông tin chi tiết một môn học theo ID
     @Override
     public Subject findById(Long id) {
         return getOrThrow(id);
     }
 
+    // Hàm bổ trợ để tìm kiếm môn học hoặc ném ngoại lệ nếu không tìm thấy
     private Subject getOrThrow(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.SUBJECT_NOT_EXIST)));

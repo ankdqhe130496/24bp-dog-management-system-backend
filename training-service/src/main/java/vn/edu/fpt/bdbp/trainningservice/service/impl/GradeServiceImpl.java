@@ -39,6 +39,7 @@ public class GradeServiceImpl implements GradeService {
     private final ScoreRepository scoreRepository;
     private final DogServiceClient dogServiceClient;
 
+    // Khởi tạo bản ghi điểm cho danh sách chó theo chuyên ngành và kỳ học
     @Override
     @Transactional
     public void createGrades(List<DogGradeRequest> dogs, Long majorId, Long semesterId, String username) {
@@ -65,10 +66,10 @@ public class GradeServiceImpl implements GradeService {
         }
     }
 
+    // Cập nhật giá trị điểm số và tính toán lại điểm trung bình môn, trung bình khóa
     @Override
     @Transactional
     public void updateScore(Long scoreId, Double newValue) {
-        // 1. Tìm và cập nhật điểm
         Score score = scoreRepository.findById(scoreId)
                 .orElseThrow(() -> new BadRequestException("Không tìm thấy điểm số"));
 
@@ -80,6 +81,7 @@ public class GradeServiceImpl implements GradeService {
         gradeRepository.save(detail.getGrade());
     }
 
+    // Thêm điểm thành phần cho một môn học cụ thể
     @Override
     public void addScore(Long gradeId, Long subjectId, Long componentWeightId, Double value) {
 
@@ -99,6 +101,7 @@ public class GradeServiceImpl implements GradeService {
         gradeRepository.save(grade);
     }
 
+    // Tính toán lại điểm trung bình của một môn học
     @Override
     public Double calculateAverage(Long gradeId, Long subjectId) {
 
@@ -118,6 +121,7 @@ public class GradeServiceImpl implements GradeService {
 
     }
 
+    // Tính toán điểm trung bình có trọng số cho một chi tiết điểm (môn học)
     private double calculateAverageGradeDetail(GradeDetail detail) {
 
         Map<Long, List<Score>> grouped = detail.getScores().stream()
@@ -132,6 +136,7 @@ public class GradeServiceImpl implements GradeService {
         return total;
     }
 
+    // Đệ quy tính toán điểm của từng thành phần trong giáo trình (syllabus)
     private double calculateComponentScore(
             SyllabusComponent component,
             Map<Long, List<Score>> grouped
@@ -151,7 +156,7 @@ public class GradeServiceImpl implements GradeService {
 
         for (SyllabusComponent child : component.getChildren()) {
             double childScore = calculateComponentScore(child, grouped);
-            double weight = child.getWeight(); // 1, 2 hoặc 0.4, 0.6
+            double weight = child.getWeight();
             numerator += childScore * weight;
             denominator += weight;
         }
@@ -159,6 +164,7 @@ public class GradeServiceImpl implements GradeService {
         return numerator / denominator;
     }
 
+    // Tính toán điểm tổng kết toàn khóa học dựa trên trọng số các môn
     private void calculateGrade(Grade grade){
         double total;
         double totalAvg = 0;
@@ -173,11 +179,13 @@ public class GradeServiceImpl implements GradeService {
         grade.setAverage(total);
     }
 
+    // Lấy toàn bộ danh sách điểm
     @Override
     public List<Grade> getAllGrades() {
         return gradeRepository.findAll();
     }
 
+    // Lấy danh sách điểm có phân trang và bộ lọc (trạng thái, tìm kiếm)
     @Override
     public Page<Grade> getAllGrades(Integer status,String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
@@ -185,6 +193,7 @@ public class GradeServiceImpl implements GradeService {
         return gradeRepository.findRequestsWithFilter(status, search, pageable);
     }
 
+    // Lấy chi tiết điểm các môn của một bản ghi điểm theo ID
     @Override
     public List<GradeDetail> getDetailByGradeId(Long gradeId) {
         return getGradeOrThrow(gradeId).getDetails();
@@ -205,6 +214,7 @@ public class GradeServiceImpl implements GradeService {
                 .orElseThrow(() -> new BadRequestException(messageUtil.getMessage(MessageConstants.COMPONENT_NOT_EXIST)));
     }
 
+    // Tìm chi tiết điểm theo môn học, nếu chưa có thì tạo mới
     private GradeDetail getOrCreateDetail(Grade grade, Subject subject) {
 
         return grade.getDetails().stream()
@@ -218,6 +228,7 @@ public class GradeServiceImpl implements GradeService {
                 });
     }
 
+    // Lấy danh sách các môn học kèm theo danh sách chó và điểm tương ứng
     @Override
     public List<SubjectWithDogsResponse> getSubjectsWithDogs(Long semesterId, Long majorId) {
 
@@ -247,13 +258,13 @@ public class GradeServiceImpl implements GradeService {
                             return newDog;
                         });
 
-                // Add score
                 dogRes.setScore(detail.getScores().stream().map(Mapper::toScoreResponse).toList());
             }
         }
         return new ArrayList<>(subjectMap.values());
     }
 
+    // Lấy danh sách các môn học kèm theo danh sách chó (phân trang)
     @Override
     public Page<SubjectWithDogsResponse> getSubjectsWithDogs(
             Long semesterId, Long majorId, int page, int size
@@ -299,6 +310,7 @@ public class GradeServiceImpl implements GradeService {
         );
     }
 
+    // Nhập điểm cho chó từ file Excel
     @Override
     @Transactional
     public void importScore(MultipartFile file, Long componentId, Long semesterId, Long subjectId) {
@@ -361,12 +373,14 @@ public class GradeServiceImpl implements GradeService {
         }
     }
 
+    // Tìm kiếm các bản ghi điểm theo trạng thái, kỳ học, chuyên ngành và từ khóa tìm kiếm
     @Override
     public Page<Grade> findByStatus(int status, String search, Long semesterId, Long majorId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         return gradeRepository.findWithFilter(status, search, semesterId, majorId, pageable);
     }
 
+    // Xuất file Excel bảng điểm cá nhân cho một con chó
     @Override
     public byte[] exportIndividualGrade(Long gradeId) {
         Grade grade = gradeRepository.findById(gradeId)
@@ -384,12 +398,10 @@ public class GradeServiceImpl implements GradeService {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Ket_qua_hoc_tap");
 
-            // --- HEADER THÔNG TIN ---
             Row infoRow = sheet.createRow(0);
             infoRow.createCell(0).setCellValue("KẾT QUẢ HUẤN LUYỆN: " + (grade.getDogName() != null ? grade.getDogName().toUpperCase() : ""));
             infoRow.createCell(2).setCellValue("Mã: " + grade.getDogCode());
 
-            // --- HEADER BẢNG ĐIỂM ---
             Row header = sheet.createRow(2);
             int col = 0;
             header.createCell(col++).setCellValue("STT");
@@ -403,7 +415,6 @@ public class GradeServiceImpl implements GradeService {
             header.createCell(col++).setCellValue("TRUNG BÌNH");
             header.createCell(col++).setCellValue("XẾP LOẠI");
 
-            // --- DỮ LIỆU ---
             int rowIdx = 3;
             for (int i = 0; i < details.size(); i++) {
                 GradeDetail d = details.get(i);
@@ -445,37 +456,68 @@ public class GradeServiceImpl implements GradeService {
         }
     }
 
+    // Xuất file Excel bảng điểm tổng hợp cho chuyên ngành theo dạng ma trận
     @Override
     public byte[] exportMajorGrades(Long semesterId, Long majorId) {
         List<Grade> grades = gradeRepository.findAllWithDetails(semesterId, majorId);
+        Set<Subject> allSubjectsInMajor = new LinkedHashSet<>();
+        for (Grade g : grades) {
+            if (g.getDetails() != null) {
+                for (GradeDetail detail : g.getDetails()) {
+                    allSubjectsInMajor.add(detail.getSubject());
+                }
+            }
+        }
+        List<Subject> sortedSubjects = new ArrayList<>(allSubjectsInMajor);
 
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("Bang_diem_tong_hop");
-
-            // Header cho bảng Ma trận (Matrix)
             Row header = sheet.createRow(0);
-            header.createCell(0).setCellValue("STT");
-            header.createCell(1).setCellValue("Mã chó");
-            header.createCell(2).setCellValue("Tên chó");
-            header.createCell(3).setCellValue("Điểm trung bình khóa");
+            int colIdx = 0;
+            header.createCell(colIdx++).setCellValue("STT");
+            header.createCell(colIdx++).setCellValue("Mã chó");
+            header.createCell(colIdx++).setCellValue("Tên chó");
+            for (Subject subject : sortedSubjects) {
+                header.createCell(colIdx++).setCellValue(subject.getName().toUpperCase());
+            }
 
+            header.createCell(colIdx++).setCellValue("ĐIỂM TB KHÓA");
+            header.createCell(colIdx++).setCellValue("XẾP LOẠI");
             int rowIdx = 1;
             for (int i = 0; i < grades.size(); i++) {
                 Grade g = grades.get(i);
                 Row row = sheet.createRow(rowIdx++);
-                row.createCell(0).setCellValue(i + 1);
-                row.createCell(1).setCellValue(g.getDogCode());
-                row.createCell(2).setCellValue(g.getDogName());
-                row.createCell(3).setCellValue(g.getAverage());
-            }
+                int c = 0;
 
+                row.createCell(c++).setCellValue(i + 1);
+                row.createCell(c++).setCellValue(g.getDogCode());
+                row.createCell(c++).setCellValue(g.getDogName());
+                for (Subject subject : sortedSubjects) {
+                    GradeDetail foundDetail = g.getDetails().stream()
+                            .filter(d -> d.getSubject().getId().equals(subject.getId()))
+                            .findFirst()
+                            .orElse(null);
+
+                    if (foundDetail != null) {
+                        row.createCell(c++).setCellValue(foundDetail.getAverageScore());
+                    } else {
+                        row.createCell(c++).setCellValue("-");
+                    }
+                }
+                row.createCell(c++).setCellValue(g.getAverage());
+                row.createCell(c++).setCellValue(getXepLoai(g.getAverage()));
+            }
+            for (int i = 0; i < colIdx; i++) {
+                sheet.autoSizeColumn(i);
+            }
             workbook.write(out);
             return out.toByteArray();
         } catch (Exception e) {
-            throw new RuntimeException("Lỗi khi xuất bảng điểm tổng hợp");
+            throw new RuntimeException("Lỗi khi xuất bảng điểm tổng hợp: " + e.getMessage());
         }
     }
 
+    // Cập nhật trạng thái duyệt của bản ghi điểm và đồng bộ trạng thái chó khi được phê duyệt
     @Override
     public void updateSatus(Long gradeId, int status, String username) {
         Grade grade = gradeRepository.findById(gradeId)
@@ -503,8 +545,6 @@ public class GradeServiceImpl implements GradeService {
                     throw new BadRequestException(messageUtil.getMessage(MessageConstants.STATUS_INVALID));
                 }
                 grade.setStatusEnum(GradeStatus.APPROVED);
-                // ... (logic gán môn học giữ nguyên) ...
-
                 grade.setApproveBy(username);
                 grade.setApproveAt(DateUtil.now());
                 try {
@@ -513,13 +553,11 @@ public class GradeServiceImpl implements GradeService {
                             grade.getMajor().getName(),
                             4L
                     );
-                    System.out.println(">>> Đã đồng bộ chuyên ngành mới cho DOG-147!");
                 } catch (Exception e) {
-                    System.err.println(">>> LỖI ĐỒNG BỘ SANG DOG SERVICE: " + e.getMessage());
                 }
                 break;
 
-            case REJECTED: // rejected
+            case REJECTED:
                 grade.setStatusEnum(GradeStatus.REJECTED);
                 grade.setApproveBy(username);
                 grade.setApproveAt(DateUtil.now());
@@ -531,22 +569,27 @@ public class GradeServiceImpl implements GradeService {
         gradeRepository.save(grade);
     }
 
+    // Lấy danh sách điểm theo trạng thái
     @Override
     public List<Grade> findByStatus(int status) {
         return gradeRepository.findByStatus(status);
     }
 
+    // Tìm kiếm điểm theo trạng thái và từ khóa (phân trang)
     @Override
     public Page<Grade> findByStatus(int status, String search, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         return gradeRepository.findByStatusAndSearch(status, search, pageable);
     }
+
+    // Lấy thông tin điểm theo ID
     @Override
     public Grade getGradeById(Long gradeId) {
         return gradeRepository.findById(gradeId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy Grade với ID: " + gradeId));
     }
 
+    // Xác định phân loại xếp loại dựa trên điểm số
     private String getXepLoai(double score) {
         if (score >= 9.0) return "Xuất sắc";
         if (score >= 8.0) return "Giỏi";

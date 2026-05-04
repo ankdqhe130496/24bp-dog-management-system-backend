@@ -32,6 +32,7 @@ public class ClassServiceImpl implements ClassService {
     private final MessageUtil messageUtil;
     private final SlotRepository slotRepository;
 
+    // Tạo lớp học mới
     @Override
     @Transactional
     public ClassEntity createClass(ClassRequest request, String username) {
@@ -64,27 +65,25 @@ public class ClassServiceImpl implements ClassService {
         return classRepository.save(clazz);
     }
 
+    // Cập nhật thông tin lớp học
     @Override
     @Transactional
     public void updateClass(Long id, ClassRequest request, String username) {
         ClassEntity clazz = classRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
 
-        // 1. Kiểm tra trùng mã lớp nếu đổi mã
         if (!clazz.getClassCode().equals(request.getClassCode())) {
             if (classRepository.existsByClassCodeAndSemesterId(request.getClassCode(), request.getSemesterId())) {
                 throw new BadRequestException("Mã lớp đã tồn tại trong kỳ này");
             }
         }
 
-        // 2. Cập nhật Major (Chuyên ngành) - QUAN TRỌNG
         if (request.getMajorId() != null) {
             Major major = majorRepository.findById(request.getMajorId())
                     .orElseThrow(() -> new BadRequestException("Chuyên ngành không tồn tại"));
             clazz.setMajor(major);
         }
 
-        // 3. Cập nhật các thông tin khác
         clazz.setClassCode(request.getClassCode());
         clazz.setName(request.getName());
         clazz.setTeacherName(request.getTeacherName());
@@ -96,23 +95,23 @@ public class ClassServiceImpl implements ClassService {
         classRepository.save(clazz);
     }
 
+    // Ngưng hoạt động (xóa mềm) lớp học
     @Override
     @Transactional
     public void deleteClass(Long id) {
         ClassEntity clazz = classRepository.findById(id)
                 .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
 
-        // Vẫn giữ check: Nếu có chó thì không cho Inactive để tránh lỗi logic huấn luyện
         if (clazz.getDogCodes() != null && !clazz.getDogCodes().isEmpty()) {
             throw new BadRequestException("Lớp đang có học viên, không thể ngưng hoạt động!");
         }
 
-        // Chuyển trạng thái thay vì xóa thật
         clazz.setActive(false);
         clazz.setUpdateAt(DateUtil.now());
         classRepository.save(clazz);
     }
 
+    // Xếp học viên (chó) vào lớp học
     @Override
     @Transactional
     public void assignStudents(Long classId, List<String> dogCodes, String username) {
@@ -120,7 +119,6 @@ public class ClassServiceImpl implements ClassService {
                 .orElseThrow(() -> new BadRequestException("Lớp không tồn tại"));
 
         for (String dogCode : dogCodes) {
-            // Kiểm tra chó đã thuộc lớp nào chưa (tùy theo logic business)
             clazz.addDogCode(dogCode);
         }
         clazz.setUpdateBy(username);
@@ -128,6 +126,7 @@ public class ClassServiceImpl implements ClassService {
         classRepository.save(clazz);
     }
 
+    // Chuyển học viên giữa các lớp
     @Override
     @Transactional
     public void transferStudent(String dogCode, Long fromClassId, Long toClassId, String username) {
@@ -153,6 +152,7 @@ public class ClassServiceImpl implements ClassService {
         classRepository.save(toClass);
     }
 
+    // Thêm lịch học cho một lớp
     @Override
     @Transactional
     public void addTimetableToClass(Long classId, TimetableRequest request, String username) {
@@ -177,11 +177,10 @@ public class ClassServiceImpl implements ClassService {
         }
 
         entry.addClass(clazz);
-
         timetableRepository.save(entry);
-
     }
 
+    // Thêm lịch học cho nhiều lớp cùng lúc
     @Transactional
     @Override
     public void addTimetableToClasses(List<Long> classIds, List<TimetableRequest> requests, String username) {
@@ -197,7 +196,6 @@ public class ClassServiceImpl implements ClassService {
         }
 
         for (TimetableRequest req : requests) {
-            // Tìm lớp theo classId có trong từng request chi tiết
             ClassEntity clazz = classRepository.findById(req.getClassId())
                     .orElseThrow(() -> new BadRequestException("Lớp không tồn tại ID: " + req.getClassId()));
 
@@ -215,12 +213,12 @@ public class ClassServiceImpl implements ClassService {
             entry.setSemester(clazz.getSemester());
             entry.setSyllabusSlot(slot);
 
-
             entry.addClass(clazz);
             timetableRepository.save(entry);
         }
     }
 
+    // Lấy danh sách lớp học theo kỳ học và chuyên ngành
     @Override
     public List<ClassResponse> getClassesBySemesterAndMajor(Long semesterId, Long majorId) {
         return classRepository.findBySemesterIdAndMajorId(semesterId, majorId)
@@ -229,6 +227,7 @@ public class ClassServiceImpl implements ClassService {
                 .toList();
     }
 
+    // Lấy danh sách lớp học phân trang theo kỳ học và chuyên ngành
     @Override
     public Page<ClassResponse> getClassesBySemesterAndMajor(Long semesterId, Long majorId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("classCode").ascending());
@@ -236,6 +235,7 @@ public class ClassServiceImpl implements ClassService {
                 .map(Mapper::toClassResponse);
     }
 
+    // Lấy thông tin lớp học theo ID
     @Override
     public ClassResponse getById(Long id) {
         ClassEntity clazz = classRepository.findById(id)
@@ -243,7 +243,7 @@ public class ClassServiceImpl implements ClassService {
         return Mapper.toClassResponse(clazz);
     }
 
-
+    // Lấy tất cả lớp học thuộc một kỳ học
     @Override
     public List<ClassResponse> getClassesBySemester(Long semesterId) {
         return classRepository.findBySemesterId(semesterId)
