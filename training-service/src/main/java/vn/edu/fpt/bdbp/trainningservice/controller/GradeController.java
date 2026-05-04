@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.*;
 import vn.edu.fpt.bdbp.common.constants.ApiConstants;
 import vn.edu.fpt.bdbp.common.constants.ConfigConstants;
 import vn.edu.fpt.bdbp.common.dto.ApiResponse;
-import vn.edu.fpt.bdbp.trainningservice.client.DogServiceClient;
 import vn.edu.fpt.bdbp.trainningservice.dto.CreateGradeBatchRequest;
 import vn.edu.fpt.bdbp.trainningservice.dto.GradeDetailResponse;
 import vn.edu.fpt.bdbp.trainningservice.dto.GradeResponse;
@@ -30,7 +29,7 @@ public class GradeController {
     private final GradeService gradeService;
     private final HistoryLogService userHistoryClient;
     private final MessageUtil messageUtil;
-    private final DogServiceClient dogServiceClient;
+
 
     @PostMapping()
     @PreAuthorize("hasAuthority('GRADE_CREATE')")
@@ -169,7 +168,6 @@ public class GradeController {
             Grade grade = gradeService.getGradeById(gradeId);
             String majorName = grade.getMajor().getName();
             String dogCode = grade.getDogCode();
-            dogServiceClient.syncDogMajorAndStatus(dogCode, majorName, 5L);
         } catch (Exception ignored) {
         }
         userHistoryClient.log(

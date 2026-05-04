@@ -82,4 +82,5 @@ public interface DogService {
      * Danh sách lựa chọn sẵn sàng phối hiển thị cho UI (tiếng Việt).
      **/
     List<String> getBreedingReadinessOptions();
+    void updateMajorAndStatus(String dogCode, String majorName, Long newStatusId);
 }
